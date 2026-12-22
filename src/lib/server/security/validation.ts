@@ -1,0 +1,63 @@
+export function validatePassword(password: string): string | null {
+  if (!password) {
+    return 'Password is required.'
+  }
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters.'
+  }
+  if (password.length > 128) {
+    return 'Password must be 128 characters or fewer.'
+  }
+  if (!/[A-Z]/.test(password)) {
+    return 'Password must include an uppercase letter.'
+  }
+  if (!/[0-9]/.test(password)) {
+    return 'Password must include a number.'
+  }
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    return 'Password must include a special character.'
+  }
+  return null
+}
+
+
+const RESERVED_USERNAMES = new Set([
+  'api', 'auth', 'dashboard', 'register', 'signin',
+  'login', 'logout', 'signup', 'signout', 'settings', 'account', 'profile',
+  'pricing', 'premium', 'upgrade', 'terms', 'privacy', 'copyright', 'refund', 'about', 'contact',
+  'leaderboard', 'checkout',
+  'help', 'support', 'faq', 'blog', 'docs', 'explore', 'search', 'home', 'changelog',
+  'admin', 'administrator', 'official', 'staff', 'team', 'mod', 'moderator',
+  'security', 'system', 'root', 'aurabio', 'billing', 'payment',
+  'www', 'cdn', 'static', 'assets', 'media', 'public', 'favicon', 'robots',
+  'sitemap', 'well_known',
+])
+
+export function validateUsername(username: string): string | null {
+  if (!username) {
+    return 'Username is required.'
+  }
+  if (username.length < 2 || username.length > 32) {
+    return 'Username must be between 2 and 32 characters.'
+  }
+  if (!/^[a-z0-9_.]+$/.test(username)) {
+    return 'Invalid username characters.'
+  }
+  if (RESERVED_USERNAMES.has(username.toLowerCase())) {
+    return 'That username is reserved.'
+  }
+  return null
+}
+
+export function validateEmail(email: string): string | null {
+  if (!email) {
+    return 'Email is required.'
+  }
+  if (email.length > 254) {
+    return 'Email is too long.'
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return 'Invalid email format.'
+  }
+  return null
+}

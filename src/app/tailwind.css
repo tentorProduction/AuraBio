@@ -1,0 +1,501 @@
+@import "tailwindcss";
+
+@theme {
+  --font-poppins: var(--font-poppins);
+  --font-inter: var(--font-inter);
+}
+
+@layer base {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: white !important;
+    transition: background-color 5000s ease-in-out 0s;
+    box-shadow: inset 0 0 20px 20px #121212 !important;
+  }
+}
+
+/* Registered so the angle can be interpolated — a plain custom property would
+   snap 0deg → 360deg instead of animating. */
+@property --shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes shine {
+  to {
+    --shine-angle: 360deg;
+  }
+}
+
+.animate-shine {
+  animation: shine var(--duration, 8s) infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shine {
+    animation: none;
+  }
+}
+
+/* Typewriter caret: 530ms on / 530ms off with a ~120ms fade, same rhythm as the old JS timer */
+@keyframes typewriter-caret-blink {
+  0%, 50% { opacity: 1; }
+  61%, 89% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.typewriter-caret {
+  animation: typewriter-caret-blink 1060ms linear infinite;
+}
+
+/* Blur description effect. Same curve as the username blur: 0 → 6px (with soft glow) → 0 every 2s */
+@keyframes description-blur {
+  /* `none`, not blur(0px): the minifier rewrites blur(0px) to blur(), which some browsers reject */
+  0%, 100% { filter: none; }
+  50% { filter: blur(6px); text-shadow: 0 0 6px currentColor; }
+}
+
+/* Referenced from a class (not inline style) so Tailwind keeps the keyframes.
+   The username and description blur effects share the same animation. */
+.username-blur,
+.description-blur {
+  animation: description-blur 2000ms linear infinite;
+  will-change: filter;
+}
+
+/* Homepage product showcase — 3D tilt (left edge recedes). Desktop only; flat on mobile.
+   Written as a real rule because Tailwind v4 arbitrary [transform:...] with nested
+   functions did not apply reliably here. */
+@media (min-width: 1024px) {
+  .home-showcase {
+    transform: perspective(1600px) rotateY(-10deg) rotateX(3deg) scale(1.02);
+    transform-origin: center;
+    will-change: transform;
+  }
+}
+
+@keyframes pingpong-scroll {
+  0%, 16.66% {
+    transform: translateX(0px);
+  }
+  50%, 66.66% {
+    transform: translateX(calc(-1 * var(--scroll-shift, 0px)));
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+.animate-pingpong {
+  display: inline-flex;
+  width: max-content;
+  animation: pingpong-scroll var(--duration, 6s) linear infinite;
+}
+
+.animate-pingpong:hover {
+  animation-play-state: paused;
+}
+
+
+@keyframes eq {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq {
+  transform-origin: bottom;
+  animation: eq 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-eq {
+    animation: none;
+  }
+}
+
+/* SaveBar refuses to let unsaved edits walk away. */
+@keyframes savebar-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(7px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+.savebar-label-blocked {
+  display: none;
+}
+
+.savebar-shake {
+  animation: savebar-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.savebar-shake .savebar-dot {
+  background-color: #ef4444;
+}
+
+.savebar-shake .savebar-label-normal {
+  display: none;
+}
+
+.savebar-shake .savebar-label-blocked {
+  display: inline;
+  color: #fca5a5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .savebar-shake {
+    animation: none;
+  }
+}
+
+/* Global scrollbar — applies to the whole page and any container */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+/* Keep the class working for anything that explicitly uses it */
+/* ==========================================================================
+   WIDGET THEMING
+   ==========================================================================
+   Every widget card is built from the same shell and the same handful of
+   `text-white/NN` and `border-white/NN` utilities. Rather than thread colour
+   props through all 17 widget components, `ProfileWidgets` wraps them in
+   `.aurabio-widgets` and sets three custom properties on it; the rules below
+   re-point those utilities at the user's chosen colours.
+
+   The descendant selector (0,2,0) outranks the bare utility class (0,1,0), so
+   these win without `!important`. Each property keeps a fallback matching the
+   original hardcoded value, so a card outside a themed wrapper — or one rendered
+   before the settings load — looks exactly as it did before.
+
+   Per-element levels are preserved: `/40` text stays dimmer than `/85` text, so
+   the visual hierarchy inside a card survives recolouring.
+
+   The border opacity is a true alpha, matching `hexToRgba` in Layout1 and the
+   rest of the profile settings — 0% means invisible. */
+.aurabio-widgets {
+  --widget-primary: 255 255 255;
+  --widget-secondary: 255 255 255;
+  --widget-border: 255 255 255;
+  --widget-border-alpha: 0.1;
+  --widget-border-width: 1px;
+  --widget-border-radius: 24px;
+  --widget-card: 16 16 16;
+  --widget-card-alpha: 0.8;
+  --widget-font: var(--font-inter);
+  --widget-font-scale: 1;
+  --widget-font-weight: 400;
+  --widget-letter-spacing: 0px;
+
+  /* Family, weight and tracking simply inherit into the cards. Size cannot: each
+     card hardcodes its own `text-[Npx]`, which would override an inherited
+     font-size, so the per-size rules below scale each one instead. */
+  font-family: var(--widget-font);
+  font-weight: var(--widget-font-weight);
+  letter-spacing: var(--widget-letter-spacing);
+}
+
+/* Each hardcoded size expressed as its original px times --widget-font-scale. That
+   keeps the relative hierarchy (a 14.5px title stays larger than a 11.5px stat)
+   while the user's Size setting moves all of them together. */
+
+.aurabio-widgets .text-\[9px\] { font-size: calc(9px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[10px\] { font-size: calc(10px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[11px\] { font-size: calc(11px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[11\.5px\] { font-size: calc(11.5px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[12px\] { font-size: calc(12px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[12\.5px\] { font-size: calc(12.5px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[13px\] { font-size: calc(13px * var(--widget-font-scale)); }
+.aurabio-widgets .text-\[14\.5px\] { font-size: calc(14.5px * var(--widget-font-scale)); }
+
+/* Weight and tracking need the same treatment as size: the cards set their own
+   `font-normal` / `tracking-tight`, which are bare utilities (0,1,0) and so would
+   beat the value inherited from the wrapper. These descendant rules (0,2,0) win
+   without `!important`.
+
+   Relative hierarchy is preserved rather than flattened: `font-medium` and
+   `font-bold` stay heavier than `font-normal`, clamped so a user weight of 900
+   cannot push them past the max. Tracking is added to the card's own value, so
+   Spacing 0 leaves `tracking-tight` looking exactly as designed. */
+.aurabio-widgets .font-normal { font-weight: var(--widget-font-weight); }
+.aurabio-widgets .font-medium { font-weight: min(900, calc(var(--widget-font-weight) + 100)); }
+.aurabio-widgets .font-bold { font-weight: min(900, calc(var(--widget-font-weight) + 300)); }
+
+.aurabio-widgets .tracking-tight { letter-spacing: calc(-0.025em + var(--widget-letter-spacing)); }
+.aurabio-widgets .tracking-normal { letter-spacing: var(--widget-letter-spacing); }
+.aurabio-widgets .tracking-wider { letter-spacing: calc(0.05em + var(--widget-letter-spacing)); }
+
+/* Secondary font group — the same small texts below widget titles use the
+   Secondary font settings. Family needs a direct property (it only inherits
+   otherwise, so a var override alone would do nothing); size/weight/tracking
+   keep working off the overridden vars, preserving their hierarchy. Unset
+   values fall back to the primary group, and widgets without secondary text
+   simply match nothing. Placed before the mono rule so handles/counts keep
+   their monospace face. */
+.aurabio-widgets .text-white\/90,
+.aurabio-widgets .text-white\/85,
+.aurabio-widgets .text-white\/80,
+.aurabio-widgets .text-white\/70,
+.aurabio-widgets .text-white\/60,
+.aurabio-widgets .text-white\/50,
+.aurabio-widgets .text-white\/40,
+.aurabio-widgets .text-white\/35,
+.aurabio-widgets .text-white\/30,
+.aurabio-widgets .text-white\/25,
+.aurabio-widgets .text-white\/20 {
+  font-family: var(--widget-secondary-font, var(--widget-font));
+  --widget-font-scale: var(--widget-secondary-font-scale, var(--widget-font-scale));
+  --widget-font-weight: var(--widget-secondary-font-weight, var(--widget-font-weight));
+  --widget-letter-spacing: var(--widget-secondary-letter-spacing, var(--widget-letter-spacing));
+}
+
+/* The mono runs (handles, counts) keep their monospace face on purpose — swapping
+   them to a display font breaks the column alignment they exist for. */
+.aurabio-widgets .font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Primary text — widget titles (username, channel name, city).
+   Bare `text-white` counts as primary: it is only used where a value is meant to
+   read at full strength, which is what the title level is for. */
+.aurabio-widgets .text-white\/95 { color: rgb(var(--widget-primary) / 0.95); }
+.aurabio-widgets .text-white { color: rgb(var(--widget-primary)); }
+
+/* Secondary text — stats, labels, condition text, icon strokes. */
+.aurabio-widgets .text-white\/90 { color: rgb(var(--widget-secondary) / 0.9); }
+.aurabio-widgets .text-white\/85 { color: rgb(var(--widget-secondary) / 0.85); }
+.aurabio-widgets .text-white\/80 { color: rgb(var(--widget-secondary) / 0.8); }
+.aurabio-widgets .text-white\/70 { color: rgb(var(--widget-secondary) / 0.7); }
+.aurabio-widgets .text-white\/60 { color: rgb(var(--widget-secondary) / 0.6); }
+.aurabio-widgets .text-white\/50 { color: rgb(var(--widget-secondary) / 0.5); }
+.aurabio-widgets .text-white\/40 { color: rgb(var(--widget-secondary) / 0.4); }
+.aurabio-widgets .text-white\/35 { color: rgb(var(--widget-secondary) / 0.35); }
+.aurabio-widgets .text-white\/30 { color: rgb(var(--widget-secondary) / 0.3); }
+.aurabio-widgets .text-white\/25 { color: rgb(var(--widget-secondary) / 0.25); }
+.aurabio-widgets .text-white\/20 { color: rgb(var(--widget-secondary) / 0.2); }
+
+
+
+/* Card outline. The user's opacity drives the shell border; the inner hairlines
+   that separate avatars and badges scale with it so they never outweigh it. */
+.aurabio-widgets .border-white\/10 {
+  border-color: rgb(var(--widget-border) / var(--widget-border-alpha));
+}
+.aurabio-widgets .border-white\/5 {
+  border-color: rgb(var(--widget-border) / calc(var(--widget-border-alpha) * 0.5));
+}
+.aurabio-widgets .group:hover .border-white\/20,
+.aurabio-widgets .hover\:border-white\/20:hover {
+  border-color: rgb(var(--widget-border) / calc(var(--widget-border-alpha) * 2));
+}
+
+/* Card background. Every shell uses `bg-[#101010]/80`; hover lifts it slightly. */
+.aurabio-widgets .bg-\[\#101010\]\/80 {
+  background-color: rgb(var(--widget-card) / var(--widget-card-alpha));
+}
+.aurabio-widgets .hover\:bg-\[\#141414\]\/90:hover {
+  background-color: rgb(var(--widget-card) / min(1, calc(var(--widget-card-alpha) + 0.1)));
+}
+
+/* Shell width and radius.
+   Scoped to `.rounded-[24px]` — the card shell's own class — so only the outer
+   card is resized. The avatar and badge corners inside keep their own radii, which
+   is what stops a square-cornered setting from also squaring off avatars. */
+.aurabio-widgets .rounded-\[24px\] {
+  border-width: var(--widget-border-width);
+  border-radius: var(--widget-border-radius);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent;
+}
+
+/* Viewport scrollbar hidden everywhere (profile pages, dashboard window).
+   Inner scroll areas keep their own styled/hidden bars. Scrolling still works. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent;
+}
+.no-scrollbar::-webkit-scrollbar-track,
+.no-scrollbar::-webkit-scrollbar-thumb {
+  display: none;
+  background: transparent;
+  border: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+
+[data-custom-cursor],
+[data-custom-cursor] * {
+  cursor: var(--profile-cursor), auto !important;
+}
+
+/* Prevent caret/text-selection blink on non-editable elements */
+h1, h2, h3, p, span, div {
+  caret-color: transparent;
+}
+input, textarea {
+  caret-color: auto;
+}
+
+/* Never show typewriter caret inside dashboard — only on profile pages */
+.dashboard-no-caret .typewriter-caret {
+  display: none !important;
+}
+
+/* Shared animation keyframes for the views counter and scrolling badges.
+   Defined once here so components don't re-inject identical <style> blocks on every render. */
+
+/* Digit strip height must match DIGIT_HEIGHT in ViewsCounterAnimation.tsx (1.2em). */
+@keyframes views-digit-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-10 * 1.2em)); }
+}
+
+@keyframes views-slot-spin {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(var(--slot-travel)); }
+}
+
+/* "Speeding" counter pulse (blur + stretch). Runs as one declarative animation
+   instead of 60 per-frame JS writes; keyframe values mirror sin(t·PI) at 25% steps.
+   `none`, not blur(0px): the minifier rewrites blur(0px) to blur(), which some browsers reject. */
+@keyframes views-speed-pulse {
+  0% { filter: none; transform: scaleX(1); }
+  25% { filter: blur(4.95px); transform: scaleX(1.245); }
+  50% { filter: blur(7px); transform: scaleX(1.35); }
+  75% { filter: blur(4.95px); transform: scaleX(1.245); }
+  100% { filter: none; transform: scaleX(1); }
+}
+
+/* Mobile keyboard zoom.
+   iOS Safari (and a few Android browsers) zoom the whole page in when a form
+   control whose font-size is below 16px gets focus, and they do NOT zoom back
+   out when the keyboard closes — so every tap on a field left the page stuck
+   enlarged. Most of our fields are 12–14px, so the controls themselves are
+   pinned to 16px on touch devices; the rest of the type scale is untouched.
+   Deliberately unlayered: it has to win over the `text-sm` / `text-[13px]`
+   utilities. Scoped to touch devices and narrow viewports so desktop keeps
+   the tighter type. */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Glowing profile names keep a fixed 280px cap on desktop (overflow is left
+   visible so the glow is never clipped), so long display names used to run off
+   the card on phones. Wrap them inside the card instead. */
+@media (max-width: 639px) {
+  .profile-name-glow {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+}
+
+/* Rotating headline swap: one compositor-only animation per phrase instead of
+   the old per-frame blur pass. */
+@keyframes morph-word-in {
+  from { opacity: 0; transform: translateY(0.22em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* One compositor-only animation per phrase swap (instead of a per-frame blur). */
+.morph-word {
+  animation: morph-word-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-word { animation: none; }
+}
+
+@keyframes badge-scroll-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes badge-scroll-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes badge-scroll-pingpong {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-scroll-track { animation: none !important; }
+}
+
+/* Recharts makes charts focusable for keyboard tooltips; a mouse click drew a box around the whole chart.
+   Only hide it for mouse focus, so keyboard users keep the focus ring. */
+.recharts-wrapper :focus:not(:focus-visible),
+.recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Brighter home page. Scoped to .home-bright so other pages keep the dark theme. */
+.home-bright { background: #101c4a; }
+.home-bright .text-white\/25, .home-bright .text-white\/30, .home-bright .text-white\/35 { color: rgb(255 255 255 / 0.65); }
+.home-bright .text-white\/40, .home-bright .text-white\/45, .home-bright .text-white\/50 { color: rgb(255 255 255 / 0.76); }
+.home-bright .bg-\[\#0c0c0c\], .home-bright .bg-\[\#0f0f0f\], .home-bright .bg-black { background-color: #14275c; }
+.home-bright .bg-\[\#101010\]\/85 { background-color: rgb(20 39 92 / 0.9); }
+.home-bright .border-white\/5 { border-color: rgb(255 255 255 / 0.14); }
+.home-bright section h2 span.bg-clip-text { background-image: linear-gradient(to right, #ffffff, #bae6fd); }
+.home-bright .text-\[\#7cc0ff\] { color: #e0f2fe; }
