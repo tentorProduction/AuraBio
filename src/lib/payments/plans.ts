@@ -11,7 +11,7 @@ export const IMAGE_HOST_PLAN = {
 } as const;
 
 export const VERIFIED_PLAN = {
-  USD: { symbol: "$", display: "8.99", amount: 899, label: "USD $" },
+  USD: { symbol: "$", display: "7.99", amount: 799, label: "USD $" },
   INR: { symbol: "₹", display: "849", amount: 84900, label: "INR ₹" },
 } as const;
 
@@ -26,7 +26,7 @@ export const BADGE_TOKEN_PLAN = {
 } as const;
 
 export const ALIAS_TOKEN_PLAN = {
-  USD: { symbol: "$", display: "1.29", amount: 129, label: "USD $" },
+  USD: { symbol: "$", display: "1.49", amount: 149, label: "USD $" },
   INR: { symbol: "₹", display: "120", amount: 12000, label: "INR ₹" },
 } as const;
 

@@ -9,7 +9,10 @@ import { BlurTextEffect } from "@/components/ui/blur-text-effect";
 import TopFade from "@/components/ui/top-fade";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import { PREMIUM_PLAN, IMAGE_HOST_PLAN, VERIFIED_PLAN, DONATOR_PLAN, BADGE_TOKEN_PLAN, ALIAS_TOKEN_PLAN, DOMAIN_TOKEN_PLAN, CURRENCIES, type Currency } from "@/lib/payments/plans";
+
+const Grainient = dynamic(() => import("@/components/reactbits/Grainient"), { ssr: false });
 
 interface PricingProps {
   isAuthenticated?: boolean;
@@ -128,7 +131,11 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
   const plan = PREMIUM_PLAN[currency];
 
   return (
-    <main className="bg-black relative" style={{ fontFamily: "var(--font-comfortaa)" }}>
+    <main className="home-bright relative min-h-screen overflow-x-clip" style={{ fontFamily: "var(--font-comfortaa)" }}>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 h-[100lvh]">
+        <Grainient colors={["#101c4a", "#1e3a8a", "#2563eb", "#38bdf8", "#bae6fd"]} speed={0.7} />
+      </div>
+
       <Navbar isAuthenticated={isAuthenticated} />
 
       <TopFade />
@@ -137,7 +144,7 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
         <div className="mx-auto w-full max-w-3xl">
           <div className="mb-10 flex flex-col items-center text-center">
             <div className="mb-4 flex items-center justify-center gap-2 flex-wrap">
-              <h1 className="text-3xl md:text-5xl font-medium text-white tracking-tight leading-[1.05]">
+              <h1 className="text-3xl drop-shadow md:text-5xl font-medium text-white tracking-tight leading-[1.05]">
                 One price,
               </h1>
               <div className="text-[#38bdf8]" style={{ fontFamily: "var(--font-caviar-dreams)" }}>
@@ -177,7 +184,7 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end text-left">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-left">
             <div className="w-full bg-[#0c0c0c] border border-white/5 rounded-[20px] p-5 sm:p-6 shadow-sm text-left flex flex-col">
               <p className="text-[14px] font-normal text-white/90 tracking-tight mb-1">Free</p>
               <p className="text-[12.5px] font-light text-white/40 mb-4">Everything you need to start.</p>
@@ -260,11 +267,7 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
         </div>
       </section>
 
-      <section className="relative z-20 bg-black px-5 pt-16 pb-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-full h-64 bg-gradient-to-b from-transparent to-black"
-        />
+      <section className="relative z-20 px-5 pt-20 pb-24">
         <div className="relative mx-auto w-full max-w-5xl">
           <div className="mb-14 flex flex-col items-center text-center">
             <span className="text-[11px] font-normal uppercase tracking-[0.2em] text-[#38bdf8]/80">
