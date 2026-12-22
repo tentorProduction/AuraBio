@@ -26,6 +26,15 @@ function createRedisClient(): Redis {
   return client;
 }
 
-export const redis = globalForRedis.redisInstance ?? createRedisClient();
+// Connect on first use, so that `next build` can import this module without REDIS_URL.
+function getClient(): Redis {
+  return (globalForRedis.redisInstance ??= createRedisClient());
+}
 
-globalForRedis.redisInstance = redis;
+export const redis = new Proxy({} as Redis, {
+  get(_target, property) {
+    const client = getClient();
+    const value = Reflect.get(client, property, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
