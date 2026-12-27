@@ -96,7 +96,7 @@ const PREMIUM_FEATURES = [
   "Everything in Free",
   "Premium badge on your profile",
   "5 backgrounds",
-  "Background videos up to 100MB",
+  "Background videos up to 95MB",
   "4 aliases per alias token (1 + 3 bonus)",
   "10 audio tracks",
   "10 widgets",
@@ -114,7 +114,7 @@ const PREMIUM_FEATURES = [
 const IMAGE_HOST_FEATURES = [
   "Unlocks the Image Host dashboard",
   "50 GB of storage",
-  "Up to 500 MB per file",
+  "Up to 95 MB per file",
   "Images & videos with short share links",
   "Password-protected files",
   "Gallery, favorites & activity log",

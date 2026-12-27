@@ -1,3 +1,4 @@
+import { withSettings } from '@/lib/db/settings'
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { users, userSettings } from '@/lib/db/schema';
@@ -12,13 +13,12 @@ async function getLiveStatsByUsername(username: string) {
       views: users.views,
       likesCount: users.likesCount,
       dislikesCount: users.dislikesCount,
-      viewsEnabled: userSettings.viewsEnabled,
-      feedbackEnabled: userSettings.feedbackEnabled,
+      settings: userSettings.data,
     })
     .from(users)
     .leftJoin(userSettings, eq(users.id, userSettings.userId))
     .where(eq(users.username, username))
-    .limit(1);
+    .limit(1).then((rows) => rows.map(withSettings));
 
   return result.length > 0 ? result[0] : null;
 }

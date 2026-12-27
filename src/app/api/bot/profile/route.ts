@@ -1,3 +1,4 @@
+import { withSettings } from '@/lib/db/settings'
 import { NextResponse } from 'next/server';
 import { db, schema } from '@/lib/db';
 import { eq, sql, desc, asc } from 'drizzle-orm';
@@ -160,14 +161,12 @@ export async function GET(req: Request) {
         isPremium: schema.users.isPremium,
         hasVerified: schema.users.hasVerified,
         createdAt: schema.users.createdAt,
-        displayName: schema.userSettings.displayName,
-        avatarUrl: schema.userSettings.avatarUrl,
-        bio: schema.userSettings.bio,
+        settings: schema.userSettings.data,
       })
       .from(schema.users)
       .leftJoin(schema.userSettings, eq(schema.users.id, schema.userSettings.userId))
       .where(eq(schema.users.id, userId))
-      .limit(1);
+      .limit(1).then((rows) => rows.map(withSettings));
 
     if (!profile) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
@@ -279,7 +278,7 @@ export async function GET(req: Request) {
     async function loadRecentFeedback() {
       try {
         const r = await db.execute(sql`
-          SELECT pf.type AS type, pf.created_at AS createdAt, u.username AS username
+          SELECT pf.type AS type, pf.created_at * 1000 AS createdAt, u.username AS username
           FROM profile_feedback pf JOIN users u ON u.id = pf.giver_id
           WHERE pf.receiver_id = ${userId!} ORDER BY pf.created_at DESC LIMIT 5
         `);

@@ -1,3 +1,4 @@
+import StaleTabGuard from "@/components/dashboard/StaleTabGuard";
 import { getSessionUserId } from "@/lib/auth/session";
 import { getUserById } from "@/lib/features/users/db";
 import { redirect } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function DashboardLayout({
   return (
     <div className={`${profileFontVariables} dashboard-no-caret contents`}>
     <UnsavedChangesProvider>
+    <StaleTabGuard />
     <DashboardShell
       username={user?.username ?? undefined}
       userId={user?.id}

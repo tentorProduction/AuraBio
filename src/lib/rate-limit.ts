@@ -1,22 +1,5 @@
 import { redis } from "@/lib/redis";
 
-const RATE_LIMIT_SCRIPT = `
-local now = tonumber(ARGV[1])
-local window = tonumber(ARGV[2])
-local max = tonumber(ARGV[3])
-redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, now - window)
-if redis.call('ZCARD', KEYS[1]) >= max then
-  local oldest = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
-  local retry = math.ceil((tonumber(oldest[2]) + window - now) / 1000)
-  return {0, math.max(retry, 1)}
-end
-if ARGV[5] == '1' then
-  redis.call('ZADD', KEYS[1], now, ARGV[4])
-  redis.call('PEXPIRE', KEYS[1], window)
-end
-return {1, 0}
-`;
-
 type RateResult = { ok: true } | { ok: false; retryAfterSeconds: number };
 
 async function evalLimit(
@@ -25,20 +8,8 @@ async function evalLimit(
   windowSeconds: number,
   record: boolean,
 ): Promise<RateResult> {
-  const now = Date.now();
-
-  const [ok, retryAfter] = (await redis.eval(
-    RATE_LIMIT_SCRIPT,
-    1,
-    `rl:w:${key}`,
-    String(now),
-    String(windowSeconds * 1000),
-    String(maxAttempts),
-    `${now}:${Math.random()}`,
-    record ? "1" : "0",
-  )) as [number, number];
-
-  return ok === 1 ? { ok: true } : { ok: false, retryAfterSeconds: retryAfter };
+  const { ok, retryAfterSeconds } = await redis.limit(`rl:w:${key}`, windowSeconds * 1000, maxAttempts, record);
+  return ok ? { ok: true } : { ok: false, retryAfterSeconds };
 }
 
 export function checkRateLimit(key: string, maxAttempts: number, windowSeconds: number) {

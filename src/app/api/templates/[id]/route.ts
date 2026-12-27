@@ -1,3 +1,4 @@
+import { publicMessage } from "@/lib/errors";
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
@@ -12,7 +13,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     await deleteTemplate(id);
     return NextResponse.json({ ok: true });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Failed";
+    const msg = publicMessage(e);
     const code = msg === "Unauthorized" ? 401 : msg === "Not allowed" ? 403 : 400;
     return NextResponse.json({ error: msg }, { status: code });
   }
@@ -28,7 +29,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const r = await setTemplateVisibility(id, isPublic);
     return NextResponse.json(r);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Failed";
+    const msg = publicMessage(e);
     const code = msg === "Unauthorized" ? 401 : msg === "Not allowed" ? 403 : 400;
     return NextResponse.json({ error: msg }, { status: code });
   }

@@ -1,3 +1,5 @@
+import { validateUsername } from '@/lib/server/security/validation'
+import { withSettings } from '@/lib/db/settings'
 import { db, schema } from '@/lib/db'
 import { hashPassword } from '@/lib/server/security/bcrypt'
 import { duplicateKey, UserFacingError } from '@/lib/errors'
@@ -33,212 +35,7 @@ const userColumns = {
   twoFactorEnabledAt: schema.users.twoFactorEnabledAt,
   createdAt: schema.users.createdAt,
   updatedAt: schema.users.updatedAt,
-  displayName: schema.userSettings.displayName,
-  location: schema.userSettings.location,
-  timezone: schema.userSettings.timezone,
-  occupation: schema.userSettings.occupation,
-  bio: schema.userSettings.bio,
-  avatarUrl: schema.userSettings.avatarUrl,
-  avatarDecorationUrl: schema.userSettings.avatarDecorationUrl,
-  avatarDecorationHue: schema.userSettings.avatarDecorationHue,
-  profileEffectUrl: schema.userSettings.profileEffectUrl,
-  profileEffectHue: schema.userSettings.profileEffectHue,
-  avatarShape: schema.userSettings.avatarShape,
-  bannerImageUrl: schema.userSettings.bannerImageUrl,
-  bannerBlend: schema.userSettings.bannerBlend,
-  bannerBackgroundShuffle: schema.userSettings.bannerBackgroundShuffle,
-  bannerBackgroundAutoplay: schema.userSettings.bannerBackgroundAutoplay,
-  bannerBackgroundSound: schema.userSettings.bannerBackgroundSound,
-  pageBgColor: schema.userSettings.pageBgColor,
-  backgroundEffect: schema.userSettings.backgroundEffect,
-  backgroundEffectIntensity: schema.userSettings.backgroundEffectIntensity,
-  backgroundEffectColor: schema.userSettings.backgroundEffectColor,
-  backgroundEffectAboveContainer: schema.userSettings.backgroundEffectAboveContainer,
-  effectConfig: schema.userSettings.effectConfig,
-  borderEffect: schema.userSettings.borderEffect,
-  borderEffectColor: schema.userSettings.borderEffectColor,
-  cardEffect: schema.userSettings.cardEffect,
-  cardTransition: schema.userSettings.cardTransition,
-  usernameEffect: schema.userSettings.usernameEffect,
-  usernameGlowEnabled: schema.userSettings.usernameGlowEnabled,
-  cursorTrail: schema.userSettings.cursorTrail,
-  cursorTrailColor: schema.userSettings.cursorTrailColor,
-  clickEffect: schema.userSettings.clickEffect,
-  clickSound: schema.userSettings.clickSound,
-  badgeGlowEnabled: schema.userSettings.badgeGlowEnabled,
-  badgeGlowStrength: schema.userSettings.badgeGlowStrength,
-  badgeSize: schema.userSettings.badgeSize,
-  badgeMonochromeEnabled: schema.userSettings.badgeMonochromeEnabled,
-  badgeMonochromeColor: schema.userSettings.badgeMonochromeColor,
-  badgeContainerStyle: schema.userSettings.badgeContainerStyle,
-  badgeSpacing: schema.userSettings.badgeSpacing,
-  badgeScrollStyle: schema.userSettings.badgeScrollStyle,
-  badgeScrollSpeed: schema.userSettings.badgeScrollSpeed,
-  badgeVisibleCount: schema.userSettings.badgeVisibleCount,
-  badgeShimmerEnabled: schema.userSettings.badgeShimmerEnabled,
-  entryTransition: schema.userSettings.entryTransition,
-  enterScreenEnabled: schema.userSettings.enterScreenEnabled,
-  enterScreenText: schema.userSettings.enterScreenText,
-  enterScreenFont: schema.userSettings.enterScreenFont,
-  enterScreenFontSize: schema.userSettings.enterScreenFontSize,
-  enterScreenFontWeight: schema.userSettings.enterScreenFontWeight,
-  enterScreenLetterSpacing: schema.userSettings.enterScreenLetterSpacing,
-  enterScreenColor: schema.userSettings.enterScreenColor,
-  enterScreenOpacity: schema.userSettings.enterScreenOpacity,
-  enterScreenBlur: schema.userSettings.enterScreenBlur,
-  enterScreenBlurColor: schema.userSettings.enterScreenBlurColor,
-  descriptionEffect: schema.userSettings.descriptionEffect,
-  descriptionGlowEnabled: schema.userSettings.descriptionGlowEnabled,
-  profileBgColor: schema.userSettings.profileBgColor,
-  profileBgOpacity: schema.userSettings.profileBgOpacity,
-  profileBorderColor: schema.userSettings.profileBorderColor,
-  profileBorderOpacity: schema.userSettings.profileBorderOpacity,
-  profileBorderWidth: schema.userSettings.profileBorderWidth,
-  profileBorderRadius: schema.userSettings.profileBorderRadius,
-  profileCardBlur: schema.userSettings.profileCardBlur,
-  profileBackgroundBlur: schema.userSettings.profileBackgroundBlur,
-  profileShadowColor: schema.userSettings.profileShadowColor,
-  profileShadowOpacity: schema.userSettings.profileShadowOpacity,
-  profileOpacity: schema.userSettings.profileOpacity,
-  usernameFont: schema.userSettings.usernameFont,
-  usernameFontSize: schema.userSettings.usernameFontSize,
-  usernameFontWeight: schema.userSettings.usernameFontWeight,
-  usernameLetterSpacing: schema.userSettings.usernameLetterSpacing,
-  usernameColor: schema.userSettings.usernameColor,
-  usernameMarginBottom: schema.userSettings.usernameMarginBottom,
-  bioFont: schema.userSettings.bioFont,
-  bioFontSize: schema.userSettings.bioFontSize,
-  bioFontWeight: schema.userSettings.bioFontWeight,
-  bioLetterSpacing: schema.userSettings.bioLetterSpacing,
-  bioColor: schema.userSettings.bioColor,
-  otherFont: schema.userSettings.otherFont,
-  otherFontSize: schema.userSettings.otherFontSize,
-  otherFontWeight: schema.userSettings.otherFontWeight,
-  otherLetterSpacing: schema.userSettings.otherLetterSpacing,
-  otherColor: schema.userSettings.otherColor,
-  highlightFont: schema.userSettings.highlightFont,
-  highlightFontSize: schema.userSettings.highlightFontSize,
-  highlightFontWeight: schema.userSettings.highlightFontWeight,
-  highlightLetterSpacing: schema.userSettings.highlightLetterSpacing,
-  widgetPrimaryTextColor: schema.userSettings.widgetPrimaryTextColor,
-  widgetFont: schema.userSettings.widgetFont,
-  widgetFontSize: schema.userSettings.widgetFontSize,
-  widgetFontWeight: schema.userSettings.widgetFontWeight,
-  widgetLetterSpacing: schema.userSettings.widgetLetterSpacing,
-  widgetSecondaryFont: schema.userSettings.widgetSecondaryFont,
-  widgetSecondaryFontSize: schema.userSettings.widgetSecondaryFontSize,
-  widgetSecondaryFontWeight: schema.userSettings.widgetSecondaryFontWeight,
-  widgetSecondaryLetterSpacing: schema.userSettings.widgetSecondaryLetterSpacing,
-  widgetSecondaryTextColor: schema.userSettings.widgetSecondaryTextColor,
-  widgetBorderColor: schema.userSettings.widgetBorderColor,
-  widgetBorderOpacity: schema.userSettings.widgetBorderOpacity,
-  widgetBorderWidth: schema.userSettings.widgetBorderWidth,
-  widgetBorderRadius: schema.userSettings.widgetBorderRadius,
-  widgetCardColor: schema.userSettings.widgetCardColor,
-  widgetCardOpacity: schema.userSettings.widgetCardOpacity,
-  profileStructure: schema.userSettings.profileStructure,
-  aboutSectionEnabled: schema.userSettings.aboutSectionEnabled,
-  aboutSectionTitle: schema.userSettings.aboutSectionTitle,
-  aboutSectionDescription: schema.userSettings.aboutSectionDescription,
-  widgetsSectionEnabled: schema.userSettings.widgetsSectionEnabled,
-  profilePreset: schema.userSettings.profilePreset,
-  wrapInCard: schema.userSettings.wrapInCard,
-  contentWidth: schema.userSettings.contentWidth,
-  contentAlignment: schema.userSettings.contentAlignment,
-  avatarPlacement: schema.userSettings.avatarPlacement,
-  joinDatePlacement: schema.userSettings.joinDatePlacement,
-  locationPlacement: schema.userSettings.locationPlacement,
-  occupationPlacement: schema.userSettings.occupationPlacement,
-  uidPlacement: schema.userSettings.uidPlacement,
-  viewsPlacement: schema.userSettings.viewsPlacement,
-  feedbackPlacement: schema.userSettings.feedbackPlacement,
-  joinDateEnabled: schema.userSettings.joinDateEnabled,
-  joinDateFormat: schema.userSettings.joinDateFormat,
-  viewsEnabled: schema.userSettings.viewsEnabled,
-  viewsAnimationEnabled: schema.userSettings.viewsAnimationEnabled,
-  viewsAnimationStyle: schema.userSettings.viewsAnimationStyle,
-  embedTitle: schema.userSettings.embedTitle,
-  embedDescription: schema.userSettings.embedDescription,
-  embedColor: schema.userSettings.embedColor,
-  embedBackgroundUrl: schema.userSettings.embedBackgroundUrl,
-  embedIconUrl: schema.userSettings.embedIconUrl,
-  faviconUrl: schema.userSettings.faviconUrl,
-  cursorUrl: schema.userSettings.cursorUrl,
-  tabTitle: schema.userSettings.tabTitle,
-  tabTitleAnimated: schema.userSettings.tabTitleAnimated,
-  viewsAnimationDuration: schema.userSettings.viewsAnimationDuration,
-  commentsEnabled: schema.userSettings.commentsEnabled,
-  showCommentsPublicly: schema.userSettings.showCommentsPublicly,
-  sectionTitleFont: schema.userSettings.sectionTitleFont,
-  sectionTitleFontSize: schema.userSettings.sectionTitleFontSize,
-  sectionTitleFontWeight: schema.userSettings.sectionTitleFontWeight,
-  sectionTitleLetterSpacing: schema.userSettings.sectionTitleLetterSpacing,
-  sectionDescFont: schema.userSettings.sectionDescFont,
-  sectionDescFontSize: schema.userSettings.sectionDescFontSize,
-  sectionDescFontWeight: schema.userSettings.sectionDescFontWeight,
-  sectionDescLetterSpacing: schema.userSettings.sectionDescLetterSpacing,
-  sectionTitleColor: schema.userSettings.sectionTitleColor,
-  sectionDescColor: schema.userSettings.sectionDescColor,
-  musicPrimaryFont: schema.userSettings.musicPrimaryFont,
-  musicPrimaryFontSize: schema.userSettings.musicPrimaryFontSize,
-  musicPrimaryFontWeight: schema.userSettings.musicPrimaryFontWeight,
-  musicPrimaryLetterSpacing: schema.userSettings.musicPrimaryLetterSpacing,
-  musicSecondaryFont: schema.userSettings.musicSecondaryFont,
-  musicSecondaryFontSize: schema.userSettings.musicSecondaryFontSize,
-  musicSecondaryFontWeight: schema.userSettings.musicSecondaryFontWeight,
-  musicSecondaryLetterSpacing: schema.userSettings.musicSecondaryLetterSpacing,
-  musicLyricsFont: schema.userSettings.musicLyricsFont,
-  musicLyricsFontSize: schema.userSettings.musicLyricsFontSize,
-  musicLyricsFontWeight: schema.userSettings.musicLyricsFontWeight,
-  musicLyricsLetterSpacing: schema.userSettings.musicLyricsLetterSpacing,
-  musicPrimaryColor: schema.userSettings.musicPrimaryColor,
-  musicSecondaryColor: schema.userSettings.musicSecondaryColor,
-  musicLyricsColor: schema.userSettings.musicLyricsColor,
-  musicTracks: schema.userSettings.musicTracks,
-  musicPlayerStyle: schema.userSettings.musicPlayerStyle,
-  musicPlayerVolume: schema.userSettings.musicPlayerVolume,
-  musicPlayerDefaultVolume: schema.userSettings.musicPlayerDefaultVolume,
-  musicPlayerShuffle: schema.userSettings.musicPlayerShuffle,
-  musicPlayerArtBg: schema.userSettings.musicPlayerArtBg,
-  musicCardColor: schema.userSettings.musicCardColor,
-  musicCardOpacity: schema.userSettings.musicCardOpacity,
-  allowNewComments: schema.userSettings.allowNewComments,
-  feedbackEnabled: schema.userSettings.feedbackEnabled,
-  showFeedbackPublicly: schema.userSettings.showFeedbackPublicly,
-  showUidTooltip: schema.userSettings.showUidTooltip,
-  showLocationTooltip: schema.userSettings.showLocationTooltip,
-  showOccupationTooltip: schema.userSettings.showOccupationTooltip,
-  showLikesTooltip: schema.userSettings.showLikesTooltip,
-  showDislikesTooltip: schema.userSettings.showDislikesTooltip,
-  showJoinDateTooltip: schema.userSettings.showJoinDateTooltip,
-  showViewsTooltip: schema.userSettings.showViewsTooltip,
-  showLinksTooltip: schema.userSettings.showLinksTooltip,
-  showBadgesTooltip: schema.userSettings.showBadgesTooltip,
-  iconsGlowEnabled: schema.userSettings.iconsGlowEnabled,
-  joinDateIconGlow: schema.userSettings.joinDateIconGlow,
-  locationIconGlow: schema.userSettings.locationIconGlow,
-  occupationIconGlow: schema.userSettings.occupationIconGlow,
-  uidIconGlow: schema.userSettings.uidIconGlow,
-  viewsIconGlow: schema.userSettings.viewsIconGlow,
-  feedbackIconGlow: schema.userSettings.feedbackIconGlow,
-  linksSectionEnabled: schema.userSettings.linksSectionEnabled,
-  linksSectionTitle: schema.userSettings.linksSectionTitle,
-  linksSectionDescription: schema.userSettings.linksSectionDescription,
-  linksSectionPosition: schema.userSettings.linksSectionPosition,
-  profileSections: schema.userSettings.profileSections,
-  linksFont: schema.userSettings.linksFont,
-  linksFontSize: schema.userSettings.linksFontSize,
-  linksFontWeight: schema.userSettings.linksFontWeight,
-  linksLetterSpacing: schema.userSettings.linksLetterSpacing,
-  linksAlignment: schema.userSettings.linksAlignment,
-  linksSocialBackground: schema.userSettings.linksSocialBackground,
-  linksBorderRadius: schema.userSettings.linksBorderRadius,
-  linksIconSize: schema.userSettings.linksIconSize,
-  linksIconGap: schema.userSettings.linksIconGap,
-  linksIconColor: schema.userSettings.linksIconColor,
-  linksTextColor: schema.userSettings.linksTextColor,
-  widgets: schema.userSettings.widgets,
-  links: schema.userSettings.links,
+  settings: schema.userSettings.data,
 } as const
 
 type CreateUserInput = {
@@ -298,7 +95,7 @@ export async function getUserByEmail(email: string) {
     .leftJoin(schema.userSettings, eq(schema.users.id, schema.userSettings.userId))
     .where(eq(schema.users.email, email.toLowerCase().trim()))
     .limit(1)
-  return hydrateUser(result[0])
+  return hydrateUser(result.map(withSettings)[0])
 }
 
 export async function getUserByEmailWithPassword(email: string) {
@@ -342,7 +139,7 @@ async function getUserByUsername(username: string) {
     .leftJoin(schema.userSettings, eq(schema.users.id, schema.userSettings.userId))
     .where(eq(schema.users.username, username.toLowerCase().trim()))
     .limit(1)
-  return hydrateUser(result[0])
+  return hydrateUser(result.map(withSettings)[0])
 }
 
 export const getUserById = cache(async (id: number) => {
@@ -353,7 +150,7 @@ export const getUserById = cache(async (id: number) => {
     .where(eq(schema.users.id, id))
     .limit(1)
 
-  return hydrateUser(result[0])
+  return hydrateUser(result.map(withSettings)[0])
 })
 
 export async function userHasPassword(id: number): Promise<boolean> {
@@ -467,7 +264,7 @@ export async function getUserByDiscordId(discordId: string) {
     .leftJoin(schema.userSettings, eq(schema.users.id, schema.userSettings.userId))
     .where(eq(schema.users.discordId, discordId))
     .limit(1)
-  return hydrateUser(result[0])
+  return hydrateUser(result.map(withSettings)[0])
 }
 
 type UpsertDiscordUserInput = {
@@ -499,26 +296,34 @@ export async function upsertDiscordUser(input: UpsertDiscordUserInput): Promise<
         .where(eq(schema.users.id, byEmail.id))
       return byEmail.id
     }
+    if (byEmail && emailVerified) await deleteUnverifiedUserByEmail(email)
   }
 
+  return createProviderUser({ email: email ?? null, discordId, discordUsername, emailVerified: emailVerified ?? false, ip: ip ?? null })
+}
+
+/** The account for an email address a sign-in provider has proven. `wanted` is used as username if free. */
+export async function upsertEmailUser(email: string, ip?: string, wanted?: string | null): Promise<number> {
+  const clean = email.toLowerCase().trim()
+  const existing = await getUserByEmail(clean)
+  if (existing?.emailVerified) return existing.id
+  if (existing) await deleteUnverifiedUserByEmail(clean)
+
+  const name = wanted?.toLowerCase().trim()
+  const free = name && !validateUsername(name) && (await assertUsernameAvailable(name).then(() => true, () => false))
+  return createProviderUser({ email: clean, emailVerified: true, ip: ip ?? null }, free ? name : undefined)
+}
+
+/** Creates an account without a password. Without a username the person picks one on first visit. */
+async function createProviderUser(values: Partial<typeof schema.users.$inferInsert>, chosen?: string): Promise<number> {
   const placeholder = () => `user_${randomBytes(5).toString('hex')}`
-  let username = placeholder()
+  let username = chosen ?? placeholder()
   let attempt = 0
 
   while (true) {
     try {
-
       const insertId = await db.transaction(async (tx) => {
-        const [result] = await tx.insert(schema.users).values({
-          username,
-          email: email ?? null,
-          password: null,
-          ip: ip ?? null,
-          discordId,
-          discordUsername,
-          emailVerified: emailVerified ?? false,
-          needsUsername: true,
-        })
+        const [result] = await tx.insert(schema.users).values({ ...values, username, password: null, needsUsername: username !== chosen })
         const id = (result as { insertId: number }).insertId
         await tx.insert(schema.userSettings).values({ userId: id })
         return id
@@ -568,7 +373,7 @@ export async function getAnalyticsData(userId: number): Promise<RawViewBin[]> {
   const rows = await db.execute(sql`
     SELECT view_date, count
     FROM profile_views
-    WHERE user_id = ${userId} AND view_date >= DATE_SUB(UTC_DATE(), INTERVAL 29 DAY)
+    WHERE user_id = ${userId} AND view_date >= date('now', '-29 days')
     ORDER BY view_date ASC
   `)
 
@@ -591,9 +396,9 @@ export async function getAnalyticsData(userId: number): Promise<RawViewBin[]> {
 
 export async function getHourlyViews(userId: number): Promise<RawViewBin[]> {
   const rows = await db.execute(sql`
-    SELECT DATE_FORMAT(view_hour, '%Y-%m-%dT%H') AS h, count
+    SELECT strftime('%Y-%m-%dT%H', view_hour) AS h, count
     FROM profile_views_hourly
-    WHERE user_id = ${userId} AND view_hour > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)
+    WHERE user_id = ${userId} AND view_hour > datetime('now', '-24 hours')
     ORDER BY view_hour ASC
   `)
   const resultRows = (rows as unknown as [{ h: string; count: string | number }[]])[0]
@@ -618,7 +423,7 @@ export async function getDeviceStats(userId: number): Promise<DeviceStats> {
       SUM(mac_count) as mac,
       SUM(other_count) as other
     FROM profile_views
-    WHERE user_id = ${userId} AND view_date >= DATE_SUB(UTC_DATE(), INTERVAL 29 DAY)
+    WHERE user_id = ${userId} AND view_date >= date('now', '-29 days')
   `)
 
   const resultRows = (rows as unknown as [{ ios: number | null, android: number | null, windows: number | null, mac: number | null, other: number | null }[]])[0]

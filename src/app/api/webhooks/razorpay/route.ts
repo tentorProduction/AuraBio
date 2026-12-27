@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fulfillRazorpayOrder } from "@/lib/payments/fulfill";
+import { fulfillRazorpayOrder, revokeRazorpayPayment } from "@/lib/payments/fulfill";
 import { verifyRazorpayWebhook, type RazorpayOrder } from "@/lib/payments/razorpay";
 
 export async function POST(request: NextRequest) {
@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
 
   let event: {
     event?: string;
-    payload?: { order?: { entity?: RazorpayOrder }; payment?: { entity?: { id?: string } } };
+    payload?: { order?: { entity?: RazorpayOrder }; payment?: { entity?: { id?: string; amount?: number; amount_refunded?: number } } };
   };
   try {
     event = JSON.parse(body);
@@ -18,6 +18,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
   }
 
+  if (event.event === "refund.processed") {
+    const payment = event.payload?.payment?.entity;
+    // A part refund keeps the plan.
+    if (payment?.id && (payment.amount_refunded ?? 0) >= (payment.amount ?? Infinity)) {
+      try {
+        await revokeRazorpayPayment(payment.id);
+      } catch (err) {
+        console.error("[webhooks/razorpay] failed to process refund:", err);
+        return NextResponse.json({ error: "Processing failed." }, { status: 500 });
+      }
+    }
+    return NextResponse.json({ received: true });
+  }
   if (event.event !== "order.paid") return NextResponse.json({ received: true });
 
   const order = event.payload?.order?.entity;

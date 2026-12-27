@@ -1,3 +1,4 @@
+import { withSettings } from '@/lib/db/settings'
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
 import { users, userSettings } from "@/lib/db/schema";
@@ -24,14 +25,12 @@ export async function GET(
   const rows = await db
     .select({
       username: users.username,
-      displayName: userSettings.displayName,
-      embedBackgroundUrl: userSettings.embedBackgroundUrl,
-      embedIconUrl: userSettings.embedIconUrl,
+      settings: userSettings.data,
     })
     .from(users)
     .leftJoin(userSettings, eq(users.id, userSettings.userId))
     .where(eq(users.username, username))
-    .limit(1);
+    .limit(1).then((rows) => rows.map(withSettings));
 
   if (rows.length === 0) {
     return new Response(null, { status: 404 });

@@ -9,7 +9,7 @@ import { storageConfigured, storageDeleteKeys, storagePut } from "@/lib/storage"
 
 export const maxDuration = 300;
 
-const PREMIUM_BACKGROUND_MB = 100;
+const PREMIUM_BACKGROUND_MB = 95;
 
 export async function POST(req: Request) {
   try {

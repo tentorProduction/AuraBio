@@ -14,14 +14,16 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    // Image host files are up to IMAGE_HOST_MAX_FILE_MB (500MB) plus multipart overhead.
-    proxyClientMaxBodySize: "510mb",
+    // Image host files are up to IMAGE_HOST_MAX_FILE_MB (95MB) plus multipart overhead.
+    proxyClientMaxBodySize: "100mb",
     serverActions: {
       bodySizeLimit: "30mb",
     },
   },
   reactCompiler: true,
   images: {
+    // Workers have no image resizer set up; without this, /_next/image answers 400.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

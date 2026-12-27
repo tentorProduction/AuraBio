@@ -1,3 +1,4 @@
+import { withSettings } from '@/lib/db/settings'
 import { NextResponse } from 'next/server';
 import { db, schema } from '@/lib/db';
 import { eq, and, sql } from 'drizzle-orm';
@@ -63,8 +64,7 @@ async function applyFeedback(
     const [target] = await tx
       .select({ id: schema.users.id, username: schema.users.username })
       .from(schema.users)
-      .where(eq(schema.users.id, receiverId))
-      .for('update');
+      .where(eq(schema.users.id, receiverId));
 
     if (!target) return null;
 
@@ -76,8 +76,7 @@ async function applyFeedback(
           eq(schema.profileFeedback.receiverId, receiverId),
           eq(schema.profileFeedback.giverId, giverId),
         ),
-      )
-      .for('update');
+      );
 
     const existingType = existingRows[0]?.type as string | undefined;
     if (existingType === type) {
@@ -88,12 +87,12 @@ async function applyFeedback(
     if (type === 'like') {
       counterDiffs.likesCount = sql`${schema.users.likesCount} + 1`;
       if (existingType === 'dislike') {
-        counterDiffs.dislikesCount = sql`GREATEST(0, ${schema.users.dislikesCount} - 1)`;
+        counterDiffs.dislikesCount = sql`MAX(0, ${schema.users.dislikesCount} - 1)`;
       }
     } else {
       counterDiffs.dislikesCount = sql`${schema.users.dislikesCount} + 1`;
       if (existingType === 'like') {
-        counterDiffs.likesCount = sql`GREATEST(0, ${schema.users.likesCount} - 1)`;
+        counterDiffs.likesCount = sql`MAX(0, ${schema.users.likesCount} - 1)`;
       }
     }
 
@@ -102,7 +101,10 @@ async function applyFeedback(
     await tx
       .insert(schema.profileFeedback)
       .values({ receiverId, giverId, type })
-      .onDuplicateKeyUpdate({ set: { type, createdAt: sql`CURRENT_TIMESTAMP` } });
+      .onConflictDoUpdate({
+            target: [schema.profileFeedback.receiverId, schema.profileFeedback.giverId],
+            set: { type, createdAt: sql`(unixepoch())` },
+          });
 
     return { changed: true, username: target.username };
   });
@@ -168,10 +170,10 @@ export async function POST(req: Request) {
 
   if (type === 'like' || type === 'dislike') {
     const [targetSettings] = await db
-      .select({ feedbackEnabled: schema.userSettings.feedbackEnabled })
+      .select({ settings: schema.userSettings.data })
       .from(schema.userSettings)
       .where(eq(schema.userSettings.userId, receiverId))
-      .limit(1);
+      .limit(1).then((rows) => rows.map(withSettings));
     if (targetSettings?.feedbackEnabled === false) {
       return NextResponse.json(
         { error: 'Feedback is turned off for this profile.', code: 'feedback_disabled' },
@@ -211,12 +213,11 @@ export async function POST(req: Request) {
 
     const [profile] = await db
       .select({
-        commentsEnabled: schema.userSettings.commentsEnabled,
-        allowNewComments: schema.userSettings.allowNewComments,
+        settings: schema.userSettings.data,
       })
       .from(schema.userSettings)
       .where(eq(schema.userSettings.userId, receiverId))
-      .limit(1);
+      .limit(1).then((rows) => rows.map(withSettings));
 
     if (profile?.commentsEnabled !== true) {
       return NextResponse.json(

@@ -3,7 +3,7 @@ import { UserFacingError } from '@/lib/errors'
 import { addMinutes } from 'date-fns'
 import { eq, sql } from 'drizzle-orm'
 import { randomInt } from 'crypto'
-import bcrypt from 'bcryptjs'
+import { hashPassword, isPasswordCorrect } from '@/lib/server/security/bcrypt'
 
 import { redis } from '@/lib/redis'
 
@@ -12,11 +12,11 @@ function generateOTP(): string {
 }
 
 async function hashOTP(otp: string): Promise<string> {
-  return bcrypt.hash(otp, 10)
+  return hashPassword(otp, 10)
 }
 
 async function isOTPCorrect(otp: string, hashedOTP: string): Promise<boolean> {
-  return bcrypt.compare(otp, hashedOTP.replace('$2y$', '$2a$'))
+  return isPasswordCorrect(otp, hashedOTP)
 }
 
 export async function createOTPToken(email: string): Promise<string> {
@@ -26,14 +26,11 @@ export async function createOTPToken(email: string): Promise<string> {
   const staleAttemptKeys: string[] = []
 
   await db.transaction(async (tx) => {
-    const clockRes = (await tx.execute(sql`SELECT NOW() as nowTs`)) as unknown as [{ nowTs: string | Date }[]]
-    const clockRow = (clockRes as unknown as [{ nowTs: string | Date }])[0]
-    const nowMs = new Date((clockRow as { nowTs: string | Date }).nowTs).getTime()
+    const nowMs = Date.now()
     const existingRows = await tx
       .select()
       .from(schema.otpTokens)
       .where(eq(schema.otpTokens.email, email))
-      .for("update")
 
     if (existingRows.length > 0) {
       const raw = existingRows[0].createdAt

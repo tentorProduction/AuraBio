@@ -35,7 +35,7 @@ export const getPublicTemplateBySlug = cache(async (slug: string): Promise<Publi
       createdAt: schema.templates.createdAt,
       creatorId: schema.templates.userId,
       creatorUsername: schema.users.username,
-      creatorAvatarUrl: schema.userSettings.avatarUrl,
+      creatorAvatarUrl: sql<string | null>`json_extract(${schema.userSettings.data}, '$.avatarUrl')`,
       config: schema.templates.config,
     })
     .from(schema.templates)

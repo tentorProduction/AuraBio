@@ -19,11 +19,11 @@ async function handleCleanup(request: Request) {
   try {
     await db.execute(sql`
       DELETE FROM profile_views
-      WHERE view_date <= DATE_SUB(UTC_DATE(), INTERVAL 30 DAY)
+      WHERE view_date <= date('now', '-30 days')
     `)
     await db.execute(sql`
       DELETE FROM profile_views_hourly
-      WHERE view_hour < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 25 HOUR)
+      WHERE view_hour < datetime('now', '-25 hours')
     `)
 
     return NextResponse.json({ success: true, message: 'Cleaned up daily views older than 30 days and hourly views older than 25 hours.' })

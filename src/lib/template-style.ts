@@ -9,6 +9,8 @@ export function applyTemplateStyle<T extends object>(
 
   for (const [k, v] of Object.entries(overrides)) {
     if (k === "effectConfig" || k === TEMPLATE_BACKGROUNDS_KEY) continue;
+    // Starter widgets fill an empty profile; they never replace someone's own.
+    if ((k === "widgets" || k === "profileSections") && (out[k] as unknown[] | undefined)?.length) continue;
     out[k] = v;
   }
 

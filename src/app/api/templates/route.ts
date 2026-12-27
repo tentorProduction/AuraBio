@@ -1,3 +1,4 @@
+import { publicMessage } from "@/lib/errors";
 import { NextResponse } from "next/server";
 import { createTemplate, listTemplates } from "@/actions/templates";
 
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
     const result = await createTemplate({ name, isPublic });
     return NextResponse.json(result);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Failed";
+    const msg = publicMessage(e);
     const code = msg === "Unauthorized" ? 401 : 400;
     return NextResponse.json({ error: msg }, { status: code });
   }

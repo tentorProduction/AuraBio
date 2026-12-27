@@ -1,5 +1,6 @@
 "use server";
 
+import { withSettings } from '@/lib/db/settings'
 import { db, schema } from "@/lib/db";
 import { eq, sql, and } from "drizzle-orm";
 import { revalidateProfile } from "@/app/[username]/profile-data";
@@ -32,10 +33,10 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
   }
 
   const [targetSettings] = await db
-    .select({ feedbackEnabled: schema.userSettings.feedbackEnabled })
+    .select({ settings: schema.userSettings.data })
     .from(schema.userSettings)
     .where(eq(schema.userSettings.userId, userId))
-    .limit(1);
+    .limit(1).then((rows) => rows.map(withSettings));
 
   if (targetSettings?.feedbackEnabled === false) {
     return { success: false, error: "Feedback is turned off for this profile." };
@@ -46,8 +47,7 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
       const [target] = await tx
         .select({ id: schema.users.id, username: schema.users.username })
         .from(schema.users)
-        .where(eq(schema.users.id, userId))
-        .for("update");
+        .where(eq(schema.users.id, userId));
 
       if (!target) {
         return { applied: false, notFound: true, username: null };
@@ -61,8 +61,7 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
             eq(schema.profileFeedback.receiverId, userId),
             eq(schema.profileFeedback.giverId, sessionUserId)
           )
-        )
-        .for("update");
+        );
 
       const existingType = existingRows[0]?.type as string | undefined;
 
@@ -75,7 +74,7 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
           }
           counterDiffs.likesCount = sql`${schema.users.likesCount} + 1`;
           if (existingType === "dislike") {
-            counterDiffs.dislikesCount = sql`GREATEST(0, ${schema.users.dislikesCount} - 1)`;
+            counterDiffs.dislikesCount = sql`MAX(0, ${schema.users.dislikesCount} - 1)`;
           }
           break;
 
@@ -85,7 +84,7 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
           }
           counterDiffs.dislikesCount = sql`${schema.users.dislikesCount} + 1`;
           if (existingType === "like") {
-            counterDiffs.likesCount = sql`GREATEST(0, ${schema.users.likesCount} - 1)`;
+            counterDiffs.likesCount = sql`MAX(0, ${schema.users.likesCount} - 1)`;
           }
           break;
 
@@ -93,14 +92,14 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
           if (existingType !== "like") {
             return { applied: false, username: target.username };
           }
-          counterDiffs.likesCount = sql`GREATEST(0, ${schema.users.likesCount} - 1)`;
+          counterDiffs.likesCount = sql`MAX(0, ${schema.users.likesCount} - 1)`;
           break;
 
         case "undislike":
           if (existingType !== "dislike") {
             return { applied: false, username: target.username };
           }
-          counterDiffs.dislikesCount = sql`GREATEST(0, ${schema.users.dislikesCount} - 1)`;
+          counterDiffs.dislikesCount = sql`MAX(0, ${schema.users.dislikesCount} - 1)`;
           break;
       }
 
@@ -115,8 +114,9 @@ export async function submitFeedbackAction(userId: number, type: 'like' | 'disli
         await tx
           .insert(schema.profileFeedback)
           .values({ receiverId: userId, giverId: sessionUserId, type })
-          .onDuplicateKeyUpdate({
-            set: { type, createdAt: sql`CURRENT_TIMESTAMP` },
+          .onConflictDoUpdate({
+            target: [schema.profileFeedback.receiverId, schema.profileFeedback.giverId],
+            set: { type, createdAt: sql`(unixepoch())` },
           });
       } else {
         await tx
@@ -181,11 +181,7 @@ export async function getDashboardFeedback(
             username: true,
           },
           with: {
-            settings: {
-              columns: {
-                avatarUrl: true,
-              }
-            }
+            settings: { columns: { data: true } }
           }
         }
       },
@@ -203,11 +199,7 @@ export async function getDashboardFeedback(
             username: true,
           },
           with: {
-            settings: {
-              columns: {
-                avatarUrl: true,
-              }
-            }
+            settings: { columns: { data: true } }
           }
         }
       },
@@ -236,7 +228,7 @@ export async function getDashboardFeedback(
       giver: {
         id: r.giver.id,
         username: r.giver.username,
-        avatarUrl: r.giver.settings?.avatarUrl ?? null
+        avatarUrl: r.giver.settings?.data.avatarUrl ?? null
       }
     }));
 
@@ -247,7 +239,7 @@ export async function getDashboardFeedback(
       receiver: {
         id: g.receiver.id,
         username: g.receiver.username,
-        avatarUrl: g.receiver.settings?.avatarUrl ?? null
+        avatarUrl: g.receiver.settings?.data.avatarUrl ?? null
       }
     }));
 

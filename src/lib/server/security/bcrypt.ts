@@ -1,11 +1,11 @@
-import bcrypt from 'bcryptjs'
+import { store } from '@/lib/store'
 
 const BCRYPT_COST = 12
 
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, BCRYPT_COST)
+export async function hashPassword(password: string, cost = BCRYPT_COST): Promise<string> {
+  return store('passwords').hash(password, cost)
 }
 
 export async function isPasswordCorrect(password: string, hashedPassword: string): Promise<boolean> {
-  return bcrypt.compare(password, hashedPassword.replace('$2y$', '$2a$'))
+  return store('passwords').compare(password, hashedPassword)
 }

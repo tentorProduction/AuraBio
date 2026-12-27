@@ -20,8 +20,8 @@ function shell(inner: string) {
 }
 
 async function send(to: string, subject: string, inner: string, devHint: string) {
-  // Without a mail key, local development prints the link or code instead.
-  if (process.env.NODE_ENV === 'development' && !process.env.RESEND_API_KEY) {
+  // Without a mail key, a copy running on localhost prints the link or code instead.
+  if (!process.env.RESEND_API_KEY && /\/\/localhost\b/.test(process.env.NEXT_PUBLIC_APP_URL ?? '')) {
     console.log(`[mail] ${to}: ${devHint}`);
     return;
   }

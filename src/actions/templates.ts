@@ -1,5 +1,7 @@
 "use server";
 
+import { UserFacingError, duplicateKey } from "@/lib/errors";
+import { saveSettings } from "@/lib/db/settings";
 import { revalidatePath } from "next/cache";
 import { revalidateProfile } from "@/app/[username]/profile-data";
 import { db, schema } from "@/lib/db";
@@ -47,13 +49,13 @@ export async function createTemplate(input: {
   isPublic?: boolean;
 }) {
   const userId = await getSessionUserId();
-  if (!userId) throw new Error("Unauthorized");
+  if (!userId) throw new UserFacingError("Unauthorized");
 
   const nameErr = validateName(input.name);
-  if (nameErr) throw new Error(nameErr);
+  if (nameErr) throw new UserFacingError(nameErr);
 
   const rl = await checkRateLimit(`template:create:${userId}`, 5, 60 * 60);
-  if (!rl.ok) throw new Error(`Too many templates. Try again in ${Math.ceil(rl.retryAfterSeconds / 60)} min.`);
+  if (!rl.ok) throw new UserFacingError(`Too many templates. Try again in ${Math.ceil(rl.retryAfterSeconds / 60)} min.`);
 
   const name = input.name.trim();
 
@@ -61,17 +63,17 @@ export async function createTemplate(input: {
     sql`SELECT COUNT(*) AS c FROM templates WHERE user_id = ${userId}`,
   )) as unknown as [[{ c: number | string }]];
   const count = cntRows?.[0]?.[0]?.c ?? 0;
-  if (Number(count) >= 10) throw new Error("You can create up to 10 templates.");
+  if (Number(count) >= 10) throw new UserFacingError("You can create up to 10 templates.");
 
   const [dup] = await db
     .select({ id: schema.templates.id })
     .from(schema.templates)
     .where(sql`${schema.templates.userId} = ${userId} AND LOWER(${schema.templates.name}) = LOWER(${name})`)
     .limit(1);
-  if (dup) throw new Error("You already have a template with that name.");
+  if (dup) throw new UserFacingError("You already have a template with that name.");
 
   const fullUser = await getUserById(userId);
-  if (!fullUser) throw new Error("User not found");
+  if (!fullUser) throw new UserFacingError("User not found");
   let config = pickTemplateConfig(fullUser);
   const ownBackgrounds = await getUserBackgrounds(userId);
   if (ownBackgrounds.length > 0) config.backgrounds = ownBackgrounds.slice(0, 20);
@@ -79,7 +81,7 @@ export async function createTemplate(input: {
     const sanitized = sanitizeTemplateConfig(input.config as Record<string, unknown>);
     if (!isTemplateConfigEmpty(sanitized)) config = sanitized;
   }
-  if (isTemplateConfigEmpty(config)) throw new Error("Nothing to save as template.");
+  if (isTemplateConfigEmpty(config)) throw new UserFacingError("Nothing to save as template.");
 
   const slug = slugify(name);
 
@@ -95,15 +97,21 @@ export async function createTemplate(input: {
     }
   }
 
-  await db.insert(schema.templates).values({
-    userId,
-    slug,
-    name,
-    thumbnailUrl,
-    config: config as Record<string, unknown>,
-        isPublic: input.isPublic !== false,
-    useCount: 0,
-  });
+  try {
+    await db.insert(schema.templates).values({
+      userId,
+      slug,
+      name,
+      thumbnailUrl,
+      config: config as Record<string, unknown>,
+      isPublic: input.isPublic !== false,
+      useCount: 0,
+    });
+  } catch (err) {
+    // Two requests can both pass the check above; the database index settles it.
+    if (duplicateKey(err) !== null) throw new UserFacingError("You already have a template with that name.");
+    throw err;
+  }
 
   revalidatePath("/dashboard/customize/templates");
   return { slug, name };
@@ -111,14 +119,14 @@ export async function createTemplate(input: {
 
 export async function deleteTemplate(id: number) {
   const userId = await getSessionUserId();
-  if (!userId) throw new Error("Unauthorized");
-  if (!Number.isInteger(id) || id <= 0) throw new Error("Invalid id");
+  if (!userId) throw new UserFacingError("Unauthorized");
+  if (!Number.isInteger(id) || id <= 0) throw new UserFacingError("Invalid id");
 
   const [row] = await db.select({ userId: schema.templates.userId, thumbnailUrl: schema.templates.thumbnailUrl }).from(schema.templates).where(eq(schema.templates.id, id)).limit(1);
-  if (!row) throw new Error("Template not found");
+  if (!row) throw new UserFacingError("Template not found");
   const me = await getUserById(userId);
   const isAdmin = me?.role === "admin";
-  if (row.userId !== userId && !isAdmin) throw new Error("Not allowed");
+  if (row.userId !== userId && !isAdmin) throw new UserFacingError("Not allowed");
 
   await db.delete(schema.templates).where(eq(schema.templates.id, id));
 
@@ -132,14 +140,14 @@ export async function deleteTemplate(id: number) {
 
 export async function setTemplateVisibility(id: number, isPublic: boolean) {
   const userId = await getSessionUserId();
-  if (!userId) throw new Error("Unauthorized");
-  if (!Number.isInteger(id) || id <= 0) throw new Error("Invalid id");
+  if (!userId) throw new UserFacingError("Unauthorized");
+  if (!Number.isInteger(id) || id <= 0) throw new UserFacingError("Invalid id");
 
   const [row] = await db.select({ userId: schema.templates.userId }).from(schema.templates).where(eq(schema.templates.id, id)).limit(1);
-  if (!row) throw new Error("Template not found");
+  if (!row) throw new UserFacingError("Template not found");
   const me = await getUserById(userId);
   const isAdmin = me?.role === "admin";
-  if (row.userId !== userId && !isAdmin) throw new Error("Not allowed");
+  if (row.userId !== userId && !isAdmin) throw new UserFacingError("Not allowed");
 
   await db.update(schema.templates).set({ isPublic }).where(eq(schema.templates.id, id));
   revalidatePath("/dashboard/customize/templates");
@@ -148,34 +156,35 @@ export async function setTemplateVisibility(id: number, isPublic: boolean) {
 
 export async function applyTemplate(id: number) {
   const userId = await getSessionUserId();
-  if (!userId) throw new Error("Unauthorized");
-  if (!Number.isInteger(id) || id <= 0) throw new Error("Invalid id");
+  if (!userId) throw new UserFacingError("Unauthorized");
+  if (!Number.isInteger(id) || id <= 0) throw new UserFacingError("Invalid id");
 
   const rl = await checkRateLimit(`template:apply:${userId}`, 20, 60);
-  if (!rl.ok) throw new Error(`Too fast. Try again in ${rl.retryAfterSeconds}s.`);
+  if (!rl.ok) throw new UserFacingError(`Too fast. Try again in ${rl.retryAfterSeconds}s.`);
 
   const [tpl] = await db.select({ config: schema.templates.config, isPublic: schema.templates.isPublic, userId: schema.templates.userId }).from(schema.templates).where(eq(schema.templates.id, id)).limit(1);
-  if (!tpl) throw new Error("Template not found");
-  if (!tpl.isPublic && tpl.userId !== userId) throw new Error("Template not found");
+  if (!tpl) throw new UserFacingError("Template not found");
+  if (!tpl.isPublic && tpl.userId !== userId) throw new UserFacingError("Template not found");
   const config = (tpl.config as Record<string, unknown>) ?? {};
   const sanitized = sanitizeTemplateConfig(config);
-  if (isTemplateConfigEmpty(sanitized)) throw new Error("Template is empty.");
+  if (isTemplateConfigEmpty(sanitized)) throw new UserFacingError("Template is empty.");
 
   const applier = await getUserById(userId);
   if (!isPremiumActive(applier) && templateRequiresPremium(sanitized as Record<string, unknown>)) {
-    throw new Error("This template uses Premium features. Upgrade to Premium to use it.");
+    throw new UserFacingError("This template uses Premium features. Upgrade to Premium to use it.");
   }
 
   const backgrounds = Array.isArray(sanitized.backgrounds) ? sanitized.backgrounds : null;
   delete (sanitized as Record<string, unknown>).backgrounds;
 
+  // Starter widgets fill an empty profile; they never replace someone's own.
+  if (applier?.widgets?.length) delete (sanitized as Record<string, unknown>).widgets;
+  if (applier?.profileSections?.length) delete (sanitized as Record<string, unknown>).profileSections;
+
   sanitizeProfileSettings(sanitized as Record<string, unknown>);
 
   if (Object.keys(sanitized).length > 0) {
-    await db
-      .insert(schema.userSettings)
-      .values({ userId, ...(sanitized as Record<string, unknown>) } as typeof schema.userSettings.$inferInsert)
-      .onDuplicateKeyUpdate({ set: sanitized as Record<string, unknown> });
+    await saveSettings(userId, sanitized);
   }
 
   if (backgrounds) {
@@ -188,7 +197,7 @@ export async function applyTemplate(id: number) {
   }
 
   await db
-    .execute(sql`UPDATE templates SET use_count = use_count + 1, updated_at = NOW() WHERE id = ${id}`)
+    .execute(sql`UPDATE templates SET use_count = use_count + 1, updated_at = unixepoch() WHERE id = ${id}`)
     .catch(() => {});
 
   revalidatePath("/dashboard/customize/templates");

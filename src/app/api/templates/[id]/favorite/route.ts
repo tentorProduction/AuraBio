@@ -15,7 +15,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   await db
     .insert(schema.templateFavorites)
     .values({ userId, templateId: id })
-    .onDuplicateKeyUpdate({ set: { userId } });
+    .onConflictDoNothing();
   return NextResponse.json({ ok: true, favorited: true });
 }
 

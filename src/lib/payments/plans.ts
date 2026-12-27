@@ -138,9 +138,9 @@ export function revokeFieldsForPlan(plan: Plan) {
   if (plan.tag === IMAGE_HOST_PLAN_TAG) return { hasImageHost: false };
   if (plan.tag === VERIFIED_PLAN_TAG) return { hasVerified: false };
   if (plan.tag === DONATOR_PLAN_TAG) return { hasDonator: false };
-  if (plan.tag === BADGE_TOKEN_PLAN_TAG) return { badgeTokens: sql`GREATEST(badge_tokens - 1, 0)` };
-  if (plan.tag === ALIAS_TOKEN_PLAN_TAG) return { aliasTokens: sql`GREATEST(alias_tokens - 1, 0)` };
-  if (plan.tag === DOMAIN_TOKEN_PLAN_TAG) return { domainTokens: sql`GREATEST(domain_tokens - 1, 0)` };
+  if (plan.tag === BADGE_TOKEN_PLAN_TAG) return { badgeTokens: sql`MAX(badge_tokens - 1, 0)` };
+  if (plan.tag === ALIAS_TOKEN_PLAN_TAG) return { aliasTokens: sql`MAX(alias_tokens - 1, 0)` };
+  if (plan.tag === DOMAIN_TOKEN_PLAN_TAG) return { domainTokens: sql`MAX(domain_tokens - 1, 0)` };
   return { isPremium: false };
 }
 

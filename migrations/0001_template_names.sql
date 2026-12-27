@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `templates_user_name_idx` ON `templates` (`user_id`,lower("name"));

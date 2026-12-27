@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import SignInClient from "./SignInClient";
 import { Suspense } from "react";
+import ClerkAuth from "@/components/auth/ClerkAuth";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <Suspense fallback={null}>
-      <SignInClient />
+      {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? <ClerkAuth mode="sign-in" fallback={<SignInClient />} /> : <SignInClient />}
     </Suspense>
   );
 }

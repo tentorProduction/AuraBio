@@ -27,7 +27,7 @@ const PERIOD_DAYS: Record<Exclude<LeaderboardPeriod, "all">, number> = { today: 
 
 async function queryLeaderboard(category: LeaderboardCategory, period: LeaderboardPeriod): Promise<LeaderboardEntry[]> {
   const since = period === "all" ? null : PERIOD_DAYS[period];
-  const window = since === null ? sql`1 = 1` : sql`created_at >= DATE_SUB(UTC_DATE(), INTERVAL ${since} DAY)`;
+  const window = since === null ? sql`1 = 1` : sql`created_at >= unixepoch(date('now', ${`-${since} days`}))`;
   const scoreSource =
     category === "comments"
       ? sql`SELECT profile_id AS user_id, COUNT(*) AS score FROM profile_comments
@@ -36,31 +36,32 @@ async function queryLeaderboard(category: LeaderboardCategory, period: Leaderboa
       : category === "aliases"
       ? since === null
         ? sql`SELECT id AS user_id, alias_tokens AS score FROM users WHERE alias_tokens > 0`
-        : sql`SELECT e.user_id, SUM(IF(u.is_premium, 4, 1)) AS score FROM processed_payment_events e
+        : sql`SELECT e.user_id, SUM(IIF(u.is_premium, 4, 1)) AS score FROM processed_payment_events e
               JOIN users u ON u.id = e.user_id
-              WHERE e.plan = 'alias_token' AND e.created_at >= DATE_SUB(UTC_DATE(), INTERVAL ${since} DAY)
+              WHERE e.plan = 'alias_token' AND e.created_at >= unixepoch(date('now', ${`-${since} days`}))
               GROUP BY e.user_id`
       : category === "likes"
       ? since === null
         ? sql`SELECT id AS user_id, likes_count AS score FROM users WHERE likes_count > 0`
         : sql`SELECT receiver_id AS user_id, COUNT(*) AS score FROM profile_feedback
-              WHERE type = 'like' AND created_at >= DATE_SUB(UTC_DATE(), INTERVAL ${since} DAY)
+              WHERE type = 'like' AND created_at >= unixepoch(date('now', ${`-${since} days`}))
               GROUP BY receiver_id`
       : category === "badges"
       ? since === null
         ? sql`SELECT id AS user_id, badge_tokens AS score FROM users WHERE badge_tokens > 0`
         : sql`SELECT user_id, COUNT(*) AS score FROM processed_payment_events
               WHERE plan = 'badge_token' AND user_id IS NOT NULL
-                AND created_at >= DATE_SUB(UTC_DATE(), INTERVAL ${since} DAY)
+                AND created_at >= unixepoch(date('now', ${`-${since} days`}))
               GROUP BY user_id`
       : period === "all"
       ? sql`SELECT id AS user_id, views AS score FROM users WHERE views > 0`
       : sql`SELECT user_id, SUM(count) AS score FROM profile_views
-            WHERE view_date >= DATE_SUB(UTC_DATE(), INTERVAL ${PERIOD_DAYS[period]} DAY)
+            WHERE view_date >= date('now', ${`-${PERIOD_DAYS[period]} days`})
             GROUP BY user_id`;
 
   const result = await db.execute(sql`
-    SELECT s.user_id, s.score, u.username, us.display_name, us.avatar_url,
+    SELECT s.user_id, s.score, u.username, json_extract(us.data, '$.displayName') AS display_name,
+      json_extract(us.data, '$.avatarUrl') AS avatar_url,
       (u.is_verified OR EXISTS (
         SELECT 1 FROM user_badges b WHERE b.user_id = u.id AND b.badge_id = 'verified'
       )) AS verified,

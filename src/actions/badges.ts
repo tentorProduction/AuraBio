@@ -126,8 +126,7 @@ export async function createCustomBadge(input: { name: string; iconUrl: string }
     const [user] = await tx
       .select({ tokens: schema.users.badgeTokens })
       .from(schema.users)
-      .where(eq(schema.users.id, userId))
-      .for("update");
+      .where(eq(schema.users.id, userId));
     const [{ used }] = await tx
       .select({ used: sql<number>`COUNT(*)` })
       .from(schema.userBadges)
@@ -198,8 +197,7 @@ export async function saveEquippedBadges(ids: string[]): Promise<MyBadges> {
     await tx
       .select({ id: schema.users.id })
       .from(schema.users)
-      .where(eq(schema.users.id, userId))
-      .for("update");
+      .where(eq(schema.users.id, userId));
 
     const rows = await tx
       .select()

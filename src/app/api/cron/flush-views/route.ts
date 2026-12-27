@@ -7,7 +7,7 @@ import { acquireCronLock } from '@/lib/cron-lock';
 
 const SET_KEY = 'profiles_with_pending_views';
 
-const BATCH_SIZE = 500;
+const BATCH_SIZE = 10;
 
 const LOCK_TTL_SECONDS = 120;
 
@@ -133,29 +133,29 @@ async function handler() {
               `);
 
               const values = sql.join(
-                validChunk.map(e => sql`(${e.profileId}, UTC_DATE(), ${e.total}, ${e.ios}, ${e.android}, ${e.windows}, ${e.mac}, ${e.other})`),
+                validChunk.map(e => sql`(${e.profileId}, date('now'), ${e.total}, ${e.ios}, ${e.android}, ${e.windows}, ${e.mac}, ${e.other})`),
                 sql`, `
               );
               await tx.execute(sql`
                 INSERT INTO profile_views (user_id, view_date, count, ios_count, android_count, windows_count, mac_count, other_count)
                 VALUES ${values}
-                ON DUPLICATE KEY UPDATE
-                  count = count + VALUES(count),
-                  ios_count = ios_count + VALUES(ios_count),
-                  android_count = android_count + VALUES(android_count),
-                  windows_count = windows_count + VALUES(windows_count),
-                  mac_count = mac_count + VALUES(mac_count),
-                  other_count = other_count + VALUES(other_count)
+                ON CONFLICT (user_id, view_date) DO UPDATE SET
+                  count = count + excluded.count,
+                  ios_count = ios_count + excluded.ios_count,
+                  android_count = android_count + excluded.android_count,
+                  windows_count = windows_count + excluded.windows_count,
+                  mac_count = mac_count + excluded.mac_count,
+                  other_count = other_count + excluded.other_count
               `);
 
               const hourly = sql.join(
-                validChunk.map(e => sql`(${e.profileId}, DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'), ${e.total})`),
+                validChunk.map(e => sql`(${e.profileId}, strftime('%Y-%m-%d %H:00:00', 'now'), ${e.total})`),
                 sql`, `
               );
               await tx.execute(sql`
                 INSERT INTO profile_views_hourly (user_id, view_hour, count)
                 VALUES ${hourly}
-                ON DUPLICATE KEY UPDATE count = count + VALUES(count)
+                ON CONFLICT (user_id, view_hour) DO UPDATE SET count = count + excluded.count
               `);
             });
 
@@ -166,12 +166,12 @@ async function handler() {
               if (!counts) return [];
               return Object.entries(counts).map(([code, n]) => sql`(${e.profileId}, ${code}, ${n})`);
             });
-            if (countryTuples.length > 0) {
+            for (let at = 0; at < countryTuples.length; at += 30) {
               try {
                 await db.execute(sql`
                   INSERT INTO profile_view_countries (user_id, country, count)
-                  VALUES ${sql.join(countryTuples, sql`, `)}
-                  ON DUPLICATE KEY UPDATE count = count + VALUES(count)
+                  VALUES ${sql.join(countryTuples.slice(at, at + 30), sql`, `)}
+                  ON CONFLICT (user_id, country) DO UPDATE SET count = count + excluded.count
                 `);
               } catch (countryErr) {
                 console.error('[cron] Country flush failed (views already saved); dropping this batch of country counts:', countryErr);

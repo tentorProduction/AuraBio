@@ -211,7 +211,8 @@ export type TemplateConfig = Partial<Record<TemplateStyleKey, unknown>> & {
 
 export const TEMPLATE_BACKGROUNDS_KEY = "backgrounds";
 
-const KEY_SET = new Set<string>([...TEMPLATE_STYLE_KEYS, TEMPLATE_BACKGROUNDS_KEY]);
+// "widgets" is accepted from a template but never copied out of a profile: widgets hold personal account names.
+const KEY_SET = new Set<string>([...TEMPLATE_STYLE_KEYS, TEMPLATE_BACKGROUNDS_KEY, "widgets", "profileSections"]);
 
 export function pickTemplateConfig(user: FullUser): TemplateConfig {
   const out: TemplateConfig = {};

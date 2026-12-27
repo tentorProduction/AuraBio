@@ -18,7 +18,6 @@ export async function createVerificationToken(email: string): Promise<string> {
       .select()
       .from(schema.verificationTokens)
       .where(eq(schema.verificationTokens.email, email))
-      .for("update")
 
     if (existingRows.length > 0) {
       const timePassed = (Date.now() - existingRows[0].createdAt.getTime()) / 1000
@@ -50,7 +49,6 @@ export async function consumeVerificationToken(token: string): Promise<string | 
         eq(schema.verificationTokens.token, hashed),
         gt(schema.verificationTokens.expiresAt, now)
       ))
-      .for("update")
 
     if (!row) return null
 
@@ -70,7 +68,6 @@ export async function createPasswordResetToken(email: string): Promise<string> {
       .select()
       .from(schema.passwordResetTokens)
       .where(eq(schema.passwordResetTokens.email, email))
-      .for("update")
 
     if (existingRows.length > 0) {
       const timePassed = (Date.now() - existingRows[0].createdAt.getTime()) / 1000
@@ -98,7 +95,6 @@ export async function consumePasswordResetToken(token: string): Promise<string |
         eq(schema.passwordResetTokens.token, hashed),
         gt(schema.passwordResetTokens.expiresAt, now)
       ))
-      .for("update")
 
     if (!row) return null
 

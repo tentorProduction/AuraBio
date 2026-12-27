@@ -1,5 +1,6 @@
 "use server";
 
+import { saveSettings } from "@/lib/db/settings";
 import { revalidatePath } from "next/cache";
 import { revalidateProfile } from "@/app/[username]/profile-data";
 import { and, eq, sql } from "drizzle-orm";
@@ -132,10 +133,7 @@ export async function updateDisplayName(raw: string): Promise<Result<{ displayNa
   try {
     const userId = await requireEditor();
     const displayName = String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 32);
-    await db
-      .insert(schema.userSettings)
-      .values({ userId, displayName })
-      .onDuplicateKeyUpdate({ set: { displayName } });
+    await saveSettings(userId, { displayName });
     const user = await getUserById(userId);
     if (user?.username) await refreshProfile(user.username);
     return { ok: true, data: { displayName } };
@@ -154,8 +152,7 @@ export async function addAlias(raw: string): Promise<Result<AliasState>> {
       const [user] = await tx
         .select({ tokens: schema.users.aliasTokens, isPremium: schema.users.isPremium })
         .from(schema.users)
-        .where(eq(schema.users.id, userId))
-        .for("update");
+        .where(eq(schema.users.id, userId));
       const [{ used }] = await tx
         .select({ used: sql<number>`COUNT(*)` })
         .from(schema.userAliases)
@@ -207,7 +204,7 @@ export async function swapAliasWithUsername(id: number): Promise<Result<AliasSta
     const oldUsername = user.username;
 
     await db.transaction(async (tx) => {
-      await tx.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.id, userId)).for("update");
+      await tx.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.id, userId));
       await tx.update(schema.users).set({ username: row.alias }).where(eq(schema.users.id, userId));
       await tx.update(schema.userAliases).set({ alias: oldUsername }).where(eq(schema.userAliases.id, row.id));
     });
@@ -388,8 +385,7 @@ export async function updatePassword(current: string, next: string): Promise<Res
         .select({ password: schema.users.password })
         .from(schema.users)
         .where(eq(schema.users.id, userId))
-        .limit(1)
-        .for("update");
+        .limit(1);
       if (!row) throw new UserFacingError("Please sign in again.");
 
       if (row.password) {

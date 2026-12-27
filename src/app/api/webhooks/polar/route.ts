@@ -63,9 +63,7 @@ export async function POST(request: NextRequest) {
       }
       const processed = await processPaymentEventOnce(
         { provider: "polar", eventId, userId, plan: plan.tag },
-        async (tx) => {
-          await tx.update(schema.users).set(fieldsForPlan(plan)).where(eq(schema.users.id, userId));
-        },
+        db.update(schema.users).set(fieldsForPlan(plan)).where(eq(schema.users.id, userId)),
       );
       if (!processed) {
         return NextResponse.json({ received: true });
@@ -95,9 +93,7 @@ export async function POST(request: NextRequest) {
       if (userId) {
         await processPaymentEventOnce(
           { provider: "polar", eventId, userId },
-          async (tx) => {
-            await tx.update(schema.users).set(revokeFieldsForPlan(plan)).where(eq(schema.users.id, userId));
-          },
+          db.update(schema.users).set(revokeFieldsForPlan(plan)).where(eq(schema.users.id, userId)),
         );
       }
     }

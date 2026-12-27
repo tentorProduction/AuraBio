@@ -1,15 +1,19 @@
-// Cloudflare entry point: one client scope per request, plus the timed jobs.
+// Cloudflare entry point: one client scope per request, the timed jobs and the Store Durable Object.
 import handler from "vinext/server/fetch-handler";
 import { requestScope } from "./src/lib/request-scope";
 import { JOBS } from "./src/lib/cron-jobs";
 
+export { Store } from "./src/lib/store-object";
+
 type Env = Record<string, unknown>;
-type Context = Parameters<typeof handler.fetch>[2];
+type Context = Parameters<typeof handler.fetch>[2] & { exports?: { Store: unknown } };
 
 const serve = (request: Request, env: Env, ctx: Context) =>
-  requestScope.run({ env, clients: new Map() }, () => handler.fetch(request, env as never, ctx));
+  requestScope.run({ env: { ...env, STORE: ctx.exports?.Store }, clients: new Map() }, () =>
+    handler.fetch(request, env as never, ctx),
+  );
 
-export default {
+const worker = {
   fetch: serve,
   async scheduled(event: { cron: string }, env: Env, ctx: Context) {
     const job = JOBS[event.cron];
@@ -21,3 +25,5 @@ export default {
     if (!response.ok) console.error(`[cron] ${job} failed with ${response.status}`);
   },
 };
+
+export default worker;

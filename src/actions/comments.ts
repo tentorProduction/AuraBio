@@ -1,5 +1,7 @@
 "use server";
 
+import type { Settings } from "@/lib/db/settings";
+import { withSettings } from '@/lib/db/settings'
 import { db, schema } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth/session";
 import { eq, and, desc, asc, sql, or } from "drizzle-orm";
@@ -9,14 +11,12 @@ import { safePage, safeLimit } from "@/lib/utils";
 async function getCommentSettings(profileId: number) {
   const [row] = await db
     .select({
-      commentsEnabled: schema.userSettings.commentsEnabled,
-      allowNewComments: schema.userSettings.allowNewComments,
-      showCommentsPublicly: schema.userSettings.showCommentsPublicly,
+      settings: schema.userSettings.data,
     })
     .from(schema.users)
     .leftJoin(schema.userSettings, eq(schema.users.id, schema.userSettings.userId))
     .where(eq(schema.users.id, profileId))
-    .limit(1);
+    .limit(1).then((rows) => rows.map(withSettings));
   return row ?? null;
 }
 
@@ -37,33 +37,23 @@ type PublicCommentAuthor = {
 type CommentAuthorRow = {
   id: number;
   username: string;
-  settings?: {
-    displayName?: string | null;
-    avatarUrl?: string | null;
-    avatarShape?: "square" | "soft" | "rounded" | "circle" | null;
-  } | null;
+  settings?: { data: Partial<Settings> } | null;
 };
 
 function safeAuthor(author: CommentAuthorRow): PublicCommentAuthor {
   return {
     id: author.id,
     username: author.username,
-    displayName: author.settings?.displayName ?? null,
-    avatarUrl: author.settings?.avatarUrl ?? null,
-    avatarShape: author.settings?.avatarShape ?? null,
+    displayName: author.settings?.data.displayName ?? null,
+    avatarUrl: author.settings?.data.avatarUrl ?? null,
+    avatarShape: author.settings?.data.avatarShape ?? null,
   };
 }
 
 const commentAuthorRelation = {
   columns: { id: true, username: true },
   with: {
-    settings: {
-      columns: {
-        displayName: true,
-        avatarUrl: true,
-        avatarShape: true,
-      },
-    },
+    settings: { columns: { data: true } },
   },
 } as const;
 
@@ -209,13 +199,12 @@ export async function toggleLikeComment(commentId: number) {
             eq(schema.commentLikes.commentId, commentId),
             eq(schema.commentLikes.userId, userId)
           )
-        )
-        .for("update");
+        );
 
       if (existingLikes.length > 0) {
         await tx.delete(schema.commentLikes).where(eq(schema.commentLikes.id, existingLikes[0].id));
         await tx.update(schema.profileComments)
-          .set({ likesCount: sql`GREATEST(0, ${schema.profileComments.likesCount} - 1)` })
+          .set({ likesCount: sql`MAX(0, ${schema.profileComments.likesCount} - 1)` })
           .where(eq(schema.profileComments.id, commentId));
       } else {
         await tx.insert(schema.commentLikes).values({ commentId, userId });

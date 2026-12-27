@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
-import TurnstileVerification from "@/components/auth/TurnstileVerification";
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -13,37 +11,9 @@ interface DashboardShellProps {
   decorationHue?: number;
 }
 
-const emptySubscribe = () => () => {};
-function useTurnstileCookie(): boolean {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => document.cookie.includes("turnstile_cleared=true"),
-    () => false,
-  );
-}
-
 const DashboardShell = ({ children, username, userId, avatarUrl, decorationUrl, decorationHue }: DashboardShellProps) => {
-  const cookieVerified = useTurnstileCookie();
-  const [manuallyVerified, setManuallyVerified] = useState(false);
-  // Local dev without a Turnstile key: the widget cannot load, so do not show the gate.
-  const noTurnstileInDev = process.env.NODE_ENV === "development" && !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const isVerified = noTurnstileInDev || cookieVerified || manuallyVerified;
-
-  const handleTurnstileSuccess = () => {
-    document.cookie = "turnstile_cleared=true; max-age=1800; path=/";
-    setManuallyVerified(true);
-  };
-
   return (
     <div className="h-screen bg-[#050505] flex flex-col md:flex-row overflow-hidden" style={{ fontFamily: "var(--font-comfortaa)" }}>
-      {!isVerified && (
-        <TurnstileVerification
-          isOpen={!isVerified}
-          onClose={() => {}}
-          onSuccess={handleTurnstileSuccess}
-        />
-      )}
-
       <Sidebar username={username} userId={userId} avatarUrl={avatarUrl} decorationUrl={decorationUrl} decorationHue={decorationHue} />
 
       <main className="flex-1 min-h-0 p-3 sm:p-4 md:pl-0 flex">

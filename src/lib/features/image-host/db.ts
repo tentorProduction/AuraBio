@@ -1,3 +1,4 @@
+import { duplicateKey } from '@/lib/errors'
 import { randomInt } from 'node:crypto'
 import { db, schema } from '@/lib/db'
 import { and, desc, eq, gte, inArray, sql, count } from 'drizzle-orm'
@@ -14,8 +15,7 @@ function newPublicId(): string {
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
-  const e = error as { code?: string; cause?: { code?: string } } | null
-  return e?.code === 'ER_DUP_ENTRY' || e?.cause?.code === 'ER_DUP_ENTRY'
+  return duplicateKey(error) !== null
 }
 
 interface RecordImageHostFileInput {

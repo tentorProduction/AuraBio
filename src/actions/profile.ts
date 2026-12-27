@@ -1,5 +1,6 @@
 "use server";
 
+import { saveSettings } from "@/lib/db/settings";
 import { db, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { getSessionUserId } from "@/lib/auth/session";
@@ -270,10 +271,7 @@ async function updateGeneralProfileImpl(data: {
   }
 
   if (Object.keys(setData).length > 0) {
-    await db
-      .insert(schema.userSettings)
-      .values({ userId, ...setData })
-      .onDuplicateKeyUpdate({ set: setData });
+    await saveSettings(userId, setData);
   }
 
   await invalidateLiveStatsCache(userId);
@@ -557,10 +555,7 @@ async function updateAppearanceProfileImpl(data: {
 
   if (Object.keys(setData).length === 0) return { success: true };
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   await invalidateLiveStatsCache(userId);
 
@@ -623,10 +618,7 @@ async function updateColorsProfileImpl(data: {
 
   if (Object.keys(setData).length === 0) return { success: true };
   
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/profile/colors");
   revalidatePath("/dashboard", "layout");
@@ -790,10 +782,7 @@ async function updateLayoutProfileImpl(data: {
 
   if (Object.keys(setData).length === 0) return { success: true };
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/profile/layout");
   revalidatePath("/dashboard/customize/profile/section-builder");
@@ -890,10 +879,7 @@ async function updateMetadataProfileImpl(data: {
 
   if (Object.keys(setData).length === 0) return { success: true };
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/metadata");
   revalidatePath("/dashboard", "layout");
@@ -1032,10 +1018,7 @@ async function updateEffectsProfileImpl(data: {
 
   if (Object.keys(setData).length === 0) return { success: true };
   
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/profile/effects");
   revalidatePath("/dashboard", "layout");
@@ -1574,10 +1557,7 @@ async function updateProfileWidgetsImpl(data: {
 
   sanitizeProfileSettings(setData);
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/profile/widgets");
   revalidatePath("/dashboard", "layout");
@@ -1857,10 +1837,7 @@ async function updateMusicProfileImpl(data: {
 
   sanitizeProfileSettings(setData);
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/music");
   revalidatePath("/dashboard", "layout");
@@ -1942,10 +1919,7 @@ async function saveProfileLinksImpl(data: {
 
   sanitizeProfileSettings(setData);
 
-  await db
-    .insert(schema.userSettings)
-    .values({ userId, ...setData })
-    .onDuplicateKeyUpdate({ set: setData });
+  await saveSettings(userId, setData);
 
   revalidatePath("/dashboard/customize/links");
   revalidatePath("/dashboard", "layout");

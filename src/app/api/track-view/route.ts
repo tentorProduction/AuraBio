@@ -31,29 +31,11 @@ function looksLikeRealBrowser(request: NextRequest): boolean {
   if (fetchSite && fetchSite !== 'same-origin') return false;
 
   const origin = request.headers.get('origin');
-  if (origin && !isAllowedOrigin(origin)) return false;
+  // The page's own host counts too, so views work on test addresses.
+  if (origin && !isAllowedOrigin(origin) && origin.replace(/^https?:\/\//, '') !== request.headers.get('host')) return false;
 
   return true;
 }
-
-const TRACK_VIEW_SCRIPT = `
-if redis.call('SET', KEYS[1], '1', 'NX', 'EX', ARGV[5]) then
-  if ARGV[3] == '1' and not redis.call('SET', KEYS[2], '1', 'NX', 'EX', ARGV[5]) then
-    return 0
-  end
-  if ARGV[4] == '1' and not redis.call('SET', KEYS[5], '1', 'NX', 'EX', ARGV[5]) then
-    return 0
-  end
-  redis.call('HINCRBY', KEYS[3], 'total', 1)
-  redis.call('HINCRBY', KEYS[3], ARGV[1], 1)
-  redis.call('SADD', KEYS[4], ARGV[2])
-  if ARGV[6] ~= '-' then
-    redis.call('HINCRBY', KEYS[6], ARGV[6], 1)
-  end
-  return 1
-end
-return 0
-`;
 
 function shortHash(input: string): string {
   return createHash('sha256').update(input).digest('hex').slice(0, 16);
@@ -166,24 +148,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const counted = (await redis.eval(
-      TRACK_VIEW_SCRIPT,
-      6,
-      ipKey,
-      fpKey,
-      `views_pending:${profileId}`,
-      'profiles_with_pending_views',
-      userKey,
-      `views_country_pending:${profileId}`,
+    const counted = await redis.trackView({
+      once: [ipKey, fingerprintHash ? fpKey : null, viewerId !== null ? userKey : null],
+      ttl: VIEW_DEDUP_TTL_SECONDS,
+      profileId: Number(profileId),
       device,
-      String(profileId),
-      fingerprintHash ? '1' : '0',
-      viewerId !== null ? '1' : '0',
-      String(VIEW_DEDUP_TTL_SECONDS),
-      country,
-    )) as number;
+      country: country === '-' ? null : country,
+    });
 
-    if (counted !== 1) {
+    if (!counted) {
       return NextResponse.json({ success: true, message: 'Already viewed recently' });
     }
 

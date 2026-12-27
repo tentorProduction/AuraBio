@@ -33,6 +33,12 @@ async function getRequestMeta(): Promise<{ ua: string; ip: string | null }> {
   }
 }
 
+// Shared across subdomains on the real domain. Elsewhere (workers.dev, localhost) a browser would refuse it.
+async function cookieDomain() {
+  const host = (await headers()).get('host') ?? ''
+  return /(^|\.)aurabio\.app(:\d+)?$/.test(host) ? { domain: '.aurabio.app' } : {}
+}
+
 export async function createSession(userId: number) {
   const expiresAt = addDays(new Date(), 7)
   const jti = randomUUID()
@@ -51,7 +57,7 @@ export async function createSession(userId: number) {
     expires: expiresAt,
     sameSite: 'lax',
     path: '/',
-    ...(isProduction && { domain: '.aurabio.app' }),
+    ...(await cookieDomain()),
   })
 }
 
@@ -170,7 +176,12 @@ const verifySession = cache(async (): Promise<Session | undefined> => {
   const parsed = decryptedSessionSchema.safeParse(decoded)
   if (!parsed.success) return undefined
   try {
-    const exists = await redis.get(sessionKey(parsed.data.userId, parsed.data.jti))
+    const key = sessionKey(parsed.data.userId, parsed.data.jti)
+    // One blip in the store (it restarts on every deploy) must not sign the person out.
+    const exists = await redis.get(key).catch((err) => {
+      console.error('[session] store read failed, retrying', err)
+      return redis.get(key)
+    })
     if (!exists) return undefined
   } catch {
     return undefined
@@ -197,7 +208,7 @@ export async function deleteSession() {
   const isProduction = process.env.NODE_ENV === 'production'
   cookieStore.set(SESSION_COOKIE_NAME, '', {
     maxAge: 0, path: '/', httpOnly: true, secure: isProduction, sameSite: 'lax',
-    ...(isProduction && { domain: '.aurabio.app' }),
+    ...(await cookieDomain()),
   })
 }
 

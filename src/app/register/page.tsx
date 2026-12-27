@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import RegisterClient from "./RegisterClient";
 import { Suspense } from "react";
+import ClerkAuth from "@/components/auth/ClerkAuth";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <Suspense fallback={null}>
-      <RegisterClient />
+      {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? <ClerkAuth mode="sign-up" fallback={<RegisterClient />} /> : <RegisterClient />}
     </Suspense>
   );
 }

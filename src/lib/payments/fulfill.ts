@@ -1,9 +1,9 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { BADGE_ROLE_MAP } from "@/lib/badge-roles";
 import { purgeCloudflareProfileCache } from "@/lib/cloudflare";
-import { fieldsForPlan, getPlan, isCurrency, type Currency, type Plan } from "@/lib/payments/plans";
+import { fieldsForPlan, revokeFieldsForPlan, getPlan, isCurrency, type Currency, type Plan } from "@/lib/payments/plans";
 import { processPaymentEventOnce } from "@/lib/payments/idempotency";
 import { notifyPremiumPurchase } from "@/lib/notify/discord";
 import type { RazorpayOrder } from "@/lib/payments/razorpay";
@@ -18,9 +18,7 @@ export async function fulfillRazorpayOrder(order: RazorpayOrder, paymentId: stri
 
   const processed = await processPaymentEventOnce(
     { provider: "razorpay", eventId: paymentId, userId, plan: plan.tag },
-    async (tx) => {
-      await tx.update(schema.users).set(fieldsForPlan(plan)).where(eq(schema.users.id, userId));
-    },
+    db.update(schema.users).set(fieldsForPlan(plan)).where(eq(schema.users.id, userId)),
   );
   if (!processed) return true;
   await grantPlanPerks(userId, plan);
@@ -46,6 +44,22 @@ export async function fulfillRazorpayOrder(order: RazorpayOrder, paymentId: stri
   return true;
 }
 
+/** Takes back what a Razorpay payment bought. Unknown payments are ignored. */
+export async function revokeRazorpayPayment(paymentId: string): Promise<void> {
+  const events = schema.processedPaymentEvents;
+  const [bought] = await db
+    .select({ userId: events.userId, plan: events.plan })
+    .from(events)
+    .where(and(eq(events.provider, "razorpay"), eq(events.eventId, paymentId)))
+    .limit(1);
+  const plan = getPlan(bought?.plan ?? undefined);
+  if (!plan || !bought?.userId) return;
+  await processPaymentEventOnce(
+    { provider: "razorpay", eventId: `refund:${paymentId}`, userId: bought.userId },
+    db.update(schema.users).set(revokeFieldsForPlan(plan)).where(eq(schema.users.id, bought.userId)),
+  );
+}
+
 export async function grantPlanPerks(userId: number, plan: Plan): Promise<void> {
   const badgeId = plan.badgeId;
   if (badgeId) {
@@ -53,7 +67,7 @@ export async function grantPlanPerks(userId: number, plan: Plan): Promise<void> 
       await db
         .insert(schema.userBadges)
         .values({ userId, badgeId, equipped: false, equippedAt: null })
-        .onDuplicateKeyUpdate({ set: { badgeId } });
+        .onConflictDoNothing();
     } catch (err) {
       console.error(`[payments] badge grant (${badgeId}) failed:`, err);
     }

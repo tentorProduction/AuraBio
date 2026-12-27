@@ -1,39 +1,26 @@
 import { db, schema } from "@/lib/db";
+import { duplicateKey } from "@/lib/errors";
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Change = Parameters<typeof db.batch>[0][number];
 
-export function isDuplicateKeyError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const e = err as {
-    code?: string;
-    errno?: number;
-    cause?: { code?: string; errno?: number };
-  };
-  return (
-    e.code === "ER_DUP_ENTRY" ||
-    e.errno === 1062 ||
-    e.cause?.code === "ER_DUP_ENTRY" ||
-    e.cause?.errno === 1062
-  );
-}
-
+/** Records a provider event and applies `change` together. Returns false if the event was already handled. */
 export async function processPaymentEventOnce(
   params: { provider: string; eventId: string; userId?: number | null; plan?: string | null },
-  effect: (tx: Tx) => Promise<void>,
+  change: Change,
 ): Promise<boolean> {
   try {
-    await db.transaction(async (tx) => {
-      await tx.insert(schema.processedPaymentEvents).values({
+    await db.batch([
+      db.insert(schema.processedPaymentEvents).values({
         provider: params.provider,
         eventId: params.eventId,
         userId: params.userId ?? null,
         plan: params.plan ?? null,
-      });
-      await effect(tx);
-    });
+      }),
+      change,
+    ]);
     return true;
   } catch (err) {
-    if (isDuplicateKeyError(err)) return false;
+    if (duplicateKey(err) !== null) return false;
     throw err;
   }
 }

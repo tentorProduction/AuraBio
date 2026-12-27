@@ -4,7 +4,7 @@ import { and, eq, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth/session";
 import { accountActionRateLimit } from "@/lib/rate-limit";
-import { UserFacingError } from "@/lib/errors";
+import { UserFacingError, duplicateKey } from "@/lib/errors";
 import { revalidateProfile } from "@/app/[username]/profile-data";
 import { purgeCloudflareProfileCache } from "@/lib/cloudflare";
 import { isOwnHost } from "@/lib/features/domain-host";
@@ -32,8 +32,7 @@ async function requireUser() {
 
 function fail(err: unknown): { ok: false; error: string } {
   if (err instanceof UserFacingError) return { ok: false, error: err.message };
-  const code = (err as { code?: string; cause?: { code?: string } })?.code ?? (err as { cause?: { code?: string } })?.cause?.code;
-  if (code === "ER_DUP_ENTRY") {
+  if (duplicateKey(err) !== null) {
     return { ok: false, error: `That domain is already added on aurabio.app. If it's yours and nobody verifies it, you can add it after ${PENDING_HOURS} hours.` };
   }
   console.error("[domains] action failed:", err);
@@ -88,8 +87,7 @@ export async function addDomain(raw: string, type: DomainType, visibility: "priv
       const [user] = await tx
         .select({ tokens: schema.users.domainTokens })
         .from(schema.users)
-        .where(eq(schema.users.id, userId))
-        .for("update");
+        .where(eq(schema.users.id, userId));
       const [{ used }] = await tx
         .select({ used: sql<number>`COUNT(*)` })
         .from(schema.userDomains)
