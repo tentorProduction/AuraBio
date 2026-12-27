@@ -36,7 +36,7 @@ function FaqRow({
         className="w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer group"
       >
         <span
-          className={`text-[15px] font-normal tracking-tight transition-colors ${
+          className={`text-base font-medium tracking-tight transition-colors ${
             open ? "text-white" : "text-white/75 group-hover:text-white"
           }`}
         >
@@ -64,7 +64,7 @@ function FaqRow({
             transition={{ duration: 0.32, ease: EASE }}
             className="overflow-hidden"
           >
-            <p className="pb-6 pr-6 sm:pr-10 text-[13.5px] font-light leading-relaxed text-white/45">{a}</p>
+            <p className="pb-6 pr-6 sm:pr-10 text-[15px] leading-relaxed text-white/85">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -86,39 +86,12 @@ export default function FaqShowcase() {
         }}
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 flex flex-col items-center">
-        <motion.span
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-[11px] font-medium tracking-[0.32em] text-[#7cc0ff] uppercase mb-5"
-        >
-          FAQ
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-6 text-center"
-        >
-          Questions?{" "}
-          <span className="bg-gradient-to-r from-[#7cc0ff] to-[#dbeafe] bg-clip-text text-transparent">
-            Answers
-          </span>
-          .
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.22, ease: EASE }}
-          className="max-w-xl text-white/50 text-base md:text-lg font-light leading-relaxed text-center"
-        >
+        <h2 className="text-balance text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-white">
+          Questions? Answers.
+        </h2>
+        <p className="mt-5 max-w-xl text-white/90 text-lg leading-relaxed text-center">
           Everything people usually ask before claiming a link.
-        </motion.p>
+        </p>
 
         <div className="w-full max-w-2xl mt-12 rounded-[20px] border border-white/5 bg-[#0c0c0c] px-4 sm:px-6 shadow-sm">
           {HOME_FAQS.map((f, i) => (

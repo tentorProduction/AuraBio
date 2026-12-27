@@ -43,10 +43,3 @@ export function storedFileId(url: string | null | undefined): string | null {
   return fileIdForHosts(url, STORED_MEDIA_HOSTS);
 }
 
-export function toCdnUrl(url: string): string {
-  const id = storedFileId(url);
-  if (!id) return url;
-  if (url.startsWith(CDN_BASE)) return url;
-  return `${CDN_BASE}${id}`;
-}
-

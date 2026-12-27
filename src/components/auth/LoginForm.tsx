@@ -25,13 +25,14 @@ const LoginForm = () => {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isPending, startTransition] = useTransition();
   const [success, setSuccess] = useState<string | undefined>("");
-  const [error, setError] = useState<string | undefined>("");
   const router = useRouter();
   const [countdown, setCountdown] = useState(0);
   const [showTurnstileModal, setShowTurnstileModal] = useState(false);
   const [pendingDiscord, setPendingDiscord] = useState(false);
   const [pendingSendOTP, setPendingSendOTP] = useState(false);
   const searchParams = useSearchParams();
+  const [error, setError] = useState<string | undefined>(() =>
+    searchParams.get("error")?.startsWith("discord") ? "Discord sign-in isn't available right now. Use email and password." : "");
   const [twoFactorTicket, setTwoFactorTicket] = useState<string | null>(() => searchParams.get("2fa"));
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const redirectTo = sanitizeNextPath(searchParams.get("next"));

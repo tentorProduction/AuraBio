@@ -1,3 +1,4 @@
+import { requestScope } from "@/lib/request-scope";
 import { NextRequest, NextResponse } from "next/server";
 import { lookup as dnsLookup, type LookupAddress, type LookupOptions } from "node:dns";
 import type { LookupFunction } from "node:net";
@@ -196,6 +197,11 @@ function requestOnce(
   target: URL,
   headers: Record<string, string>
 ): Promise<Response | { error: number }> {
+  // Workers have no custom DNS lookup, and their fetch cannot reach private networks anyway.
+  if (requestScope.getStore()) {
+    return fetch(target, { headers, redirect: "manual", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch(() => ({ error: 502 }));
+  }
+
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value: Response | { error: number }) => {

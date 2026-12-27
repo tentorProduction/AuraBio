@@ -1,0 +1,23 @@
+// Cloudflare entry point: one client scope per request, plus the timed jobs.
+import handler from "vinext/server/fetch-handler";
+import { requestScope } from "./src/lib/request-scope";
+import { JOBS } from "./src/lib/cron-jobs";
+
+type Env = Record<string, unknown>;
+type Context = Parameters<typeof handler.fetch>[2];
+
+const serve = (request: Request, env: Env, ctx: Context) =>
+  requestScope.run({ env, clients: new Map() }, () => handler.fetch(request, env as never, ctx));
+
+export default {
+  fetch: serve,
+  async scheduled(event: { cron: string }, env: Env, ctx: Context) {
+    const job = JOBS[event.cron];
+    const response = await serve(
+      new Request(`https://aurabio.app/api/cron/${job}`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } }),
+      env,
+      ctx,
+    );
+    if (!response.ok) console.error(`[cron] ${job} failed with ${response.status}`);
+  },
+};

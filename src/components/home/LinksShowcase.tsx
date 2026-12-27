@@ -341,39 +341,12 @@ export default function LinksShowcase() {
         }}
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 flex flex-col items-center text-center">
-        <motion.span
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-[11px] font-medium tracking-[0.32em] text-[#7cc0ff] uppercase mb-5"
-        >
-          Dashboard
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-6"
-        >
-          Change it{" "}
-          <span className="bg-gradient-to-r from-[#7cc0ff] to-[#dbeafe] bg-clip-text text-transparent">
-            in seconds
-          </span>
-          .
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.22, ease: EASE }}
-          className="max-w-xl text-white/50 text-base md:text-lg font-light leading-relaxed"
-        >
+        <h2 className="text-balance text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-white">
+          Change it in seconds.
+        </h2>
+        <p className="mt-5 max-w-xl text-white/90 text-lg leading-relaxed text-center">
           Reorder links, check your views and see each edit on your page right away.
-        </motion.p>
+        </p>
 
         <motion.div
           initial={{ opacity: 0, y: 28 }}

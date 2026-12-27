@@ -6,8 +6,11 @@ import { discordOAuthRateLimit } from '@/lib/rate-limit'
 import { sanitizeNextPath, DISCORD_NEXT_COOKIE } from '@/lib/auth/redirect'
 
 export async function GET(req: NextRequest) {
-  const clientId    = process.env.DISCORD_CLIENT_ID!
-  const redirectUri = process.env.DISCORD_REDIRECT_URI!
+  const clientId    = process.env.DISCORD_CLIENT_ID
+  const redirectUri = process.env.DISCORD_REDIRECT_URI
+  if (!clientId || !redirectUri) {
+    return NextResponse.redirect(new URL('/signin?error=discord_unavailable', req.url))
+  }
 
   const rateIp = getClientIp(req.headers)
   const rate = await discordOAuthRateLimit(rateIp)

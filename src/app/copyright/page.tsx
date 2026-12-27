@@ -49,7 +49,7 @@ export default async function CopyrightPage() {
 
         <LegalSection heading="5. Badges and brand assets">
           <p>
-            Custom badges must be original. Badges that copy official AuraBio marks or another party's work are removed.
+            Custom badges must be original. Badges that copy official AuraBio marks or another party&apos;s work are removed.
           </p>
         </LegalSection>
       </LegalLayout>

@@ -1057,26 +1057,6 @@ export function SoundcloudDurationIcon({
   );
 }
 
-export function SoundcloudPlaylistIcon({
-  size = 13,
-  className = "w-[13px] h-[13px]",
-  ...props
-}: WidgetIconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={`shrink-0 ${className}`}
-      {...props}
-    >
-      <path d="M3 6h12v2H3V6zm0 5h12v2H3v-2zm0 5h8v2H3v-2z" />
-      <path d="M17 17.5V9.2l4-1v2.1l-2 .5v6.7a2.5 2.5 0 1 1-2-2.45z" />
-    </svg>
-  );
-}
-
 export function WeatherConditionIcon({
   kind = "cloudy",
   isDay = true,

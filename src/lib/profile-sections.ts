@@ -49,8 +49,3 @@ export function normalizeProfileSections(raw: unknown): ProfileSection[] {
     .slice(0, 12);
 }
 
-export function categoryLabels(categories: SectionCategory[]) {
-  return categories
-    .map((id) => SECTION_CATEGORIES.find((category) => category.id === id)?.label ?? id)
-    .join(", ");
-}

@@ -7,6 +7,8 @@ export function isOwnHost(host: string): boolean {
   return (
     host === "aurabio.app" ||
     host.endsWith(".aurabio.app") ||
+    host.endsWith(".vercel.app") ||
+    host.endsWith(".workers.dev") ||
     host === "localhost" ||
     host.startsWith("[") ||
     /^[\d.]+$/.test(host)

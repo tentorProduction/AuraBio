@@ -13,9 +13,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  outputFileTracingIncludes: {
-    "/changelog": ["./changelog.md"],
-  },
   experimental: {
     // Image host files are up to IMAGE_HOST_MAX_FILE_MB (500MB) plus multipart overhead.
     proxyClientMaxBodySize: "510mb",

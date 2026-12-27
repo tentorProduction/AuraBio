@@ -3,7 +3,6 @@ import { and, asc, eq, inArray, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { IMAGE_HOST_BASE } from "@/lib/cdn";
 
-export const DOMAIN_TARGET = "domains.aurabio.app";
 export const HOSTNAME_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 export type DomainType = "profile" | "image_host";

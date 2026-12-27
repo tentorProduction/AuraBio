@@ -55,7 +55,7 @@ export default async function TermsPage() {
             You may not post unlawful content, content that infringes the rights of others, harassment or hate, any sexual content involving minors, scams, impersonation, spam or malicious software.
           </p>
           <p>
-            You may not bypass security measures or rate limits, access other people's private data, or automate access without our written permission. We may warn, restrict or remove accounts and content that break these rules.
+            You may not bypass security measures or rate limits, access other people&apos;s private data, or automate access without our written permission. We may warn, restrict or remove accounts and content that break these rules.
           </p>
         </LegalSection>
 
@@ -82,7 +82,7 @@ export default async function TermsPage() {
 
         <LegalSection heading="7. Third-party services">
           <p>
-            Connecting Discord or another service is optional, and that service's own terms apply to it. We are not responsible for websites that pages link to.
+            Connecting Discord or another service is optional, and that service&apos;s own terms apply to it. We are not responsible for websites that pages link to.
           </p>
         </LegalSection>
 

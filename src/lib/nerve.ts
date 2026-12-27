@@ -7,10 +7,6 @@ interface NerveEnvelope<T> {
   error?: string | null;
 }
 
-export function nerveConfigured(): boolean {
-  return Boolean(process.env.NERVE_API_KEY);
-}
-
 export async function nerveGet<T>(
   path: string,
   query: Record<string, string | number> = {}

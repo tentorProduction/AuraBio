@@ -35,16 +35,12 @@ export async function GET(
     }
 
     const token = process.env.GITHUB_TOKEN;
-    if (!token) {
-      return NextResponse.json({ error: "GitHub API token not configured" }, { status: 500 });
-    }
-
     const res = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUsername)}`, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: {
         "User-Agent": "aurabio-profile-widget/1.0",
         Accept: "application/vnd.github.v3+json",
-        Authorization: `Bearer ${token}`,
+        ...(token && { Authorization: `Bearer ${token}` }),
       },
       cache: "no-store",
     });

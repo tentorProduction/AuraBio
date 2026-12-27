@@ -88,12 +88,6 @@ function getPolarProductId(tag: PlanTag, currency: Currency): string {
   return id;
 }
 
-export function polarProductIds(): string[] {
-  return PLAN_TAGS
-    .flatMap((tag) => Object.values(productEnv(tag)))
-    .filter((v): v is string => Boolean(v));
-}
-
 interface PolarCheckout {
   id: string;
   url: string;

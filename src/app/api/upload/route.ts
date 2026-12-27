@@ -28,9 +28,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Too many uploads. Please wait ${preRl.retryAfterSeconds} seconds before trying again.` }, { status: 429 });
     }
 
-    const formData = await req.formData();
-    const file = formData.get("fileToUpload");
-    const assetType = formData.get("assetType") as string;
+    const formData = await req.formData().catch(() => null);
+    const file = formData?.get("fileToUpload");
+    const assetType = formData?.get("assetType") as string;
 
     if (!(file instanceof File) || !["avatar", "background", "banner", "favicon", "cursor", "embed", "track", "artwork", "link-icon", "badge", "template-cover"].includes(assetType)) {
       return NextResponse.json({ error: "Invalid upload parameters" }, { status: 400 });

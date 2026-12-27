@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import OverflowPingPong from "@/components/profile/widgets/OverflowPingPong";
 
 
@@ -205,152 +204,37 @@ function PinterestCard() {
 }
 
 
-interface FloatSpec {
-  node: ReactNode;
-  className: string;
-  rotate: number;
-  depth: number;
-  delay: number;
-}
-
-function Floating({ spec }: { spec: FloatSpec }) {
-  const opacity = 0.28 + spec.depth * 0.4;
-  return (
-    <motion.div
-      className={`absolute ${spec.className} pointer-events-none`}
-      style={{ opacity, filter: `blur(${(1 - spec.depth) * 1.2}px)` }}
-      initial={{ opacity: 0, y: 24, scale: 0.96 }}
-      whileInView={{ opacity, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, delay: spec.delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <motion.div
-        style={{ rotate: spec.rotate }}
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 6 + spec.depth * 2, repeat: Infinity, ease: "easeInOut", delay: spec.delay }}
-      >
-        {spec.node}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-
-const FLOATS: FloatSpec[] = [
-  { node: <SpotifyCard />, className: "left-[1%] top-[16%]", rotate: -7, depth: 0.75, delay: 0.05 },
-  { node: <DiscordPresenceCard />, className: "left-1/2 -translate-x-1/2 top-[2%]", rotate: 2, depth: 0.4, delay: 0.12 },
-  { node: <GitHubCard />, className: "right-[1%] top-[14%]", rotate: 6, depth: 0.7, delay: 0.18 },
-  { node: <YouTubeCard />, className: "left-[3%] bottom-[12%]", rotate: 5, depth: 0.55, delay: 0.1 },
-  { node: <ValorantCard />, className: "left-1/2 -translate-x-1/2 bottom-[1%]", rotate: -2, depth: 0.85, delay: 0.22 },
-  { node: <PinterestCard />, className: "right-[2%] bottom-[14%]", rotate: -5, depth: 0.5, delay: 0.15 },
+const ROWS = [
+  [SpotifyCard, DiscordPresenceCard, GitHubCard],
+  [YouTubeCard, ValorantCard, PinterestCard],
 ];
-
-const WIDGET_STAGE_W = 950;
-const WIDGET_STAGE_H = 860;
-
-function WidgetStage() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(() =>
-    typeof window === "undefined" ? 0.5 : Math.min(1, (window.innerWidth - 40) / WIDGET_STAGE_W)
-  );
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / WIDGET_STAGE_W));
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className="relative mx-auto mt-10 w-full"
-      style={{ height: Math.round(WIDGET_STAGE_H * scale) }}
-    >
-      <div
-        className="absolute left-1/2 top-0"
-        style={{
-          width: WIDGET_STAGE_W,
-          height: WIDGET_STAGE_H,
-          transformOrigin: "top center",
-          transform: `translateX(-50%) scale(${scale})`,
-        }}
-      >
-        {FLOATS.map((spec, i) => (
-          <Floating key={i} spec={spec} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function WidgetShowcase() {
   return (
-    <section id="widgets" className="relative overflow-hidden py-16 sm:py-24 lg:py-0 lg:min-h-[860px] flex items-center">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(55% 45% at 50% 55%, rgba(59,130,246,0.16) 0%, rgba(59,130,246,0.05) 50%, transparent 70%)",
-        }}
-      />
-      <div className="hidden lg:block absolute inset-0 max-w-7xl mx-auto">
-        {FLOATS.map((spec, i) => (
-          <Floating key={i} spec={spec} />
-        ))}
+    <section id="widgets" className="relative py-20 sm:py-28">
+      <div className="flex flex-col items-center px-5 text-center">
+        <h2 className="text-balance text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-white">
+          A page that keeps moving.
+        </h2>
+        <p className="mt-5 max-w-xl text-white/90 text-lg leading-relaxed text-center">
+          Add widgets for what you play, watch, build and share. Each one refreshes by itself.
+        </p>
       </div>
 
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[5]"
-        style={{
-          background:
-            "radial-gradient(50% 42% at 50% 50%, rgba(8,8,8,0.92) 30%, rgba(8,8,8,0.55) 60%, transparent 100%)",
-        }}
-      />
-
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-6 text-center flex flex-col items-center">
-        <motion.span
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[11px] font-medium tracking-[0.32em] text-[#7cc0ff] uppercase mb-5"
-        >
-          Live widgets
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-6"
-        >
-          A page that{" "}
-          <span className="bg-gradient-to-r from-[#7cc0ff] to-[#dbeafe] bg-clip-text text-transparent">
-            keeps moving
-          </span>
-          .
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-xl text-white/50 text-base md:text-lg font-light leading-relaxed"
-        >
-          Add widgets for what you play, watch, build and share. Each one refreshes by itself.
-        </motion.p>
-
-        <div className="lg:hidden w-full">
-          <WidgetStage />
-        </div>
+      <div className="mt-14 flex flex-col gap-5">
+        {ROWS.map((row, r) => (
+          <div key={r} className="marquee">
+            <div className={`marquee-track ${r === 1 ? "marquee-reverse" : ""}`}>
+              {[0, 1, 2, 3].map((copy) => (
+                <div key={copy} aria-hidden={copy > 0 || undefined} className="flex shrink-0 items-center gap-5 pr-5">
+                  {row.map((Widget, i) => (
+                    <Widget key={i} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

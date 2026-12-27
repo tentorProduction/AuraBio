@@ -63,6 +63,3 @@ export function appleMusicTypeFromWidgetType(
   return "track";
 }
 
-export function appleMusicWidgetTypeFromItemType(type: AppleMusicItemType): string {
-  return `apple-music-${type}`;
-}

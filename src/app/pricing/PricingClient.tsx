@@ -4,8 +4,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FREE_FEATURES, PREMIUM_FEATURES } from "@/lib/plan-features";
 import { useRouter } from "next/navigation";
-import { MorphingText } from "@/components/ui/morphing-text";
-import { BlurTextEffect } from "@/components/ui/blur-text-effect";
 import TopFade from "@/components/ui/top-fade";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -133,7 +131,8 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
   return (
     <main className="home-bright relative min-h-screen overflow-x-clip" style={{ fontFamily: "var(--font-comfortaa)" }}>
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 h-[100lvh]">
-        <Grainient colors={["#101c4a", "#1e3a8a", "#2563eb", "#38bdf8", "#bae6fd"]} speed={0.7} />
+        <Grainient colors={["#0b1437", "#1e3a8a", "#1d4ed8", "#2563eb", "#38bdf8"]} speed={0.7} />
+        <div className="absolute inset-0 bg-[#060c28]/35" />
       </div>
 
       <Navbar isAuthenticated={isAuthenticated} />
@@ -143,22 +142,12 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
       <section className="relative z-10 px-5 pt-32 sm:pt-36">
         <div className="mx-auto w-full max-w-3xl">
           <div className="mb-10 flex flex-col items-center text-center">
-            <div className="mb-4 flex items-center justify-center gap-2 flex-wrap">
-              <h1 className="text-3xl drop-shadow md:text-5xl font-medium text-white tracking-tight leading-[1.05]">
-                One price,
-              </h1>
-              <div className="text-[#38bdf8]" style={{ fontFamily: "var(--font-caviar-dreams)" }}>
-                <MorphingText
-                  texts={["paid once.", "kept for good."]}
-                  className="mx-0 h-9 w-[17ch] max-w-none text-center text-3xl md:h-14 md:text-5xl lg:text-5xl"
-                />
-              </div>
-            </div>
-            <div className="max-w-xl">
-              <BlurTextEffect className="text-base font-light leading-relaxed text-white/50">
-                Start free. Upgrade only if you want more room.
-              </BlurTextEffect>
-            </div>
+            <h1 className="text-balance text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-white">
+              One price, kept for good.
+            </h1>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/90">
+              Start free. Upgrade only if you want more room.
+            </p>
           </div>
 
           <div className="mb-8 flex justify-center">
@@ -200,10 +189,6 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
                     {feature}
                   </li>
                 ))}
-                <li className="flex items-start gap-2.5 text-[13px] font-light text-white/35">
-                  <CheckIcon />
-                  And much more, etc.
-                </li>
               </ul>
 
               <button
@@ -240,10 +225,6 @@ export default function PricingClient({ isAuthenticated = false, isPremium = fal
                       {feature}
                     </li>
                   ))}
-                  <li className="flex items-start gap-2.5 text-[13px] font-light text-white/35">
-                    <CheckIcon />
-                    And much more, etc.
-                  </li>
                 </ul>
 
                 {isPremium ? (

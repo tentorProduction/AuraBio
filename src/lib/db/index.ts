@@ -1,28 +1,30 @@
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import { schema } from './schema'
+import { binding, lazyClient, requestScope } from '@/lib/request-scope'
 
-const globalForDb = global as unknown as {
-  pool: mysql.Pool | undefined;
-};
+type Server = { host: string; port: number; user: string; password: string; database: string }
 
-const poolConnection = globalForDb.pool ?? mysql.createPool({
-  host:             process.env.DB_HOST!,
-  port:             parseInt(process.env.DB_PORT ?? '3306'),
-  user:             process.env.DB_USER!,
-  password:         process.env.DB_PASS!,
-  database:         process.env.DB_NAME!,
-  timezone:         'Z',
-  waitForConnections: true,
-  connectionLimit:  20,
-  queueLimit:       500,
-  enableKeepAlive:  true,
-  keepAliveInitialDelay: 10000,
-  connectTimeout:   20000,
-});
+export const db = lazyClient('db', () => {
+  const worker = Boolean(requestScope.getStore())
+  // Hyperdrive, when bound, replaces the direct connection settings.
+  const hyperdrive = binding<Server>('HYPERDRIVE')
 
-globalForDb.pool = poolConnection;
-
-export const db = drizzle(poolConnection, { schema, mode: 'default' });
+  return drizzle(mysql.createPool({
+    host:             hyperdrive?.host ?? process.env.DB_HOST,
+    port:             hyperdrive?.port ?? Number(process.env.DB_PORT || 3306),
+    user:             hyperdrive?.user ?? process.env.DB_USER,
+    password:         hyperdrive?.password ?? process.env.DB_PASS,
+    database:         hyperdrive?.database ?? process.env.DB_NAME,
+    ssl:              !hyperdrive && process.env.DB_SSL === 'true' ? {} : undefined,
+    timezone:         'Z',
+    disableEval:      worker,
+    connectionLimit:  worker ? 5 : 20,
+    queueLimit:       500,
+    enableKeepAlive:  !worker,
+    keepAliveInitialDelay: 10000,
+    connectTimeout:   20000,
+  }), { schema, mode: 'default' })
+})
 
 export { schema }

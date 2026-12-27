@@ -25,8 +25,3 @@ export function countryName(code: string): string {
   }
 }
 
-export function flagEmoji(code: string): string {
-  const upper = code.toUpperCase();
-  if (!/^[A-Z]{2}$/.test(upper)) return "";
-  return String.fromCodePoint(...[...upper].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
-}

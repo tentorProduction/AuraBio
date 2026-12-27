@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopFade from "@/components/ui/top-fade";
 import { isAuthenticated } from "@/lib/auth/session";
+import { CHANGELOG } from "./changelog";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -14,8 +13,6 @@ export const metadata: Metadata = {
     canonical: "/changelog",
   },
 };
-
-const CHANGELOG_PATH = path.join(process.cwd(), "changelog.md");
 
 type Entry =
   | { kind: "bullet"; text: string }
@@ -28,14 +25,6 @@ interface Section {
 }
 
 const INLINE_PATTERN = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
-
-function readChangelog(): string {
-  try {
-    return readFileSync(CHANGELOG_PATH, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 function parseChangelog(markdown: string): Section[] {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
@@ -158,7 +147,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 
 export default async function ChangelogPage() {
   const auth = await isAuthenticated();
-  const sections = parseChangelog(readChangelog());
+  const sections = parseChangelog(CHANGELOG);
 
   return (
     <div className="min-h-screen bg-black flex flex-col">
@@ -178,7 +167,7 @@ export default async function ChangelogPage() {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pb-24">
         {sections.length === 0 ? (
           <div className="rounded-[20px] border border-white/[0.07] bg-[#151515] p-10 text-center text-[13.5px] font-light text-white/40">
-            Nothing here yet. Add an entry to changelog.md.
+            Nothing here yet. Add an entry to changelog.ts.
           </div>
         ) : (
           <div className="flex flex-col gap-10">

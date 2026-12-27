@@ -26,7 +26,7 @@ const DEFAULT_TEXTS = {
   signinTitle: "Welcome back",
   signinSubtitle: "Choose your preferred method to sign in",
   registerTitle: "Create an account",
-  registerSubtitle: "Join thousands of creators on AuraBio.app",
+  registerSubtitle: "Claim your page on AuraBio.app",
 };
 
 const swapVariants = {

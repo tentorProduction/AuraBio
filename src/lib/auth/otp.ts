@@ -3,7 +3,7 @@ import { UserFacingError } from '@/lib/errors'
 import { addMinutes } from 'date-fns'
 import { eq, sql } from 'drizzle-orm'
 import { randomInt } from 'crypto'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 
 import { redis } from '@/lib/redis'
 

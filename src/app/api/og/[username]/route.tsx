@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { isVideoUrl } from "@/lib/utils/media";
 import { OG_WIDTH, OG_HEIGHT, isAllowedOgImage, ogImageVersion } from "@/lib/og";
 import { readFile } from "node:fs/promises";
+import { binding } from "@/lib/request-scope";
 import { join } from "node:path";
 
 export const runtime = "nodejs";
@@ -52,7 +53,11 @@ export async function GET(
   
   async function localAsset(file: string): Promise<string | null> {
     try {
-      const bytes = await readFile(join(process.cwd(), "public", file));
+      // Workers have no disk: read the same file through the static asset binding.
+      const assets = binding<{ fetch(url: URL): Promise<Response> }>("ASSETS");
+      const bytes = assets
+        ? Buffer.from(await (await assets.fetch(new URL(encodeURI(`/${file}`), req.url))).arrayBuffer())
+        : await readFile(join(process.cwd(), "public", file));
       return `data:image/png;base64,${bytes.toString("base64")}`;
     } catch {
       return null;

@@ -67,16 +67,6 @@
   will-change: filter;
 }
 
-/* Homepage product showcase — 3D tilt (left edge recedes). Desktop only; flat on mobile.
-   Written as a real rule because Tailwind v4 arbitrary [transform:...] with nested
-   functions did not apply reliably here. */
-@media (min-width: 1024px) {
-  .home-showcase {
-    transform: perspective(1600px) rotateY(-10deg) rotateX(3deg) scale(1.02);
-    transform-origin: center;
-    will-change: transform;
-  }
-}
 
 @keyframes pingpong-scroll {
   0%, 16.66% {
@@ -499,3 +489,53 @@ input, textarea {
 .home-bright .border-white\/5 { border-color: rgb(255 255 255 / 0.14); }
 .home-bright section h2 span.bg-clip-text { background-image: linear-gradient(to right, #ffffff, #bae6fd); }
 .home-bright .text-\[\#7cc0ff\] { color: #e0f2fe; }
+
+/* Home page: one entrance, press feedback, the aura preview and the widget rows. */
+.home-bright { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.home-bright ::selection { background: #bae6fd; color: #0b1437; }
+.home-bright :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.hero-in { animation: hero-in 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
+
+.press { transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; }
+.press:active { transform: scale(0.97); }
+
+.claim-bar { background: #fff; box-shadow: 0 18px 50px -12px rgb(3 7 30 / 0.55); }
+.claim-bar:focus-within { outline: 3px solid #bae6fd; outline-offset: 2px; }
+.claim-bar :focus-visible { outline: none; }
+.claim-bar button:focus-visible { outline: 2px solid #0b1437; outline-offset: 2px; }
+
+.swatch { border: 2px solid rgb(255 255 255 / 0.35); }
+.swatch[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 3px #0b1437, 0 0 0 5px #fff; }
+
+.aura-halo {
+  position: absolute;
+  inset: -18% -22%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--aura) 60%, transparent), transparent);
+  transition: background 500ms ease;
+}
+.aura-card { box-shadow: 0 40px 80px -24px rgb(2 6 23 / 0.75); transition: background-color 400ms ease; }
+.aura-ring { border: 3px solid var(--aura); transition: border-color 400ms ease; }
+.aura-link {
+  border-color: color-mix(in srgb, var(--aura) 45%, transparent);
+  background: color-mix(in srgb, var(--aura) 14%, transparent);
+  transition: background-color 400ms ease, border-color 400ms ease;
+}
+
+.marquee {
+  overflow: hidden;
+  padding-block: 4px;
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+@keyframes marquee { to { transform: translateX(-25%); } }
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in, .marquee-track { animation: none; }
+  .press:active { transform: none; }
+}

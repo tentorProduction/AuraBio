@@ -37,41 +37,14 @@ export default function PlanShowcase() {
         }}
       />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 flex flex-col items-center text-center">
-        <motion.span
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-[11px] font-medium tracking-[0.32em] text-[#7cc0ff] uppercase mb-5"
-        >
-          Pricing
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-          className="text-4xl md:text-5xl font-medium tracking-tight text-white mb-6"
-        >
-          Start free.{" "}
-          <span className="bg-gradient-to-r from-[#7cc0ff] to-[#dbeafe] bg-clip-text text-transparent">
-            Upgrade once
-          </span>
-          .
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.22, ease: EASE }}
-          className="max-w-xl text-white/50 text-base md:text-lg font-light leading-relaxed"
-        >
+        <h2 className="text-balance text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-white">
+          Start free. Upgrade once.
+        </h2>
+        <p className="mt-5 max-w-xl text-white/90 text-lg leading-relaxed text-center">
           One payment for Premium. No monthly bill.
-        </motion.p>
+        </p>
 
-        <div className="w-full max-w-3xl mt-16 grid grid-cols-1 md:grid-cols-2 gap-4 items-end text-left">
+        <div className="w-full max-w-3xl mt-16 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-left">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -87,19 +60,15 @@ export default function PlanShowcase() {
             </div>
             <ul className="flex flex-col gap-3 mb-8">
               {FREE_PICKS.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-[13px] font-light text-white/70">
+                <li key={f} className="flex items-start gap-2.5 text-[14px] text-white/90">
                   <CheckIcon />
                   {f}
                 </li>
               ))}
-              <li className="flex items-start gap-2.5 text-[13px] font-light text-white/35">
-                <CheckIcon />
-                And much more, etc.
-              </li>
             </ul>
             <Link
               href="/register"
-              className="mt-auto w-full text-center bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white font-normal rounded-xl py-2.5 text-sm transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
+              className="mt-auto w-full text-center border border-white/30 hover:bg-white/10 text-white font-medium rounded-xl py-3 text-sm press cursor-pointer"
             >
               Claim your link
             </Link>
@@ -130,19 +99,15 @@ export default function PlanShowcase() {
               </div>
               <ul className="flex flex-col gap-3 mb-8">
                 {PREMIUM_PICKS.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[13px] font-light text-white/70">
+                  <li key={f} className="flex items-start gap-2.5 text-[14px] text-white/90">
                     <CheckIcon />
                     {f}
                   </li>
                 ))}
-                <li className="flex items-start gap-2.5 text-[13px] font-light text-white/35">
-                  <CheckIcon />
-                  And much more, etc.
-                </li>
               </ul>
               <Link
                 href="/pricing"
-                className="mt-auto w-full text-center bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white font-normal rounded-xl py-2.5 text-sm transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
+                className="mt-auto w-full text-center bg-white hover:bg-[#dbeafe] text-[#0b1437] font-semibold rounded-xl py-3 text-sm press cursor-pointer"
               >
                 Get Premium
               </Link>

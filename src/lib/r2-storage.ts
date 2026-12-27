@@ -201,4 +201,3 @@ export function createR2Client(config: R2ClientConfig, fetchImpl: FetchLike = fe
   };
 }
 
-export type R2Client = ReturnType<typeof createR2Client>;

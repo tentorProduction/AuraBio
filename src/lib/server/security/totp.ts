@@ -50,10 +50,6 @@ function hotp(secret: Buffer, counter: number): string {
   return code.toString().padStart(DIGITS, "0");
 }
 
-export function totpCode(secretB32: string, at = Date.now()): string {
-  return hotp(base32Decode(secretB32), Math.floor(at / 1000 / STEP_SECONDS));
-}
-
 export function verifyTotp(secretB32: string, code: string, at = Date.now()): number | null {
   if (!/^\d{6}$/.test(code)) return null;
   const secret = base32Decode(secretB32);
