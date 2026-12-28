@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import PricingClient from "./PricingClient";
 import { getSessionUserId } from "@/lib/auth/session";
 import { getUserById } from "@/lib/features/users/db";
+import { currenciesFor } from "@/lib/plan-features";
 import { DONATOR_PLAN_TAG, IMAGE_HOST_PLAN_TAG, PREMIUM_PLAN, PREMIUM_PLAN_TAG, VERIFIED_PLAN_TAG, type PlanTag } from "@/lib/payments/plans";
 import { siteStatus } from "@/lib/server/site-status";
 import { SITE_CONFIG } from "@/lib/config";
@@ -34,7 +35,7 @@ const pricingJsonLd = () => ({
       price: PREMIUM_PLAN[currency].display,
       priceCurrency: currency,
       url: `${SITE_CONFIG.url}/pricing`,
-      availability: `https://schema.org/${siteStatus().payments ? "InStock" : "OutOfStock"}`,
+      availability: `https://schema.org/${siteStatus().payments.length && currenciesFor(siteStatus()).includes(currency) ? "InStock" : "OutOfStock"}`,
     })
   ),
 });

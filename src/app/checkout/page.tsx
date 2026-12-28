@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ polar?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
-  const { polar } = await searchParams;
+  const { status } = await searchParams;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect("/signin");
@@ -22,7 +22,7 @@ export default async function CheckoutPage({
 
   const user = await getUserById(userId);
 
-  if (user?.isPremium) {
+  if (user?.isPremium && status !== "succeeded") {
     redirect("/dashboard");
   }
 
@@ -30,7 +30,7 @@ export default async function CheckoutPage({
     <CheckoutClient
       isAuthenticated
       email={user?.email ?? null}
-      initialSucceeded={polar === "success"}
+      initialSucceeded={status === "succeeded"}
     />
   );
 }

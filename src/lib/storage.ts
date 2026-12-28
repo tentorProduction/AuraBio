@@ -1,62 +1,29 @@
 import "server-only";
-import "@/lib/net-fix";
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { CDN_BASE, storedFileId } from "@/lib/cdn";
 import { purgeCloudflareFiles } from "@/lib/cloudflare";
-import { createR2Client, type R2ClientConfig } from "@/lib/r2-storage";
+import { db, schema } from "@/lib/db";
+import { binding } from "@/lib/request-scope";
+import type { MediaStore } from "@/lib/serve-media";
+
+// Uploaded files live in Workers KV and worker.ts serves them on cdn.aurabio.app.
+// KV is free without a card: 1 GB in all, 25 MB per file. Image Host needs far more, so it stays closed until R2 is on.
+export const IMAGE_HOST_OPEN = false;
+export const PREMIUM_BACKGROUND_MB = 24;
+const MB = 1024 * 1024;
+const ROOM = { free: 40 * MB, premium: 100 * MB };
+const UNSAVED_MS = 60 * 60 * 1000; // a file this new may belong to an edit that is not saved yet
 
 export interface StoragePutResult {
   key: string;
   rawUrl: string;
 }
 
-export type R2Settings = R2ClientConfig & { publicBase: string };
+const media = () => binding<MediaStore>("MEDIA");
 
-function normalizePublicBase(value: string | undefined): string | null {
-  const base = value?.trim();
-  if (!base) return null;
-  try {
-    const url = new URL(base);
-    if (url.protocol !== "https:") return null;
-    const path = url.pathname.replace(/\/+$/, "");
-    if (path !== "") return null;
-    if (url.search || url.hash) return null;
-    return `${url.origin}`;
-  } catch {
-    return null;
-  }
-}
-
-export function r2Config(): R2Settings | null {
-  const accountId = process.env.R2_ACCOUNT_ID?.trim();
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
-  const bucket = process.env.R2_BUCKET?.trim();
-  const publicBase = normalizePublicBase(process.env.R2_PUBLIC_BASE);
-
-  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) return null;
-  if (!publicBase) {
-    if (process.env.R2_PUBLIC_BASE?.trim()) {
-      console.error(
-        "[storage] R2_PUBLIC_BASE must be a bare https origin (e.g. https://cdn.aurabio.app) with no path",
-      );
-    }
-    return null;
-  }
-  return { accountId, accessKeyId, secretAccessKey, bucket, publicBase };
-}
-
-export function storageConfigured(): boolean {
-  return r2Config() !== null;
-}
-
-export function storageRawBase(): string {
-  const r2 = r2Config();
-  return r2 ? `${r2.publicBase}/` : CDN_BASE;
-}
-
-export function storageRawUrl(key: string): string {
-  return `${storageRawBase()}${key}`;
-}
+export const storageConfigured = () => media() !== undefined;
+export const storageRawUrl = (key: string) => CDN_BASE + key;
 
 export function isOwnedStorageKey(userId: number, key: string | null | undefined): boolean {
   return typeof key === "string" && key.startsWith(`u${userId}_`);
@@ -68,51 +35,45 @@ export function isStorageKeyUsableBy(userId: number, key: string | null | undefi
   return !match || Number(match[1]) === userId;
 }
 
-function randomKey(userId: number | undefined, ext: string): string {
-  const suffix = Math.random().toString(36).slice(2, 8);
-  const prefix = userId ? `u${userId}` : "media";
-  return `${prefix}_${Date.now()}_${suffix}.${ext}`;
-}
-
 export async function storagePut(
   buf: Buffer,
   opts: { userId?: number; ext?: string; mime?: string } = {},
 ): Promise<StoragePutResult | null> {
-  const r2 = r2Config();
-  if (!r2) {
-    console.error(
-      "[storage] R2 is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, " +
-        "R2_SECRET_ACCESS_KEY, R2_BUCKET and R2_PUBLIC_BASE.",
-    );
+  const kv = media();
+  if (!kv) return null;
+  const ext = (opts.ext ?? "jpg").replace(/[^A-Za-z0-9]/g, "").toLowerCase() || "jpg";
+  const key = `${opts.userId ? `u${opts.userId}` : "media"}_${Date.now()}_${randomUUID().slice(0, 8)}.${ext}`;
+  try {
+    await kv.put(key, new Uint8Array(buf), { metadata: { mime: opts.mime ?? "application/octet-stream", size: buf.length } });
+    return { key, rawUrl: storageRawUrl(key) };
+  } catch (error) {
+    console.error("[storage] put failed:", error);
     return null;
   }
+}
 
-  const ext = (opts.ext ?? "jpg").replace(/[^A-Za-z0-9]/g, "").toLowerCase() || "jpg";
-  const mime = opts.mime ?? "application/octet-stream";
-  const key = randomKey(opts.userId, ext);
-  const client = createR2Client(r2);
-  const MAX_ATTEMPTS = 3;
+/** Whether a member may store `size` more bytes. When full, their files that nothing uses any more are deleted first. */
+export async function storageHasRoom(userId: number, premium: boolean, size: number): Promise<boolean> {
+  const kv = media();
+  if (!kv) return false;
+  const { keys } = await kv.list({ prefix: `u${userId}_` });
+  const room = premium ? ROOM.premium : ROOM.free;
+  const total = (files: typeof keys) => files.reduce((sum, file) => sum + (file.metadata?.size ?? 0), size);
+  if (total(keys) <= room) return true;
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      const res = await client.putObject(key, new Uint8Array(buf), mime);
-      if (res.ok) return { key, rawUrl: storageRawUrl(key) };
-      const detail = await res.text().catch(() => "");
-      console.error(
-        `[storage] R2 put rejected (attempt ${attempt}/${MAX_ATTEMPTS}):`,
-        res.status,
-        detail.slice(0, 200),
-      );
-    } catch (error) {
-      console.error(
-        `[storage] R2 put error (attempt ${attempt}/${MAX_ATTEMPTS}):`,
-        error instanceof Error ? error.message : error,
-      );
-    }
-    if (attempt < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, attempt * 1500));
-  }
-
-  return null;
+  const { users, userSettings, userBackgrounds, userBadges, templates } = schema;
+  const used = JSON.stringify(
+    await Promise.all([
+      db.select().from(users).where(eq(users.id, userId)),
+      db.select().from(userSettings).where(eq(userSettings.userId, userId)),
+      db.select().from(userBackgrounds).where(eq(userBackgrounds.userId, userId)),
+      db.select().from(userBadges).where(eq(userBadges.userId, userId)),
+      db.select().from(templates).where(eq(templates.userId, userId)),
+    ]),
+  );
+  const unused = keys.filter(({ name }) => Number(name.split("_")[1]) < Date.now() - UNSAVED_MS && !used.includes(name));
+  await storageDeleteKeys(unused.map(({ name }) => name));
+  return total(keys.filter((file) => !unused.includes(file))) <= room;
 }
 
 export interface StorageDeleteResult {
@@ -120,65 +81,34 @@ export interface StorageDeleteResult {
   failed: string[];
 }
 
-const R2_DELETE_CONCURRENCY = 6;
-
 export async function storageDeleteKeys(keys: string[]): Promise<StorageDeleteResult> {
-  const unique = [...new Set(keys.filter((k) => typeof k === "string" && k.length > 0))];
-  if (unique.length === 0) return { deleted: [], failed: [] };
-
-  const r2 = r2Config();
-  if (!r2) return { deleted: [], failed: unique };
-
-  const client = createR2Client(r2);
-  const deleted: string[] = [];
-  const failed: string[] = [];
-
-  for (let i = 0; i < unique.length; i += R2_DELETE_CONCURRENCY) {
-    const chunk = unique.slice(i, i + R2_DELETE_CONCURRENCY);
-    await Promise.all(
-      chunk.map(async (key) => {
-        try {
-          const res = await client.deleteObject(key);
-          if (res.ok || res.status === 404) deleted.push(key);
-          else failed.push(key);
-        } catch {
-          failed.push(key);
-        }
-      }),
-    );
+  const kv = media();
+  const result: StorageDeleteResult = { deleted: [], failed: [] };
+  for (const key of new Set(keys.filter(Boolean))) {
+    try {
+      if (!kv) throw new Error("no storage");
+      await kv.delete(key);
+      result.deleted.push(key);
+    } catch {
+      result.failed.push(key);
+    }
   }
-  return { deleted, failed };
+  return result;
 }
 
-export async function storageDeleteOwned(
-  userId: number,
-  urls: (string | null | undefined)[],
-): Promise<void> {
-  const keys = [
-    ...new Set(
-      urls
-        .map((url) => storedFileId(url))
-        .filter((key): key is string => Boolean(key))
-        .filter((key) => isOwnedStorageKey(userId, key)),
-    ),
-  ];
+export async function storageDeleteOwned(userId: number, urls: (string | null | undefined)[]): Promise<void> {
+  const keys = urls.map((url) => storedFileId(url)).filter((key): key is string => isOwnedStorageKey(userId, key));
   if (keys.length === 0) return;
-
   const { deleted, failed } = await storageDeleteKeys(keys);
-  if (failed.length > 0) {
-    console.error(`[storage] ${failed.length}/${keys.length} owned file(s) not deleted from R2`);
-  }
-  if (deleted.length > 0) {
-    await purgeCloudflareFiles(deleted.map((key) => `${CDN_BASE}${key}`));
-  }
+  if (failed.length > 0) console.error(`[storage] ${failed.length} owned file(s) not deleted`);
+  if (deleted.length > 0) await purgeCloudflareFiles(deleted.map(storageRawUrl));
 }
 
 export async function storageFetchObject(key: string, init?: RequestInit): Promise<Response | null> {
-  const url = storageRawUrl(key);
   try {
-    return await fetch(url, init);
+    return await fetch(storageRawUrl(key), init);
   } catch (error) {
-    console.error(`[storage] fetch failed for ${url}:`, error instanceof Error ? error.message : error);
+    console.error(`[storage] fetch failed for ${key}:`, error);
     return null;
   }
 }

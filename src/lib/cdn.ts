@@ -5,14 +5,6 @@ export const IMAGE_HOST_BASE = "https://host.aurabio.app/";
 
 const STORED_MEDIA_HOSTS = new Set(["cdn.aurabio.app"]);
 
-const r2PublicBase = process.env.R2_PUBLIC_BASE?.trim();
-if (r2PublicBase) {
-  try {
-    STORED_MEDIA_HOSTS.add(new URL(r2PublicBase).hostname.toLowerCase());
-  } catch {
-  }
-}
-
 function hostnameOf(url: string | null | undefined): string | null {
   if (!url) return null;
   try {

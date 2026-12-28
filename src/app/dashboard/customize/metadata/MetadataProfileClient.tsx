@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { uploadFile } from "@/lib/upload-client";
 import { useRouter } from "next/navigation";
 import { updateMetadataProfile } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
@@ -15,21 +16,6 @@ import { type FullUser } from "@/lib/features/users/db";
 import { normalizeEmbedColor } from "@/lib/og";
 import { isPremiumActive } from "@/lib/premium";
 import PremiumUpsellCard from "@/components/dashboard/PremiumUpsellCard";
-
-async function uploadAsset(file: File, type: "favicon" | "cursor" | "embed"): Promise<string> {
-  const formData = new FormData();
-  formData.append("reqtype", "fileupload");
-  formData.append("fileToUpload", file);
-  formData.append("assetType", type);
-
-  const res = await fetch("/api/upload", { method: "POST", body: formData, signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || `Failed to upload ${type}`);
-  }
-  const data = await res.json();
-  return data.url;
-}
 
 export default function MetadataProfileClient({
   user,
@@ -192,16 +178,16 @@ export default function MetadataProfileClient({
         onSave={async () => {
           try {
             const favicon = pendingFavicon
-              ? await uploadAsset(pendingFavicon, "favicon")
+              ? await uploadFile(pendingFavicon, "favicon")
               : faviconUrl;
             const cursor = pendingCursor
-              ? await uploadAsset(pendingCursor, "cursor")
+              ? await uploadFile(pendingCursor, "cursor")
               : cursorUrl;
             const embedBackground = pendingEmbedBackground
-              ? await uploadAsset(pendingEmbedBackground, "embed")
+              ? await uploadFile(pendingEmbedBackground, "embed")
               : embedBackgroundUrl;
             const embedIcon = pendingEmbedIcon
-              ? await uploadAsset(pendingEmbedIcon, "embed")
+              ? await uploadFile(pendingEmbedIcon, "embed")
               : embedIconUrl;
 
             setFaviconUrl(favicon);

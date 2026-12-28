@@ -15,11 +15,13 @@ export default defineConfig({
       notFoundHandling: "none",
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
+    domains: ["aurabio.app", "www.aurabio.app", "cdn.aurabio.app"],
     exports: { Store: exports.durableObject({ storage: "sqlite" }) },
     triggers: Object.keys(JOBS).map((schedule) => triggers.scheduled({ schedule })),
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "aurabio", id: "a7ea4548-ed7d-423c-94f0-210b1a572667" }),
+      MEDIA: bindings.kv({ id: "e8c0c75953f54be9a1e6deee803e399b" }),
       ...Object.fromEntries(SECRETS.map((name) => [name, bindings.secret()])),
     },
   }),

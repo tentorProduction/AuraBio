@@ -3,9 +3,9 @@ import { db } from '@/lib/db';
 import { sql } from 'drizzle-orm';
 import { redis } from '@/lib/redis';
 import { razorpayConfigured } from '@/lib/payments/razorpay';
-import { polarConfigured } from '@/lib/payments/polar';
-import { CDN_BASE, IMAGE_HOST_BASE } from '@/lib/cdn';
-import { storageConfigured, storageRawBase } from '@/lib/storage';
+import { dodoPlans } from '@/lib/payments/dodo';
+import { CDN_BASE } from '@/lib/cdn';
+import { storageConfigured } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,12 +70,7 @@ async function checkCache(): Promise<boolean> {
 async function checkMedia(): Promise<boolean> {
   if (!storageConfigured()) return false;
   return cached('media', async () => {
-    const [hostUp, cdnUp, rawUp] = await Promise.all([
-      probe(IMAGE_HOST_BASE),
-      probe(CDN_BASE),
-      probe(storageRawBase()),
-    ]);
-    return hostUp && cdnUp && rawUp;
+    return probe(CDN_BASE);
   });
 }
 
@@ -83,7 +78,7 @@ async function checkPayments(): Promise<boolean> {
   return cached('payments', async () => {
     const checks: Promise<boolean>[] = [];
     if (razorpayConfigured()) checks.push(probe('https://api.razorpay.com/v1/', { method: 'GET' }));
-    if (polarConfigured()) checks.push(probe('https://api.polar.sh/', { method: 'GET' }));
+    if (dodoPlans().length) checks.push(probe('https://live.dodopayments.com/', { method: 'GET' }));
     const results = await Promise.all(checks);
     return results.some(Boolean);
   });

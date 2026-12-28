@@ -11,7 +11,7 @@ import {
 } from "@/lib/image-host";
 import { recordImageHostFile, getImageHostUsedBytes } from "@/lib/features/image-host/db";
 import { imageShareBase, toShareUrl } from "@/lib/features/domains";
-import { storageConfigured, storageDeleteKeys, storagePut } from "@/lib/storage";
+import { IMAGE_HOST_OPEN, storageConfigured, storageDeleteKeys, storagePut } from "@/lib/storage";
 import { redis } from "@/lib/redis";
 
 export const maxDuration = 300;
@@ -86,8 +86,8 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!storageConfigured()) {
-      return NextResponse.json({ error: "Upload storage is not configured." }, { status: 500 });
+    if (!IMAGE_HOST_OPEN || !storageConfigured()) {
+      return NextResponse.json({ error: "Image Host is not open yet." }, { status: 503 });
     }
 
     const stored = await storagePut(Buffer.from(await file.arrayBuffer()), {

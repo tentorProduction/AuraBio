@@ -313,7 +313,8 @@ const Grainient = ({
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
-      alpha: false,
+      // Not opaque on purpose: Chrome can move an opaque canvas with the scroll and leave a black band behind.
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false

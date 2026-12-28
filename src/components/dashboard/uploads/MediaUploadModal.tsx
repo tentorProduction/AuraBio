@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { PICTURE_MB, isGif, isPicture } from "@/lib/upload-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileUpload } from "@/components/ui/file-upload";
 import MediaCropModal from "../MediaCropModal";
@@ -13,7 +14,6 @@ export interface MediaUploadModalProps {
   cropShape?: "round" | "rect";
   cropAspect?: number;
   cropTitle?: string;
-  imagesOnly?: boolean;
 }
 
 interface Props extends MediaUploadModalProps {
@@ -33,15 +33,16 @@ export default function MediaUploadModal({
   cropShape,
   cropAspect,
   cropTitle,
-  imagesOnly,
 }: Props) {
+  const pictureMB = transform ? limitMB : PICTURE_MB;
+  const maxMB = (file: File) => (isGif(file) ? limitMB : pictureMB);
   const appliedUrls = useRef<Set<string>>(new Set());
   const revokeIfUnused = (url: string | null) => {
     if (url?.startsWith("blob:") && !appliedUrls.current.has(url)) URL.revokeObjectURL(url);
   };
 
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
-  const [mediaType, setMediaType] = useState<"image" | "gif" | "video" | null>(null);
+  const [mediaType, setMediaType] = useState<"image" | "gif" | null>(null);
   const [rawSelectedFile, setRawSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -86,17 +87,15 @@ export default function MediaUploadModal({
   const handleFileSelected = (file: File) => {
     if (!file) return;
 
-    const looksLikeVideo =
-      file.type.startsWith("video") || /\.(mp4|webm|ogg|ogv|mov|mkv|avi|gifv)$/i.test(file.name);
-    if (imagesOnly && looksLikeVideo) {
-      setErrorMsg("Videos aren't supported here. Please choose an image.");
+    if (!isPicture(file)) {
+      setErrorMsg("Choose a PNG, JPG, WebP or GIF.");
       return;
     }
-    if (file.size > limitMB * 1024 * 1024) {
-      setErrorMsg(`File must be less than ${limitMB}MB`);
+    if (file.size > maxMB(file) * 1024 * 1024) {
+      setErrorMsg(`This file must be under ${maxMB(file)}MB`);
       return;
     }
-    if (!cropShape || file.type.startsWith("video") || file.type.includes("gif")) {
+    if (!cropShape || isGif(file)) {
       processFile(file);
       return;
     }
@@ -127,11 +126,6 @@ export default function MediaUploadModal({
   const processFile = async (file: File) => {
     if (!file) return;
 
-    if (file.size > limitMB * 1024 * 1024) {
-      setErrorMsg(`File must be less than ${limitMB}MB`);
-      return;
-    }
-
     setIsLoading(true);
     setErrorMsg(null);
     setResolvedUrl(null);
@@ -141,8 +135,6 @@ export default function MediaUploadModal({
 
     try {
       const localUrl = URL.createObjectURL(file);
-      const isVid = file.type.startsWith("video");
-      const isGif = file.type.includes("gif");
 
       const rewritten = transform ? await transform(localUrl, file) : null;
       if (rewritten) {
@@ -155,7 +147,7 @@ export default function MediaUploadModal({
       }
 
       setResolvedUrl(localUrl);
-      setMediaType(isVid ? "video" : isGif ? "gif" : "image");
+      setMediaType(isGif(file) ? "gif" : "image");
       setRawSelectedFile(file);
       setIsLoading(false);
     } catch {
@@ -174,89 +166,11 @@ export default function MediaUploadModal({
     onClose();
   };
 
-  const handleApply = async () => {
+  const handleApply = () => {
     if (!resolvedUrl) return;
 
-    if (mediaType === "video" && rawSelectedFile && assetType) {
-      setIsLoading(true);
-      setUploadProgress(0);
-      setStatusText("Uploading");
-      setErrorMsg(null);
-      try {
-        const form = new FormData();
-        form.append("reqtype", "fileupload");
-        form.append("fileToUpload", rawSelectedFile);
-        form.append("assetType", assetType);
-        const url: string = await new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", "/api/upload");
-          xhr.timeout = 300000;
-          const uploadStart = Date.now();
-          xhr.upload.onprogress = (e) => {
-            const elapsed = Math.max(0.5, (Date.now() - uploadStart) / 1000);
-            const mbps = ((e.loaded * 8) / elapsed / 1e6).toFixed(1);
-            if (e.lengthComputable && e.total > 0) {
-              const pct = Math.round((e.loaded / e.total) * 100);
-              if (pct >= 100) {
-                setUploadProgress(99);
-                setStatusText("Processing… saving to storage");
-              } else {
-                const eta = Math.max(1, Math.round((e.total - e.loaded) / (e.loaded / elapsed)));
-                setUploadProgress(Math.min(99, pct));
-                setStatusText(`Uploading ${pct}% · ${mbps} Mbps · ~${eta}s left`);
-              }
-            } else {
-              setStatusText(`Uploading ${(e.loaded / (1024 * 1024)).toFixed(1)}MB · ${mbps} Mbps`);
-            }
-          };
-          xhr.upload.onload = () => {
-            setUploadProgress(99);
-            setStatusText("Processing… saving to storage");
-          };
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              try {
-                const data = JSON.parse(xhr.responseText) as { url?: string };
-                if (data.url) resolve(data.url);
-                else reject(new Error("Upload failed"));
-              } catch {
-                reject(new Error("Upload failed"));
-              }
-            } else {
-              try {
-                const data = JSON.parse(xhr.responseText) as { error?: string };
-                reject(new Error(data.error || "Upload failed"));
-              } catch {
-                reject(new Error("Upload failed"));
-              }
-            }
-          };
-          xhr.onerror = () => reject(new Error("Upload failed"));
-          xhr.ontimeout = () =>
-            reject(new Error("Upload timed out. The file may already be in storage — wait a bit, then try again."));
-          xhr.send(form);
-        });
-        setUploadProgress(100);
-        setStatusText("Done");
-        appliedUrls.current.add(resolvedUrl);
-        onApply?.(url);
-        closeAndReset();
-      } catch (e) {
-        console.error(e);
-        setErrorMsg(e instanceof Error ? e.message : "Failed to upload video");
-        setIsLoading(false);
-        setUploadProgress(null);
-        setStatusText("");
-      }
-      return;
-    }
-
-    let finalUrl = resolvedUrl;
-    if (mediaType === "video" && !/\.(mp4|webm|ogg|mov|mkv|avi|gifv)(?:\?|#|$)/i.test(finalUrl)) {
-      finalUrl += finalUrl.includes("#") ? "&ext=.mp4" : "#.mp4";
-    }
     appliedUrls.current.add(resolvedUrl);
-    onApply?.(finalUrl, rawSelectedFile || undefined);
+    onApply?.(resolvedUrl, rawSelectedFile || undefined);
     closeAndReset();
   };
 
@@ -267,7 +181,6 @@ export default function MediaUploadModal({
           open={cropModalOpen}
           imageSrc={cropImageSrc}
           rawFile={rawSelectedFile}
-          isVideo={false}
           cropShape={cropShape}
           outputType={assetType === "embed" ? "image/jpeg" : "image/webp"}
           aspect={cropAspect ?? 3 / 1}
@@ -311,7 +224,7 @@ export default function MediaUploadModal({
               <div className="flex flex-col gap-1.5">
                 <FileUpload
                   onChange={(files) => files[0] && handleFileSelected(files[0])}
-                  accept={imagesOnly ? "image/*" : undefined}
+                  accept="image/*"
                   isLoading={isLoading}
                   uploadProgress={uploadProgress ?? 0}
                   statusText={statusText ?? undefined}
@@ -319,7 +232,7 @@ export default function MediaUploadModal({
                   mediaType={mediaType}
                   isAvatar={cropShape === "round"}
                 />
-                <p className="text-[11px] text-white/28 px-1">Supports up to {limitMB}.00MB</p>
+                <p className="text-[11px] text-white/28 px-1">PNG, JPG and WebP up to {pictureMB}MB. We make them smaller for you. GIF up to {limitMB}MB.</p>
                 {errorMsg && (
                   <p className="text-[11px] text-red-400/70 px-1">{errorMsg}</p>
                 )}
@@ -333,8 +246,6 @@ export default function MediaUploadModal({
                 >
                   {isLoading
                     ? "Uploading..."
-                    : mediaType === "video"
-                    ? "Apply Video"
                     : mediaType === "gif"
                     ? "Apply GIF"
                     : "Apply Image"}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, {  useState, useEffect, useRef  } from "react";
+import { PICTURE_MB, isGif, isPicture } from "@/lib/upload-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileUpload } from "@/components/ui/file-upload";
 
@@ -19,7 +20,7 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
   };
 
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
-  const [mediaType, setMediaType] = useState<"image" | "gif" | "video" | null>(null);
+  const [mediaType, setMediaType] = useState<"image" | "gif" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -64,19 +65,18 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
   const handleFileSelected = (file: File) => {
     if (!file) return;
 
-    const looksLikeVideo =
-      file.type.startsWith("video") || /\.(mp4|webm|ogg|ogv|mov|mkv|avi|gifv)$/i.test(file.name);
-    if (looksLikeVideo) {
-      setErrorMsg("Video uploads are not supported for avatars. Images and GIFs only.");
+    if (!isPicture(file)) {
+      setErrorMsg("Choose a PNG, JPG, WebP or GIF.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg("File must be less than 5MB");
+    const maxMB = isGif(file) ? 5 : PICTURE_MB;
+    if (file.size > maxMB * 1024 * 1024) {
+      setErrorMsg(`This file must be under ${maxMB}MB`);
       return;
     }
 
     setRawSelectedFile(file);
-    if (file.type.includes("gif")) {
+    if (isGif(file)) {
       processFile(file);
     } else {
       const reader = new FileReader();
@@ -99,11 +99,6 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
   const processFile = async (file: File) => {
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg("File must be less than 5MB");
-      return;
-    }
-
     setIsLoading(true);
     setErrorMsg(null);
     setResolvedUrl(null);
@@ -115,9 +110,7 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
       const localUrl = URL.createObjectURL(file);
       setResolvedUrl(localUrl);
       
-      const isVid = file.type.startsWith("video");
-      const isGif = file.type.includes("gif");
-      setMediaType(isVid ? "video" : isGif ? "gif" : "image");
+      setMediaType(isGif(file) ? "gif" : "image");
       
       setRawSelectedFile(file);
       
@@ -132,12 +125,8 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
 
   const handleApply = () => {
     if (resolvedUrl) {
-      let finalUrl = resolvedUrl;
-      if (mediaType === "video" && !/\.(mp4|webm|ogg|mov|mkv|avi|gifv)(?:\?|#|$)/i.test(finalUrl)) {
-        finalUrl += finalUrl.includes("#") ? "&ext=.mp4" : "#.mp4";
-      }
       appliedUrls.current.add(resolvedUrl);
-      onApply?.(finalUrl, rawSelectedFile || undefined);
+      onApply?.(resolvedUrl, rawSelectedFile || undefined);
 
       setResolvedUrl(null);
       setMediaType(null);
@@ -194,7 +183,7 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
                     mediaType={mediaType}
                     isAvatar={true}
                   />
-                  <p className="text-[11px] text-white/28 px-1">Supports up to 5.00MB</p>
+                  <p className="text-[11px] text-white/28 px-1">PNG, JPG and WebP up to {PICTURE_MB}MB. We make them smaller for you. GIF up to 5MB.</p>
                   {errorMsg && (
                     <p className="text-[11px] text-red-400/70 px-1">{errorMsg}</p>
                   )}
@@ -208,8 +197,6 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
                   >
                     {isLoading
                       ? "Uploading..."
-                      : mediaType === "video"
-                      ? "Apply Video"
                       : mediaType === "gif"
                       ? "Apply GIF"
                       : "Apply Image"}
@@ -226,7 +213,6 @@ export default function AvatarUploadModal({ open, onClose, onApply }: AvatarUplo
           open={cropModalOpen}
           imageSrc={cropImageSrc}
           rawFile={rawSelectedFile}
-          isVideo={!!rawSelectedFile?.type.startsWith("video/")}
           cropShape="round"
           aspect={1}
           title="Crop your avatar"

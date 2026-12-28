@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function BadgeTokenCheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ polar?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
-  const { polar } = await searchParams;
+  const { status } = await searchParams;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect("/signin");
@@ -27,7 +27,7 @@ export default async function BadgeTokenCheckoutPage({
     <CheckoutClient
       isAuthenticated
       email={user?.email ?? null}
-      initialSucceeded={polar === "success"}
+      initialSucceeded={status === "succeeded"}
       product={BADGE_TOKEN_PLAN_TAG}
     />
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { uploadFile } from "@/lib/upload-client";
 import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import { updateGeneralProfile, updateBackgrounds } from "@/actions/profile";
@@ -629,39 +630,15 @@ export default function GeneralProfileClient({ user, backgrounds = [] }: { user:
           try {
             const finalOverrides = { ...overrides };
 
-            const uploadPendingFile = async (file: File, type: "avatar" | "background" | "banner", attempt = 0): Promise<string> => {
-              const formData = new FormData();
-              formData.append("reqtype", "fileupload");
-              formData.append("fileToUpload", file);
-              formData.append("assetType", type);
-
-              const res = await fetch("/api/upload", {
-                method: "POST",
-                body: formData,
-              });
-
-              if (!res.ok) {
-                if (attempt === 0 && (res.status === 502 || res.status === 500)) {
-                  await res.body?.cancel().catch(() => {});
-                  await new Promise((r) => setTimeout(r, 1500));
-                  return uploadPendingFile(file, type, 1);
-                }
-                const err = await res.json().catch(() => null) as { error?: string } | null;
-                throw new Error(err?.error || `Failed to upload ${type}`);
-              }
-              const data = await res.json();
-              return data.url;
-            };
-
             if (pendingFiles.avatar) {
-              finalOverrides.avatarUrl = await uploadPendingFile(pendingFiles.avatar, "avatar");
+              finalOverrides.avatarUrl = await uploadFile(pendingFiles.avatar, "avatar");
             }
             if (pendingFiles.banner) {
-              finalOverrides.bannerImageUrl = await uploadPendingFile(pendingFiles.banner, "banner");
+              finalOverrides.bannerImageUrl = await uploadFile(pendingFiles.banner, "banner");
             }
             let finalBgUrls = bgUrls;
             if (pendingFiles.background && pendingBgIndex !== null) {
-              const uploaded = await uploadPendingFile(pendingFiles.background, "background");
+              const uploaded = await uploadFile(pendingFiles.background, "background");
               finalBgUrls = bgUrls.map((u, i) => (i === pendingBgIndex ? uploaded : u));
             }
 

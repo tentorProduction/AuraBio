@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { uploadFile } from "@/lib/upload-client";
 import NextImage from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { parseLRC, type LyricLine } from "./lrc";
@@ -68,16 +69,6 @@ function UploadTrackForm({ onDone }: { onDone: (track: SearchTrack) => void }) {
     return file;
   };
 
-  const uploadOne = async (file: File, assetType: string) => {
-    const fd = new FormData();
-    fd.append("fileToUpload", file);
-    fd.append("assetType", assetType);
-    const res = await fetch("/api/upload", { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.url) throw new Error(data?.error || "Upload failed");
-    return data.url as string;
-  };
-
   const probeDuration = (url: string) =>
     new Promise<number | null>((resolve) => {
       const a = new Audio(url);
@@ -103,8 +94,8 @@ function UploadTrackForm({ onDone }: { onDone: (track: SearchTrack) => void }) {
     setBusy(true);
     setError(null);
     try {
-      const streamUrl = await uploadOne(audioFile, "track");
-      const artwork = await uploadOne(coverFile, "artwork");
+      const streamUrl = await uploadFile(audioFile, "track");
+      const artwork = await uploadFile(coverFile, "artwork");
       const duration = await probeDuration(streamUrl);
       const lyrics = lrc.trim() ? parseLRC(lrc) : null;
       onDone({

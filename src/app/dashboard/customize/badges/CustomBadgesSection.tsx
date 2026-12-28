@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isGif, isPicture, uploadFile } from "@/lib/upload-client";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { createCustomBadge, deleteCustomBadge, resetCustomBadges } from "@/actions/badges";
@@ -336,8 +337,8 @@ function BadgeModal({
 
   function pick(f: File | undefined) {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("Pick an image file.");
-    if (f.size > MAX_ICON_BYTES) return toast.error("Max icon size is 1MB.");
+    if (!isPicture(f)) return toast.error("Pick a PNG, JPG, WebP or GIF picture.");
+    if (isGif(f) && f.size > MAX_ICON_BYTES) return toast.error("A GIF icon can be up to 1MB.");
     setFile(f);
   }
 
@@ -348,13 +349,7 @@ function BadgeModal({
     if (!file) return toast.error("Pick an icon.");
     setBusy(true);
     try {
-      const form = new FormData();
-      form.append("fileToUpload", file);
-      form.append("assetType", "badge");
-      const res = await fetch("/api/upload", { method: "POST", body: form, signal: AbortSignal.timeout(30_000) });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.url) throw new Error(data?.error ?? "Upload failed.");
-      onCreated(await createCustomBadge({ name: trimmed, iconUrl: data.url as string }));
+      onCreated(await createCustomBadge({ name: trimmed, iconUrl: await uploadFile(file, "badge") }));
       toast.success("Badge created. Equip it and save.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong");

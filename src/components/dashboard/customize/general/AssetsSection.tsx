@@ -660,7 +660,7 @@ export default function AssetsSection({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex flex-col min-w-0">
                 <h3 className="text-white font-normal text-[15px] sm:text-[16px] tracking-tight">Backgrounds</h3>
-                <p className="text-white/40 text-[12px] sm:text-[13px] mt-0.5">Images or videos that play behind your page.</p>
+                <p className="text-white/40 text-[12px] sm:text-[13px] mt-0.5">A picture or GIF behind your page.</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <div className="relative shrink-0">
@@ -737,7 +737,7 @@ export default function AssetsSection({
                 <div className="flex flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed border-white/10 py-8 px-4 text-center">
                   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeOpacity="0.3" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                   <p className="text-[13px] font-medium text-white/90 mt-1">No backgrounds yet.</p>
-                  <p className="text-[12px] text-white/35">Add an image or video to bring your page to life.</p>
+                  <p className="text-[12px] text-white/35">Add a picture or GIF to bring your page to life.</p>
                 </div>
               ) : (
                 <div className={`flex-1 rounded-[14px] border border-white/5 p-2 flex flex-col gap-2 ${bgUrls.length > 2 ? "max-h-[172px] overflow-y-auto custom-scrollbar" : ""}`}>
@@ -830,7 +830,7 @@ export default function AssetsSection({
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-white/30 leading-[1.6]">Supports images (JPG, PNG, GIF, WebP) and videos (MP4, WebM, OGG, MOV, max 50MB). Recommended size: 1920x1080.</p>
+            <p className="text-[11px] text-white/30 leading-[1.6]">PNG, JPG, WebP or GIF. Best size: 1920x1080.</p>
           </div>
 
           <div className="flex flex-col gap-2 h-full">

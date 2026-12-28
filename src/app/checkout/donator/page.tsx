@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function DonatorCheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ polar?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
-  const { polar } = await searchParams;
+  const { status } = await searchParams;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect("/signin");
@@ -23,7 +23,7 @@ export default async function DonatorCheckoutPage({
 
   const user = await getUserById(userId);
 
-  if (user?.hasDonator && polar !== "success") {
+  if (user?.hasDonator && status !== "succeeded") {
     redirect("/dashboard/customize/badges");
   }
 
@@ -31,7 +31,7 @@ export default async function DonatorCheckoutPage({
     <CheckoutClient
       isAuthenticated
       email={user?.email ?? null}
-      initialSucceeded={polar === "success"}
+      initialSucceeded={status === "succeeded"}
       product={DONATOR_PLAN_TAG}
     />
   );

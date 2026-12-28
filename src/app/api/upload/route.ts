@@ -5,11 +5,9 @@ import { uploadRateLimit, uploadPreRateLimit } from "@/lib/rate-limit";
 import { detectImageOrVideo, detectAudio } from "@/lib/media-signature";
 import { getUserById } from "@/lib/features/users/db";
 import { isPremiumActive } from "@/lib/premium";
-import { storageConfigured, storageDeleteKeys, storagePut } from "@/lib/storage";
+import { PREMIUM_BACKGROUND_MB, storageConfigured, storageHasRoom, storagePut } from "@/lib/storage";
 
 export const maxDuration = 300;
-
-const PREMIUM_BACKGROUND_MB = 95;
 
 export async function POST(req: Request) {
   try {
@@ -42,9 +40,9 @@ export async function POST(req: Request) {
     }
 
     const isTinyAsset = assetType === "favicon" || assetType === "cursor" || assetType === "link-icon" || assetType === "badge";
-    const premium = assetType === "background" && isPremiumActive(await getUserById(userId));
+    const premium = isPremiumActive(await getUserById(userId));
     const maxSize = assetType === "background"
-      ? (premium ? PREMIUM_BACKGROUND_MB : 20) * 1024 * 1024
+      ? (premium ? PREMIUM_BACKGROUND_MB : 10) * 1024 * 1024
       : assetType === "track"
       ? 15 * 1024 * 1024
       : isTinyAsset
@@ -64,8 +62,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid or corrupted media file format." }, { status: 400 });
     }
 
-    if ((isTinyAsset || assetType === "embed" || assetType === "artwork" || assetType === "avatar") && !detected.mime.startsWith("image/")) {
-      return NextResponse.json({ error: `A ${assetType} must be an image.` }, { status: 400 });
+    if (assetType !== "track" && !detected.mime.startsWith("image/")) {
+      return NextResponse.json({ error: "Videos can't be uploaded. Use a GIF, PNG, JPG or WebP." }, { status: 400 });
     }
 
     if (assetType === "link-icon" && detected.mime !== "image/png" && detected.mime !== "image/jpeg" && detected.mime !== "image/webp") {
@@ -73,7 +71,10 @@ export async function POST(req: Request) {
     }
 
     if (!storageConfigured()) {
-      return NextResponse.json({ error: "Upload storage is not configured." }, { status: 500 });
+      return NextResponse.json({ error: "Uploads are closed right now." }, { status: 503 });
+    }
+    if (!(await storageHasRoom(userId, premium, file.size))) {
+      return NextResponse.json({ error: "Your upload space is full. Remove a file from your page, save, and try again." }, { status: 413 });
     }
 
     const stored = await storagePut(Buffer.from(await file.arrayBuffer()), {
@@ -83,29 +84,6 @@ export async function POST(req: Request) {
     });
     if (!stored) {
       return NextResponse.json({ error: "Upload rejected by storage. Try again." }, { status: 502 });
-    }
-
-    let verified = false;
-    let lastVerifyStatus = -1;
-    for (let attempt = 0; attempt < 3 && !verified; attempt++) {
-      if (attempt > 0) await new Promise((r) => setTimeout(r, 1500));
-      try {
-        const check = await fetch(stored.rawUrl, {
-          headers: { Range: "bytes=0-0" },
-          signal: AbortSignal.timeout(10000),
-        });
-        lastVerifyStatus = check.status;
-        const sample =
-          check.ok || check.status === 206 ? await check.arrayBuffer().catch(() => null) : null;
-        if (sample && sample.byteLength > 0) verified = true;
-      } catch (e) {
-        console.error(`Storage upload verify attempt ${attempt + 1} error:`, stored.rawUrl, e);
-      }
-    }
-    if (!verified) {
-      console.error("Storage upload verify error:", stored.rawUrl, `lastStatus=${lastVerifyStatus}`);
-      await storageDeleteKeys([stored.key]);
-      return NextResponse.json({ error: "Upload got corrupted in transit. Try again." }, { status: 502 });
     }
 
     return NextResponse.json({ url: stored.rawUrl });

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUnsavedChanges } from "./UnsavedChangesProvider";
-import { CURRENCIES, type Currency } from "@/lib/payments/plans";
+import { type Currency } from "@/lib/payments/plans";
+import { currenciesFor } from "@/lib/plan-features";
+import { useSiteStatus } from "@/components/SiteStatusProvider";
 import PlanCards, { FREE_BUTTON, PREMIUM_BUTTON } from "@/components/PlanCards";
 
 const DIAMOND_PATH =
@@ -63,6 +65,7 @@ export default function PremiumUpsellCard({
 }
 
 function ComparePlansModal({ onClose, onPurchase }: { onClose: () => void; onPurchase: () => void }) {
+  const status = useSiteStatus();
   const [currency, setCurrency] = useState<Currency>("USD");
 
   useEffect(() => {
@@ -100,7 +103,7 @@ function ComparePlansModal({ onClose, onPurchase }: { onClose: () => void; onPur
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 rounded-full bg-white/[0.03] border border-white/5 p-1">
-              {CURRENCIES.map((c) => (
+              {currenciesFor(status).map((c) => (
                 <button
                   key={c}
                   type="button"

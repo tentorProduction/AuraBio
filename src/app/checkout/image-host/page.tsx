@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function ImageHostCheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ polar?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
-  const { polar } = await searchParams;
+  const { status } = await searchParams;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect("/signin");
@@ -23,7 +23,7 @@ export default async function ImageHostCheckoutPage({
 
   const user = await getUserById(userId);
 
-  if (user?.hasImageHost && polar !== "success") {
+  if (user?.hasImageHost && status !== "succeeded") {
     redirect("/dashboard/image-host/overview");
   }
 
@@ -31,7 +31,7 @@ export default async function ImageHostCheckoutPage({
     <CheckoutClient
       isAuthenticated
       email={user?.email ?? null}
-      initialSucceeded={polar === "success"}
+      initialSucceeded={status === "succeeded"}
       product={IMAGE_HOST_PLAN_TAG}
     />
   );

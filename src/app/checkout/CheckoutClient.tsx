@@ -1,7 +1,7 @@
 "use client";
 
 import { useSiteStatus } from "@/components/SiteStatusProvider";
-import { onSale, PLAN_LIMITS, PREMIUM_FEATURES } from "@/lib/plan-features";
+import { currenciesFor, onSale, PLAN_LIMITS, PREMIUM_FEATURES } from "@/lib/plan-features";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -32,7 +32,6 @@ import {
   BADGE_TOKEN_PLAN_TAG,
   ALIAS_TOKEN_PLAN_TAG,
   DOMAIN_TOKEN_PLAN_TAG,
-  CURRENCIES,
   type Currency,
   type PlanTag,
 } from "@/lib/payments/plans";
@@ -276,13 +275,15 @@ export default function CheckoutClient({
   const [succeeded, setSucceeded] = useState(initialSucceeded);
 
   const plan = copy.prices[currency];
-  const open = onSale(useSiteStatus(), product);
+  const status = useSiteStatus();
+  const open = onSale(status, product);
+  const currencies = currenciesFor(status);
   const canBuy = open && buyFor === "personal";
 
   const [payOpen, setPayOpen] = useState(false);
   const showPay = payOpen && canBuy && !succeeded;
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const [payMethod, setPayMethod] = useState<"razorpay" | "card">("razorpay");
+  const [payMethod, setPayMethod] = useState<"razorpay" | "card">(status.razorpay ? "razorpay" : "card");
   const [cardLoading, setCardLoading] = useState(false);
 
   const ctaRef = useRef<HTMLButtonElement | null>(null);
@@ -299,14 +300,14 @@ export default function CheckoutClient({
     return () => io.disconnect();
   }, [succeeded]);
 
-  const startPolarCheckout = async () => {
+  const startDodoCheckout = async () => {
     if (cardLoading) return;
     setCardLoading(true);
     try {
-      const res = await fetch("/api/checkout/polar", {
+      const res = await fetch("/api/checkout/dodo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currency, plan: product }),
+        body: JSON.stringify({ plan: product }),
         signal: AbortSignal.timeout(30_000),
       });
       const data = await res.json().catch(() => null);
@@ -323,7 +324,7 @@ export default function CheckoutClient({
   };
 
   useEffect(() => {
-    if (initialSucceeded) window.history.replaceState(null, "", copy.path);
+    if (window.location.search) window.history.replaceState(null, "", copy.path);
   }, [initialSucceeded, copy.path]);
 
   const handlePay = async () => {
@@ -553,9 +554,9 @@ export default function CheckoutClient({
             )}
             </>)}
 
-            <p className="mt-6 mb-2.5 text-[12px] font-light text-white/45">Currency</p>
+            {currencies.length > 1 && <><p className="mt-6 mb-2.5 text-[12px] font-light text-white/45">Currency</p>
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/[0.03] p-1">
-              {CURRENCIES.map((c) => (
+              {currencies.map((c) => (
                 <button
                   key={c}
                   type="button"
@@ -573,7 +574,7 @@ export default function CheckoutClient({
                   <span className="relative z-10">{copy.prices[c].label}</span>
                 </button>
               ))}
-            </div>
+            </div></>}
 
             <div className="my-6 h-px w-full bg-white/[0.06]" />
 
@@ -646,7 +647,7 @@ export default function CheckoutClient({
                       <span className="font-light text-white/50">Total</span>
                       <span className="font-medium text-white">{plan.symbol}{plan.display}</span>
                     </div>
-                    <div className="mb-4 grid grid-cols-2 gap-2.5">
+                    {status.razorpay && status.dodo && currency === "USD" && <div className="mb-4 grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setPayMethod("razorpay")}
@@ -659,7 +660,7 @@ export default function CheckoutClient({
                       >
                         <RazorpayLogo className="h-5 w-auto" />
                         <span className="text-[11px] font-light text-white/40">
-                          {currency === "INR" ? "UPI · Cards · Netbanking" : "Cards · PayPal"}
+                          Cards · PayPal
                         </span>
                       </button>
                       <button
@@ -674,15 +675,15 @@ export default function CheckoutClient({
                       >
                         <CardBrandLogos />
                         <span className="text-[11px] font-light text-white/40">
-                          {currency === "INR" ? "Credit · Debit · UPI" : "Credit · Debit"}
+                          Credit · Debit
                         </span>
                       </button>
-                    </div>
+                    </div>}
 
-                    {payMethod === "card" ? (
+                    {payMethod === "card" && currency === "USD" ? (
                       <button
                         type="button"
-                        onClick={startPolarCheckout}
+                        onClick={startDodoCheckout}
                         disabled={cardLoading}
                         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#3b82f6]/20 py-3 text-sm font-normal text-white shadow-[0_0_15px_rgba(59,130,246,0.1)] transition-all hover:bg-[#3b82f6]/30 disabled:cursor-not-allowed disabled:opacity-50"
                       >
@@ -707,10 +708,10 @@ export default function CheckoutClient({
               </div>
             )}
 
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-light text-white/30">
+            {open && <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-light text-white/30">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-              Secure payment via Razorpay/Polar
-            </p>
+              {status.razorpay ? "Secure payment via Razorpay" : "Secure payment via Dodo Payments. Tax may be added."}
+            </p>}
           </motion.div>
         </div>
       </div>

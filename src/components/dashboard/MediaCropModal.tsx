@@ -8,7 +8,6 @@ interface MediaCropModalProps {
   open: boolean;
   imageSrc: string;
   rawFile?: File | null;
-  isVideo?: boolean;
   onClose: () => void;
   onCropComplete: (croppedImageFile: File) => void;
   cropShape?: "round" | "rect";
@@ -21,7 +20,6 @@ export default function MediaCropModal({
   open,
   imageSrc,
   rawFile,
-  isVideo = false,
   onClose,
   onCropComplete,
   cropShape = "rect",
@@ -94,94 +92,11 @@ export default function MediaCropModal({
     });
   };
 
-  const getCroppedVideo = async (videoSrc: string, pixelCrop: Area): Promise<File> => {
-    const video = document.createElement("video");
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.crossOrigin = "anonymous";
-    video.src = videoSrc;
-
-    await new Promise((res) => {
-      video.onloadeddata = res;
-    });
-
-    await video.play();
-
-    const canvas = document.createElement("canvas");
-    canvas.width = pixelCrop.width;
-    canvas.height = pixelCrop.height;
-    const ctx = canvas.getContext("2d")!;
-
-    let animId: number = 0;
-    const draw = () => {
-      ctx.drawImage(
-        video,
-        pixelCrop.x,
-        pixelCrop.y,
-        pixelCrop.width,
-        pixelCrop.height,
-        0,
-        0,
-        pixelCrop.width,
-        pixelCrop.height
-      );
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-
-    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
-      cancelAnimationFrame(animId);
-      video.pause();
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => {
-          resolve(new File([blob!], "cropped-video-frame.png", { type: "image/png" }));
-        }, "image/png");
-      });
-    }
-
-    const stream = canvas.captureStream(30);
-    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-      ? "video/webm;codecs=vp9"
-      : MediaRecorder.isTypeSupported("video/webm")
-      ? "video/webm"
-      : "video/mp4";
-
-    const mediaRecorder = new MediaRecorder(stream, { mimeType });
-    const chunks: Blob[] = [];
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) chunks.push(e.data);
-    };
-
-    return new Promise((resolve) => {
-      mediaRecorder.onstop = () => {
-        cancelAnimationFrame(animId);
-        video.pause();
-        video.remove();
-        const blob = new Blob(chunks, { type: mimeType });
-        const ext = mimeType.includes("mp4") ? ".mp4" : ".webm";
-        const file = new File([blob], `cropped-video${ext}`, { type: mimeType });
-        resolve(file);
-      };
-
-      mediaRecorder.start();
-      setTimeout(() => {
-        if (mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        }
-      }, 3000);
-    });
-  };
-
   const handleApply = async () => {
     if (!imageSrc) return;
     try {
       setIsProcessing(true);
-      if (isVideo && croppedAreaPixels) {
-        const croppedVideoFile = await getCroppedVideo(imageSrc, croppedAreaPixels);
-        onCropComplete(croppedVideoFile);
-      } else if (croppedAreaPixels) {
+      if (croppedAreaPixels) {
         const croppedFile = await getCroppedImg(imageSrc, croppedAreaPixels);
         onCropComplete(croppedFile);
       } else if (rawFile) {
@@ -226,8 +141,7 @@ export default function MediaCropModal({
 
             <div className="relative w-full h-[300px] rounded-2xl overflow-hidden bg-neutral-950 border border-white/5">
               <Cropper
-                image={isVideo ? undefined : imageSrc}
-                video={isVideo ? imageSrc : undefined}
+                image={imageSrc}
                 crop={crop}
                 zoom={zoom}
                 aspect={aspect}

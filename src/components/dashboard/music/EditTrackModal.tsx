@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PICTURE_MB, isGif, isPicture, uploadFile } from "@/lib/upload-client";
 import NextImage from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import type { SearchTrack } from "./SearchTracksModal";
@@ -68,29 +69,15 @@ function EditTrackForm({
   const pickCover = (file: File | null) => {
     setError(null);
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!isPicture(file)) {
       setError("The cover must be an image.");
       return;
     }
-    if (file.size > MAX_COVER_MB * 1024 * 1024) {
-      setError(`The cover must be smaller than ${MAX_COVER_MB}MB.`);
+    if (file.size > (isGif(file) ? MAX_COVER_MB : PICTURE_MB) * 1024 * 1024) {
+      setError(`The cover can be up to ${PICTURE_MB}MB, or ${MAX_COVER_MB}MB for a GIF.`);
       return;
     }
     setPicked({ file, url: URL.createObjectURL(file) });
-  };
-
-  const uploadCover = async (file: File): Promise<string> => {
-    const fd = new FormData();
-    fd.append("fileToUpload", file);
-    fd.append("assetType", "artwork");
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: fd,
-      signal: AbortSignal.timeout(30_000),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.url) throw new Error(data?.error || "Cover upload failed");
-    return data.url as string;
   };
 
   const submit = async () => {
@@ -98,7 +85,7 @@ function EditTrackForm({
     setBusy(true);
     setError(null);
     try {
-      const nextArtwork = picked ? await uploadCover(picked.file) : artwork;
+      const nextArtwork = picked ? await uploadFile(picked.file, "artwork") : artwork;
       const parsedLyrics = lrc.trim() ? parseLRC(lrc) : null;
       onSave({
         title: title.trim() || track.title,

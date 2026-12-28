@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default async function VerifiedCheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ polar?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
-  const { polar } = await searchParams;
+  const { status } = await searchParams;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect("/signin");
@@ -23,7 +23,7 @@ export default async function VerifiedCheckoutPage({
 
   const user = await getUserById(userId);
 
-  if (user?.hasVerified && polar !== "success") {
+  if (user?.hasVerified && status !== "succeeded") {
     redirect("/dashboard/customize/badges");
   }
 
@@ -31,7 +31,7 @@ export default async function VerifiedCheckoutPage({
     <CheckoutClient
       isAuthenticated
       email={user?.email ?? null}
-      initialSucceeded={polar === "success"}
+      initialSucceeded={status === "succeeded"}
       product={VERIFIED_PLAN_TAG}
     />
   );

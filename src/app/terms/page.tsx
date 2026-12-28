@@ -76,7 +76,7 @@ export default async function TermsPage() {
             Image Host is meant for content you share personally. It may not be used as a content delivery network for applications, as automated storage or for bulk hotlinking.
           </p>
           <p>
-            Tracks may be MP3, M4A, OGG, FLAC or WAV files up to 15 MB. Backgrounds may be up to 20 MB, or up to 95 MB for video on Premium.
+            Tracks may be MP3, M4A, OGG, FLAC or WAV files up to 15 MB. Pictures are made smaller before they are stored. Background GIFs may be up to 10 MB, or up to 24 MB on Premium. Videos cannot be uploaded.
           </p>
         </LegalSection>
 

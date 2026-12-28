@@ -5,7 +5,7 @@ import { BADGE_ROLE_MAP } from "@/lib/badge-roles";
 import { purgeCloudflareProfileCache } from "@/lib/cloudflare";
 import { fieldsForPlan, revokeFieldsForPlan, getPlan, isCurrency, type Currency, type Plan } from "@/lib/payments/plans";
 import { processPaymentEventOnce } from "@/lib/payments/idempotency";
-import { notifyPremiumPurchase } from "@/lib/notify/discord";
+import { notifyPremiumPurchase, type Gateway } from "@/lib/notify/discord";
 import type { RazorpayOrder } from "@/lib/payments/razorpay";
 
 export async function fulfillRazorpayOrder(order: RazorpayOrder, paymentId: string): Promise<boolean> {
@@ -16,11 +16,26 @@ export async function fulfillRazorpayOrder(order: RazorpayOrder, paymentId: stri
   const price = plan.prices[order.currency as Currency];
   if (order.amount !== price.amount || order.status !== "paid") return false;
 
+  await fulfillPayment({ provider: "razorpay", paymentId, userId, plan, amount: price.display, currency: order.currency });
+  return true;
+}
+
+interface Payment {
+  provider: Gateway;
+  paymentId: string;
+  userId: number;
+  plan: Plan;
+  amount: string;
+  currency: string;
+}
+
+/** Gives the plan once per payment, however often the provider reports it. */
+export async function fulfillPayment({ provider, paymentId, userId, plan, amount, currency }: Payment): Promise<void> {
   const processed = await processPaymentEventOnce(
-    { provider: "razorpay", eventId: paymentId, userId, plan: plan.tag },
+    { provider, eventId: paymentId, userId, plan: plan.tag },
     db.update(schema.users).set(fieldsForPlan(plan)).where(eq(schema.users.id, userId)),
   );
-  if (!processed) return true;
+  if (!processed) return;
   await grantPlanPerks(userId, plan);
 
   try {
@@ -29,33 +44,24 @@ export async function fulfillRazorpayOrder(order: RazorpayOrder, paymentId: stri
       .from(schema.users)
       .where(eq(schema.users.id, userId))
       .limit(1);
-    await notifyPremiumPurchase({
-      gateway: "razorpay",
-      product: plan.name,
-      userId,
-      username: row?.username,
-      email: row?.email,
-      amount: `${price.symbol}${price.display}`,
-      currency: order.currency,
-    });
+    await notifyPremiumPurchase({ gateway: provider, product: plan.name, userId, username: row?.username, email: row?.email, amount, currency });
   } catch (err) {
-    console.error("[payments] razorpay notify failed:", err);
+    console.error(`[payments] ${provider} notify failed:`, err);
   }
-  return true;
 }
 
-/** Takes back what a Razorpay payment bought. Unknown payments are ignored. */
-export async function revokeRazorpayPayment(paymentId: string): Promise<void> {
+/** Takes back what a payment bought. Unknown payments are ignored. */
+export async function revokePayment(provider: Gateway, paymentId: string): Promise<void> {
   const events = schema.processedPaymentEvents;
   const [bought] = await db
     .select({ userId: events.userId, plan: events.plan })
     .from(events)
-    .where(and(eq(events.provider, "razorpay"), eq(events.eventId, paymentId)))
+    .where(and(eq(events.provider, provider), eq(events.eventId, paymentId)))
     .limit(1);
-  const plan = getPlan(bought?.plan ?? undefined);
+  const plan = getPlan(bought?.plan);
   if (!plan || !bought?.userId) return;
   await processPaymentEventOnce(
-    { provider: "razorpay", eventId: `refund:${paymentId}`, userId: bought.userId },
+    { provider, eventId: `refund:${paymentId}`, userId: bought.userId },
     db.update(schema.users).set(revokeFieldsForPlan(plan)).where(eq(schema.users.id, bought.userId)),
   );
 }

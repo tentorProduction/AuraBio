@@ -120,8 +120,7 @@ const PLANS: Record<string, Plan> = {
 };
 
 export function getPlan(tag: string | null | undefined): Plan | null {
-  if (!tag) return null;
-  return PLANS[tag] ?? null;
+  return tag && Object.hasOwn(PLANS, tag) ? PLANS[tag] : null;
 }
 
 export function fieldsForPlan(plan: Plan) {

@@ -1,9 +1,9 @@
 
-type Gateway = "razorpay" | "polar";
+export type Gateway = "razorpay" | "dodo";
 
 function webhookFor(gateway: Gateway): string | undefined {
   if (gateway === "razorpay") return process.env.DISCORD_WEBHOOK_RAZORPAY;
-  return process.env.DISCORD_WEBHOOK_POLAR;
+  return process.env.DISCORD_WEBHOOK_DODO;
 }
 
 interface PurchaseNotification {
@@ -30,7 +30,7 @@ export async function notifyPremiumPurchase(n: PurchaseNotification): Promise<vo
         fields: [
           { name: "User", value: profile, inline: true },
           { name: "Amount", value: `${n.amount} ${n.currency}`, inline: true },
-          { name: "Gateway", value: n.gateway === "razorpay" ? "Razorpay" : "Polar (Card)", inline: true },
+          { name: "Gateway", value: n.gateway === "razorpay" ? "Razorpay" : "Dodo Payments", inline: true },
           ...(n.email ? [{ name: "Email", value: n.email, inline: false }] : []),
           { name: "User ID", value: String(n.userId), inline: false },
         ],

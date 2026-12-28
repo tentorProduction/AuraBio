@@ -1,15 +1,20 @@
 import {
   ALIAS_TOKEN, BADGE_TOKEN, BADGE_TOKEN_PLAN_TAG, DOMAIN_TOKEN, DOMAIN_TOKEN_PLAN_TAG, DONATOR, IMAGE_HOST, IMAGE_HOST_PLAN_TAG, VERIFIED,
-  type Plan, type PlanTag,
+  CURRENCIES, type Currency, type Plan, type PlanTag,
 } from "@/lib/payments/plans";
 
 /** What this server can do right now. Each part needs its own keys, see lib/server/site-status.ts. */
 export interface SiteStatus {
-  payments: boolean;
+  /** The plans that can be paid for. */
+  payments: PlanTag[];
+  /** The only one that takes rupees. */
+  razorpay: boolean;
+  dodo: boolean;
   uploads: boolean;
+  imageHost: boolean;
   domains: boolean;
 }
-type Need = Exclude<keyof SiteStatus, "payments">;
+type Need = "uploads" | "imageHost" | "domains";
 
 /** `needs` marks a feature as "soon" while the server cannot do it. */
 export interface Feature {
@@ -22,7 +27,7 @@ export const PLAN_LIMITS: { label: string; free: string; premium: string; needs?
   { label: "Backgrounds", free: "1", premium: "5" },
   { label: "Aliases per Alias Token", free: "1", premium: "4" },
   { label: "Music tracks", free: "1", premium: "10", needs: "uploads" },
-  { label: "Background file size", free: "20 MB", premium: "95 MB", needs: "uploads" },
+  { label: "Background GIF size", free: "10 MB", premium: "24 MB", needs: "uploads" },
 ];
 
 export const FREE_FEATURES: Feature[] = [
@@ -45,7 +50,7 @@ export const PREMIUM_FEATURES: Feature[] = [
 ];
 
 const PLAN_NEEDS: Partial<Record<PlanTag, Need>> = {
-  [IMAGE_HOST_PLAN_TAG]: "uploads",
+  [IMAGE_HOST_PLAN_TAG]: "imageHost",
   [BADGE_TOKEN_PLAN_TAG]: "uploads",
   [DOMAIN_TOKEN_PLAN_TAG]: "domains",
 };
@@ -53,8 +58,11 @@ const PLAN_NEEDS: Partial<Record<PlanTag, Need>> = {
 /** Whether a plan can be bought now and would work once bought. */
 export function onSale(status: SiteStatus, tag: PlanTag): boolean {
   const need = PLAN_NEEDS[tag];
-  return status.payments && (!need || status[need]);
+  return status.payments.includes(tag) && (!need || status[need]);
 }
+
+/** Dodo charges in dollars, so rupee prices are hidden when it is the only way to pay. */
+export const currenciesFor = (status: SiteStatus): Currency[] => (status.payments.length && !status.razorpay ? ["USD"] : CURRENCIES);
 
 export const ADD_ONS: { plan: Plan; title: string; href: string; features: string[] }[] = [
   { plan: VERIFIED, title: "Verified badge", href: "/checkout/verified", features: ["A checkmark beside your name", "Yours to show or hide"] },

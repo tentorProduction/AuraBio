@@ -9,8 +9,8 @@ import PlanCards, { FREE_BUTTON, PREMIUM_BUTTON, Tick } from "@/components/PlanC
 import BrightBackground from "@/components/home/BrightBackground";
 import { useSiteStatus } from "@/components/SiteStatusProvider";
 import TopFade from "@/components/ui/top-fade";
-import { ADD_ONS, FREE_FEATURES, PLAN_LIMITS, PREMIUM_FEATURES, onSale, type Feature } from "@/lib/plan-features";
-import { ALIAS_TOKEN_PLAN_TAG, BADGE_TOKEN_PLAN_TAG, CURRENCIES, DOMAIN_TOKEN_PLAN_TAG, DONATOR_PLAN_TAG, IMAGE_HOST_PLAN_TAG, PREMIUM_PLAN_TAG, VERIFIED_PLAN_TAG, type Currency, type PlanTag } from "@/lib/payments/plans";
+import { ADD_ONS, FREE_FEATURES, PLAN_LIMITS, PREMIUM_FEATURES, currenciesFor, onSale, type Feature } from "@/lib/plan-features";
+import { ALIAS_TOKEN_PLAN_TAG, BADGE_TOKEN_PLAN_TAG, DOMAIN_TOKEN_PLAN_TAG, DONATOR_PLAN_TAG, IMAGE_HOST_PLAN_TAG, PREMIUM_PLAN_TAG, VERIFIED_PLAN_TAG, type Currency, type PlanTag } from "@/lib/payments/plans";
 
 
 const ADD_ON_BUTTON = "press mt-5 block rounded-full bg-white py-2.5 text-center text-[0.9375rem] font-semibold text-[#0b1437] hover:bg-[#dbeafe]";
@@ -51,11 +51,11 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
       <div className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-32 sm:pt-36">
         <h1 className="text-balance text-center text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.035em] text-white">Pay once. Keep it.</h1>
         <p className="mx-auto mt-5 max-w-md text-balance text-center text-lg leading-relaxed text-white/90">
-          {status.payments ? "Start free. Upgrade only if you want more room." : "The free plan is open now. Paid extras are not on sale yet."}
+          {status.payments.length ? "Start free. Upgrade only if you want more room." : "The free plan is open now. Paid extras are not on sale yet."}
         </p>
 
         <div role="group" aria-label="Currency" className="mx-auto mb-6 mt-7 flex w-fit gap-1 rounded-full bg-[#0b1437]/70 p-1">
-          {CURRENCIES.map((c) => (
+          {currenciesFor(status).map((c) => (
             <button key={c} type="button" aria-pressed={currency === c} onClick={() => setCurrency(c)} className={`press cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium ${currency === c ? "bg-white text-[#0b1437]" : "text-white hover:bg-white/10"}`}>{c}</button>
           ))}
         </div>
@@ -113,7 +113,7 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
                   <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/90">{features.join(". ")}.</p>
                   {owned.includes(plan.tag) ? <Link href={plan.badgeId === "image-host" ? "/dashboard/image-host/overview" : "/dashboard/customize/badges"} className={ADD_ON_BUTTON}>Open</Link>
                   : onSale(status, plan.tag) ? <Link href={link(href)} className={ADD_ON_BUTTON}>Buy</Link>
-                  : status.payments && <p className="mt-4 text-sm text-white/90">Not on sale yet</p>}
+                  : status.payments.length > 0 && <p className="mt-4 text-sm text-white/90">Not on sale yet</p>}
                 </div>
               </li>
             );

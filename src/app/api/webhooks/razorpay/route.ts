@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fulfillRazorpayOrder, revokeRazorpayPayment } from "@/lib/payments/fulfill";
+import { fulfillRazorpayOrder, revokePayment } from "@/lib/payments/fulfill";
 import { verifyRazorpayWebhook, type RazorpayOrder } from "@/lib/payments/razorpay";
 
 export async function POST(request: NextRequest) {
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     // A part refund keeps the plan.
     if (payment?.id && (payment.amount_refunded ?? 0) >= (payment.amount ?? Infinity)) {
       try {
-        await revokeRazorpayPayment(payment.id);
+        await revokePayment("razorpay", payment.id);
       } catch (err) {
         console.error("[webhooks/razorpay] failed to process refund:", err);
         return NextResponse.json({ error: "Processing failed." }, { status: 500 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PICTURE_MB, isGif, isPicture, uploadFile } from "@/lib/upload-client";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import SaveBar from "@/components/dashboard/SaveBar";
@@ -60,20 +61,6 @@ function VariantMock({ variant }: { variant: LinkVariant }) {
   );
 }
 
-async function uploadLinkIcon(file: File): Promise<string> {
-  const form = new FormData();
-  form.append("reqtype", "fileupload");
-  form.append("fileToUpload", file);
-  form.append("assetType", "link-icon");
-  const res = await fetch("/api/upload", { method: "POST", body: form, signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.error || "Failed to upload icon");
-  }
-  const data = await res.json();
-  return data.url as string;
-}
-
 function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
   const [variant, setVariant] = useState<LinkVariant>(initial?.variant ?? "small");
   const [icon, setIcon] = useState(initial?.icon ?? "");
@@ -119,12 +106,12 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
 
   const handleFilePick = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/") || file.type === "image/gif") {
+    if (!isPicture(file) || isGif(file)) {
       setError("Icon must be a static image (PNG, JPG or WebP).");
       return;
     }
-    if (file.size > 1024 * 1024) {
-      setError("Icon must be under 1MB.");
+    if (file.size > PICTURE_MB * 1024 * 1024) {
+      setError(`Icon must be under ${PICTURE_MB}MB.`);
       return;
     }
     setError(null);
@@ -157,7 +144,7 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
       setSaving(true);
       setError(null);
       try {
-        finalIcon = await uploadLinkIcon(pendingFile);
+        finalIcon = await uploadFile(pendingFile, "link-icon");
       } catch (e) {
         setError(e instanceof Error ? e.message : "Failed to upload icon");
         setSaving(false);

@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react";
 import type { SiteStatus } from "@/lib/plan-features";
 
-const Context = createContext<SiteStatus>({ payments: false, uploads: false, domains: false });
+const Context = createContext<SiteStatus>({ payments: [], razorpay: false, dodo: false, uploads: false, imageHost: false, domains: false });
 
 export const useSiteStatus = () => useContext(Context);
 
