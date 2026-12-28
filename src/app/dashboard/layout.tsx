@@ -31,6 +31,7 @@ export default async function DashboardLayout({
     <DashboardShell
       username={user?.username ?? undefined}
       userId={user?.id}
+      isAdmin={user?.role === "admin"}
       avatarUrl={user?.avatarUrl ?? undefined}
       decorationUrl={user?.avatarDecorationUrl ?? undefined}
       decorationHue={user?.avatarDecorationHue ?? 0}

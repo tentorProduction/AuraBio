@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteStatus } from "@/components/SiteStatusProvider";
+import { onSale, PLAN_LIMITS, PREMIUM_FEATURES } from "@/lib/plan-features";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -92,23 +94,10 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
-const PREMIUM_FEATURES = [
+const PREMIUM_LIST = [
   "Everything in Free",
-  "Premium badge on your profile",
-  "5 backgrounds",
-  "Background videos up to 95MB",
-  "4 aliases per alias token (1 + 3 bonus)",
-  "10 audio tracks",
-  "10 widgets",
-  "Every background effect unlocked",
-  "Every username & description text effect",
-  "Electric border & card effects",
-  "Every entry transition & profile animation",
-  "Every click effect, sound & cursor trail",
-  "Custom browser tab: title, favicon & cursor",
-  "Higher upload limits",
-  "Save up to 10 of your own templates + access to Premium templates",
-  "Priority support in Discord",
+  ...PLAN_LIMITS.map((row) => `${row.label}: ${row.premium}`),
+  ...PREMIUM_FEATURES.map((f) => f.text),
 ];
 
 const IMAGE_HOST_FEATURES = [
@@ -119,19 +108,16 @@ const IMAGE_HOST_FEATURES = [
   "Password-protected files",
   "Gallery, favorites & activity log",
   "Exclusive Image Host badge",
-  "Special Discord server role",
 ];
 
 const VERIFIED_FEATURES = [
   "Verified checkmark beside your name",
   "Exclusive Verified badge",
-  "Special Discord server role",
   "One-time payment, yours forever",
 ];
 
 const DONATOR_FEATURES = [
   "Exclusive Donator badge",
-  "Special Discord server role",
   "Support aurabio.app's development",
   "One-time payment, yours forever",
 ];
@@ -163,7 +149,7 @@ const PRODUCT_COPY = {
     name: "Premium",
     path: "/checkout",
     blurb: "A single, one-time payment unlocks every Premium feature on your account. No renewals, no surprises — yours forever.",
-    features: PREMIUM_FEATURES,
+    features: PREMIUM_LIST,
     successTitle: "Premium",
     successText: "Every Premium feature is now unlocked on your account, forever.",
     successHref: "/dashboard",
@@ -290,7 +276,8 @@ export default function CheckoutClient({
   const [succeeded, setSucceeded] = useState(initialSucceeded);
 
   const plan = copy.prices[currency];
-  const canBuy = buyFor === "personal";
+  const open = onSale(useSiteStatus(), product);
+  const canBuy = open && buyFor === "personal";
 
   const [payOpen, setPayOpen] = useState(false);
   const showPay = payOpen && canBuy && !succeeded;
@@ -611,7 +598,7 @@ export default function CheckoutClient({
                 disabled
                 className="mt-5 w-full cursor-not-allowed rounded-xl bg-[#3b82f6] py-3 text-sm font-normal text-white opacity-50"
               >
-                Gifting coming soon
+                {open ? "Gifting coming soon" : "Not on sale yet"}
               </button>
             ) : (
               <div className="mt-5">

@@ -240,7 +240,7 @@ export function ViewsDemo() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-60" />
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#4ade80]" />
                   </span>
-                  <span className="text-[10.5px] font-medium text-[#4ade80] leading-none">live</span>
+                  <span className="text-[0.65625rem] font-medium text-[#4ade80] leading-none">live</span>
                 </span>
               </div>
 
@@ -329,7 +329,7 @@ export function ViewsDemo() {
               </svg>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] font-mono text-white/30 px-1">
+            <div className="flex items-center justify-between text-[0.6875rem] font-mono text-white/30 px-1">
               {range.xLabels.map((l, i) => (
                 <span key={`${range.id}-${i}`}>{l}</span>
               ))}
@@ -337,10 +337,10 @@ export function ViewsDemo() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="relative rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 flex flex-col gap-1 overflow-visible">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-light text-white/40">
+                <span className="flex items-center gap-1.5 text-[0.71875rem] font-light text-white/40">
                   <EyeIcon /> Total
                 </span>
-                <span className="text-[22px] font-normal text-white tracking-tight">
+                <span className="text-[1.375rem] font-normal text-white tracking-tight">
                   <AnimatedNumber value={range.total + liveExtra} />
                 </span>
                 {floaters.map((f) => (
@@ -349,28 +349,28 @@ export function ViewsDemo() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: [0, 1, 1, 0], y: -22 }}
                     transition={{ duration: 1.3, ease: "easeOut" }}
-                    className="absolute right-3 top-3 text-[12px] font-medium text-[#4ade80] pointer-events-none"
+                    className="absolute right-3 top-3 text-[0.75rem] font-medium text-[#4ade80] pointer-events-none"
                   >
                     +{f.n}
                   </motion.span>
                 ))}
               </div>
               <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 flex flex-col gap-1">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-light text-white/40">
+                <span className="flex items-center gap-1.5 text-[0.71875rem] font-light text-white/40">
                   <BarsIcon /> Avg / day
                 </span>
-                <span className="text-[22px] font-normal text-white tracking-tight">
+                <span className="text-[1.375rem] font-normal text-white tracking-tight">
                   <AnimatedNumber value={range.avg} />
                 </span>
               </div>
               <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 flex flex-col gap-1">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-light text-white/40">
+                <span className="flex items-center gap-1.5 text-[0.71875rem] font-light text-white/40">
                   <PeakIcon /> Peak
                 </span>
-                <span className="text-[22px] font-normal text-white tracking-tight">
+                <span className="text-[1.375rem] font-normal text-white tracking-tight">
                   <AnimatedNumber value={range.peak} />
                 </span>
-                <span className="text-[11px] font-mono text-white/30">{range.peakDay}</span>
+                <span className="text-[0.6875rem] font-mono text-white/30">{range.peakDay}</span>
               </div>
             </div>
           </div>

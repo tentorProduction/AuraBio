@@ -64,7 +64,7 @@ export default async function TermsPage() {
             The free plan includes a username and page, 1 background, 1 track, 3 widgets and the core customization features.
           </p>
           <p>
-            Premium is a one-time payment of $4.49. It raises the limits to 5 backgrounds, 10 tracks and 10 widgets and adds all effects, alias tokens, browser tab settings and the Premium badge. Badges, badge slots, additional aliases and Image Host storage are sold separately. No purchase renews automatically.
+            Premium is a one-time payment of $4.49. It raises the limits to 5 backgrounds, 10 tracks and 10 widgets and adds all effects, 4 aliases instead of 1 for each Alias Token, browser tab settings and the Premium badge. It also removes the AuraBio link from your page. Badges, badge slots, additional aliases and Image Host storage are sold separately. No purchase renews automatically.
           </p>
           <p>
             Prices are shown before tax. Taxes and processing fees are added at checkout where they apply. Refunds are covered by our Refund Policy.

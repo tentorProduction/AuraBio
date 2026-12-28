@@ -119,7 +119,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
           transform: hidden ? "translateY(-150%)" : "translateY(0)",
         }}
       >
-        <div className="bg-[#0c0c0c]/95 lg:bg-[#0c0c0c]/85 lg:backdrop-blur-xl border border-white/10 rounded-full px-4 sm:px-6 py-3 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+        <div className="bg-[#0c0c0c]/95 lg:bg-[#0c0c0c]/85 lg:backdrop-blur-xl border border-white/10 rounded-full px-3.5 sm:px-6 py-3 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
           <Link href="/" className="flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity">
             <Image src="/Favicon.png" alt="AuraBio Logo" width={512} height={512} className="w-5 h-auto object-contain shrink-0" priority />
             <span className="font-light text-white tracking-tight text-base" style={{ fontFamily: "var(--font-comfortaa)" }}>AuraBio<span className="text-[#3b82f6] lowercase">.app</span></span>
@@ -127,7 +127,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
 
           <div className="hidden lg:flex shrink-0 items-center gap-1 bg-[#3b82f6]/3 rounded-full p-1 border border-[#3b82f6]/10 relative">
             {tabs.map((tab) => {
-              const tabClassName = `px-5 py-1.5 rounded-full text-[13px] font-light transition-all relative z-10 cursor-pointer ${
+              const tabClassName = `px-5 py-1.5 rounded-full text-[0.8125rem] font-light transition-all relative z-10 cursor-pointer ${
                 activeTab === tab.label
                   ? "text-white"
                   : "text-white/60 hover:text-white"
@@ -168,14 +168,14 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
             })}
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6 shrink-0">
+          <div className="flex items-center gap-1.5 min-[400px]:gap-4 sm:gap-6 shrink-0">
             {showDashboard ? (
               <Link
                 href="/dashboard"
-                className="whitespace-nowrap bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white px-6 py-2 rounded-full text-sm font-normal transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer flex items-center gap-2"
+                className="whitespace-nowrap bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white px-3.5 min-[400px]:px-6 py-2 rounded-full text-sm font-normal transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer flex items-center gap-2"
                 style={{ fontFamily: "var(--font-comfortaa)" }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="hidden min-[400px]:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2 17L12 22L22 17"/><path d="M2 12L12 17L22 12"/><path d="M12 2L2 7L12 12L22 7L12 2Z"/>
                 </svg>
                 Dashboard
@@ -191,7 +191,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
                 </Link>
                 <Link
                   href="/register"
-                  className="whitespace-nowrap bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white px-6 py-2 rounded-full text-sm font-normal transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
+                  className="whitespace-nowrap bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white px-3.5 min-[400px]:px-6 py-2 rounded-full text-sm font-normal transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
                   style={{ fontFamily: "var(--font-comfortaa)" }}
                 >
                   Get Started

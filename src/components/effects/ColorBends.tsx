@@ -1,5 +1,6 @@
 "use client";
 
+import { visitorIsMoving } from "@/lib/pace";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { MAX_COLORS, COLOR_BENDS_FRAG, COLOR_BENDS_VERT } from "@/components/effects/colorBendsShader";
@@ -134,7 +135,7 @@ export default function ColorBends({
         rafRef.current = null;
         return;
       }
-      if (lowPower && now - lastPaint < 33) {
+      if (now - lastPaint < (visitorIsMoving() ? 80 : lowPower ? 33 : 0)) {
         rafRef.current = requestAnimationFrame(loop);
         return;
       }

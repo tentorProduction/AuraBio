@@ -43,6 +43,7 @@ import { normalizeDetailLayout } from "@/components/profile/layouts/ProfilePrese
 import { purgeCloudflareProfileCache } from "@/lib/cloudflare";
 import { isStoredMediaUrl } from "@/lib/cdn";
 import { storageDeleteOwned, storagePut } from "@/lib/storage";
+import { isPfpUrl } from "@/lib/pfps";
 import { animatedBackgroundId, isAnimatedBackgroundUrl, isPremiumBackgroundId } from "@/lib/animated-background";
 import { MAX_LINKS, sanitizeProfileLink, type ProfileLink } from "@/lib/links";
 import { CLICK_EFFECTS, CLICK_SOUNDS } from "@/lib/click-effects";
@@ -151,7 +152,7 @@ async function updateGeneralProfileImpl(data: {
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);
   }
 
-  const urlFields = [data.avatarUrl, data.bannerImageUrl, data.avatarDecorationUrl];
+  const urlFields = [isPfpUrl(data.avatarUrl) ? null : data.avatarUrl, data.bannerImageUrl, data.avatarDecorationUrl];
   if (data.profileEffectUrl && !data.profileEffectUrl.startsWith("effect:")) {
     urlFields.push(data.profileEffectUrl);
   }

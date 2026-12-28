@@ -107,11 +107,11 @@ export default function SectionBuilderClient({
         </button>
       </div>
 
-      <div className="flex items-center gap-3 pt-1">
+      <div className="flex flex-wrap items-center gap-3 pt-1">
         <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-white/35 shrink-0">
           Profile sections ({sections.length})
         </span>
-        <span className="h-px flex-1 bg-white/[0.07]" />
+        <span className="hidden h-px flex-1 bg-white/[0.07] sm:block" />
 
         <button
           type="button"

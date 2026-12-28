@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { createPacer } from '@/lib/pace';
 import './Grainient.css';
 
 const MAX_COLORS = 8;
@@ -268,7 +269,7 @@ const Grainient = ({
   contrast = 1,
   saturation = 1,
   variation = 0,
-  interactive = true,
+  interactive = false,
   stir = 1,
   clickSwirl = true,
   intro = true,
@@ -369,6 +370,7 @@ const Grainient = ({
     let grainClock = 0;
     let raf = 0;
     let last = 0;
+    const pacer = createPacer();
     let visible = true;
 
     const syncPalette = () => {
@@ -516,10 +518,15 @@ const Grainient = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
+      const pace = pacer(now);
+      if (pace === null) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
-      const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
+      const dt = last ? clamp((now - last) / 1000, 0.001, 0.1) : 1 / 60;
       last = now;
-      if (!reduce) time += dt * s.speed * 0.16;
+      if (!reduce) time += dt * s.speed * 0.16 * pace;
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
       grainClock += dt;
       if (s.grainAnimated && !reduce && grainClock > 1 / 24) {

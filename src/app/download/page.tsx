@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SharedBackground from "@/components/SharedBackground";
+import SetupTutorial from "@/components/SetupTutorial";
+import BrightBackground from "@/components/home/BrightBackground";
+import LiveScreens from "@/components/LiveScreens";
 import { isAuthenticated } from "@/lib/auth/session";
 import downloads from "@/lib/downloads.json";
 
@@ -15,17 +16,17 @@ export const metadata: Metadata = {
 };
 
 const kb = (bytes: number) => `${Math.ceil(bytes / 1024)} KB`;
-const BUTTON = "press inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[15px] font-medium";
+const BUTTON = "press inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[0.9375rem] font-medium";
 
 function Steps({ children }: { children: ReactNode }) {
-  return <ol className="mt-8 flex list-decimal flex-col gap-5 pl-6 text-[16px] leading-relaxed text-white/85 marker:text-[#7dd3fc]">{children}</ol>;
+  return <ol className="mt-8 flex list-decimal flex-col gap-5 pl-6 text-[1rem] leading-relaxed text-white/85 marker:text-[#7dd3fc]">{children}</ol>;
 }
 
 function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group border-b border-white/15 py-5">
-      <summary className="cursor-pointer text-[17px] text-white marker:text-[#7dd3fc]">{title}</summary>
-      <div className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/80">{children}</div>
+      <summary className="cursor-pointer text-[1.0625rem] text-white marker:text-[#7dd3fc]">{title}</summary>
+      <div className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-white/80">{children}</div>
     </details>
   );
 }
@@ -36,26 +37,29 @@ export default async function DownloadPage() {
   const auth = await isAuthenticated();
   return (
     <div className="home-bright relative min-h-screen overflow-x-clip text-white">
-      <SharedBackground />
+      <BrightBackground />
       <Navbar isAuthenticated={auth} />
 
+      <section className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-32 sm:px-6 lg:min-h-[100svh] lg:grid-cols-[1fr_1.35fr] lg:gap-10 lg:pt-28">
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <h1 className="hero-in text-balance text-[clamp(2.75rem,5.6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Show what you&apos;re doing, live.</h1>
+          <p className="hero-in mt-5 max-w-md text-balance text-lg leading-relaxed text-white/90 [animation-delay:80ms]">Open a game and your page says so. You pick what it may show.</p>
+          <div className="hero-in mt-9 flex flex-wrap justify-center gap-3 [animation-delay:160ms] lg:justify-start">
+            <a href="/downloads/AuraBio.exe" download className={`${BUTTON} bg-white text-[#0b1437] hover:bg-[#e0f2fe]`}>Download for Windows</a>
+            <a href="/downloads/aurabio-extension.zip" download className={`${BUTTON} border border-white/40 hover:bg-white/10`}>Browser extension</a>
+          </div>
+          <p className="hero-in mt-4 text-[0.9375rem] text-white/85 [animation-delay:220ms]">Free. {kb(downloads.windows.bytes)}, for Windows 10 and 11.</p>
+        </div>
+        <LiveScreens />
+      </section>
+
       <main className="relative z-10 mx-auto w-full max-w-5xl px-5 sm:px-6">
-        <section className="grid grid-cols-1 items-center gap-12 pb-24 pt-36 md:grid-cols-[1.1fr_0.9fr] md:pt-44">
-          <div className="hero-in">
-            <h1 className="text-balance text-[clamp(2.5rem,6.5vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em]">Show what you&apos;re doing, live.</h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/85">Your page shows the app, game, song or video you have open. You pick which ones.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/downloads/AuraBio.exe" download className={`${BUTTON} bg-white text-[#0b1437] hover:bg-[#e0f2fe]`}>Download for Windows</a>
-              <a href="#browser" className={`${BUTTON} border border-white/30 hover:bg-white/10`}>Browser extension</a>
-            </div>
-            <p className="mt-4 text-sm text-white/75">Free. Windows 10 and 11, {kb(downloads.windows.bytes)}, nothing to install.</p>
-          </div>
-          <div className="hero-in [animation-delay:120ms] mx-auto w-full max-w-[22rem]">
-            <Image src="/showcase/windows-app.png" alt="The AuraBio Windows app, with the activity it shows and a Pause button" width={394} height={591} priority unoptimized className="h-auto w-full rounded-2xl shadow-[0_40px_90px_-30px_rgb(2_6_23/0.9)] ring-1 ring-white/20" />
-          </div>
+        <section className="mx-auto max-w-5xl pb-16">
+          <h2 className={`${H2} mb-6 text-center`}>Watch how to set it up</h2>
+          <SetupTutorial />
         </section>
 
-        <section id="windows" className="scroll-mt-28 border-t border-white/15 py-20">
+        <section id="windows" className="scroll-mt-28 border-t border-white/15 py-14">
           <h2 className={H2}>Set up the Windows app</h2>
           <Steps>
             <li><a href="/downloads/AuraBio.exe" download className="text-[#7dd3fc] underline underline-offset-4">Download AuraBio.exe</a> and open it.</li>
@@ -64,26 +68,26 @@ export default async function DownloadPage() {
             <li>Check that both show the same code, then press <b>Yes, connect</b>.</li>
             <li>Open your page. The card changes within half a minute.</li>
           </Steps>
-          <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-white/80">Close the window and it keeps running near the clock. Switch on <b>Start with Windows</b> to never open it by hand.</p>
+          <p className="mt-8 max-w-2xl text-[0.9375rem] leading-relaxed text-white/80">Close the window and it keeps running near the clock. Switch on <b>Start with Windows</b> to never open it by hand.</p>
         </section>
 
-        <section id="browser" className="scroll-mt-28 border-t border-white/15 py-20">
+        <section id="browser" className="scroll-mt-28 border-t border-white/15 py-14">
           <h2 className={H2}>Set up the browser extension</h2>
-          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/85">
+          <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-white/85">
             It adds the title of the video or song. It works with YouTube, YouTube Music, Spotify, SoundCloud, Twitch, Netflix, Prime Video and Crunchyroll, in Chrome, Edge, Brave and Opera.
           </p>
           <Steps>
             <li><a href="/downloads/aurabio-extension.zip" download className="text-[#7dd3fc] underline underline-offset-4">Download the extension</a> ({kb(downloads.extension.bytes)}). Right-click the file and choose <b>Extract All</b>. Keep the folder.</li>
-            <li>Type <code className="rounded bg-black/30 px-1.5 py-0.5 text-[14px]">chrome://extensions</code> in the address bar. In Edge, type <code className="rounded bg-black/30 px-1.5 py-0.5 text-[14px]">edge://extensions</code>.</li>
+            <li>Type <code className="rounded bg-black/30 px-1.5 py-0.5 text-[0.875rem]">chrome://extensions</code> in the address bar. In Edge, type <code className="rounded bg-black/30 px-1.5 py-0.5 text-[0.875rem]">edge://extensions</code>.</li>
             <li>Switch on <b>Developer mode</b>. It is needed because the extension is not in the Chrome Web Store yet.</li>
             <li>Press <b>Load unpacked</b> and choose the <b>aurabio-extension</b> folder that has the files in it.</li>
             <li>Open the extension from the puzzle icon, press <b>Connect to AuraBio</b> and say yes.</li>
           </Steps>
         </section>
 
-        <section id="privacy" className="scroll-mt-28 border-t border-white/15 py-20">
+        <section id="privacy" className="scroll-mt-28 border-t border-white/15 py-14">
           <h2 className={H2}>What it sends, and what it never does</h2>
-          <div className="mt-8 grid gap-10 text-[16px] leading-relaxed text-white/85 md:grid-cols-2">
+          <div className="mt-8 grid gap-10 text-[1rem] leading-relaxed text-white/85 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-medium text-white">Sends</h3>
               <ul className="mt-3 flex flex-col gap-2.5">
@@ -103,10 +107,10 @@ export default async function DownloadPage() {
               </ul>
             </div>
           </div>
-          <p className="mt-10 max-w-2xl text-[15px] leading-relaxed text-white/80">Anyone who opens your page can see your activity. We keep only the latest one, with no history. Press Pause to hide it at once, or remove the device in your <Link href="/dashboard/activity" className="text-[#7dd3fc] underline underline-offset-4">dashboard</Link>.</p>
+          <p className="mt-10 max-w-2xl text-[0.9375rem] leading-relaxed text-white/80">Anyone who opens your page can see your activity. We keep only the latest one, with no history. Press Pause to hide it at once, or remove the device in your <Link href="/dashboard/activity" className="text-[#7dd3fc] underline underline-offset-4">dashboard</Link>.</p>
         </section>
 
-        <section id="help" className="scroll-mt-28 border-t border-white/15 pb-28 pt-20">
+        <section id="help" className="scroll-mt-28 border-t border-white/15 pb-16 pt-14">
           <h2 className={H2}>If something is wrong</h2>
           <div className="mt-6 border-t border-white/15">
             <Question title="My page says I am away">You are away after five minutes without mouse or keyboard. Check too that the app is not paused, and that the switch for the app you use is on.</Question>
@@ -114,9 +118,10 @@ export default async function DownloadPage() {
             <Question title="The code in my browser is different">Press Cancel in both places and connect again. Never say yes to a code that you did not start yourself.</Question>
             <Question title="How do I remove it?">Switch off Start with Windows, press Disconnect this PC, then right-click the icon near the clock, choose Quit and delete the file. For the extension, press Disconnect, then remove it on the extensions page.</Question>
             <Question title="How do I check that my download is genuine?">
-              In PowerShell, run <code className="rounded bg-black/30 px-1.5 py-0.5 text-[13px]">Get-FileHash AuraBio.exe</code> in the download folder. The result must be this:
-              <code className="mt-2 block break-all rounded-lg bg-black/30 p-3 text-[13px]">{downloads.windows.sha256.toUpperCase()}</code>
+              In PowerShell, run <code className="rounded bg-black/30 px-1.5 py-0.5 text-[0.8125rem]">Get-FileHash AuraBio.exe</code> in the download folder. The result must be this:
+              <code className="mt-2 block break-all rounded-lg bg-black/30 p-3 text-[0.8125rem]">{downloads.windows.sha256.toUpperCase()}</code>
             </Question>
+            <Question title="Who made the Minecraft picture?"><a href="https://commons.wikimedia.org/wiki/File:Minecraft_-_Taiga.jpg" target="_blank" rel="noreferrer" className="underline underline-offset-4">Minecraft - Taiga</a> by Xbox México, cropped, under <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noreferrer" className="underline underline-offset-4">CC BY 3.0</a>. AuraBio is not part of Minecraft, Mojang or Microsoft.</Question>
             <Question title="Is there a Mac, Linux or phone app?">Not yet. The browser extension works on Mac and Linux.</Question>
           </div>
         </section>

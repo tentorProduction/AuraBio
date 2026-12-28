@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/toast";
 
 import AssetsSection from "@/components/dashboard/customize/general/AssetsSection";
 import GeneralInfoSection from "@/components/dashboard/customize/general/GeneralInfoSection";
+import PfpPicker from "@/components/dashboard/PfpPicker";
 import AvatarUploadModal from "@/components/dashboard/AvatarUploadModal";
 import BannerUpload from "@/components/dashboard/uploads/BannerUpload";
 import BackgroundUpload from "@/components/dashboard/uploads/BackgroundUpload";
@@ -52,6 +53,7 @@ export default function GeneralProfileClient({ user, backgrounds = [] }: { user:
   const avatarShape = overrides.avatarShape ?? initialAvatarShape;
   const setAvatarShape = (val: "square" | "soft" | "rounded" | "circle") => updateOverrides({ avatarShape: val === initialAvatarShape ? undefined : val });
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [pfpOpen, setPfpOpen] = useState(false);
   const bannerImageUrl = overrides.bannerImageUrl ?? initialBannerImageUrl;
   const setBannerImageUrl = (val: string) => updateOverrides({ bannerImageUrl: val === initialBannerImageUrl ? undefined : val });
   const bannerBlend = overrides.bannerBlend !== undefined ? Boolean(overrides.bannerBlend) : Boolean(initialBannerBlend);
@@ -457,6 +459,7 @@ export default function GeneralProfileClient({ user, backgrounds = [] }: { user:
           crtwarpPaused={crtwarpPaused}
           setCrtwarpPaused={setCrtwarpPaused}
           setAvatarModalOpen={setAvatarModalOpen}
+          setPfpOpen={setPfpOpen}
           setDecorationPickerOpen={setDecorationPickerOpen}
           setEffectsPickerOpen={setEffectsPickerOpen}
           setBannerImageModalOpen={setBannerImageModalOpen}
@@ -477,6 +480,8 @@ export default function GeneralProfileClient({ user, backgrounds = [] }: { user:
         {!isPremiumActive(user) && <PremiumUpsellCard />}
       </div>
 
+
+      <PfpPicker open={pfpOpen} value={avatarUrl} onClose={() => setPfpOpen(false)} onPick={(url) => { setAvatarUrl(url); setPendingFile("avatar", undefined); }} />
 
       <AvatarUploadModal
         open={avatarModalOpen}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BrightBackground from "@/components/home/BrightBackground";
 import TopFade from "@/components/ui/top-fade";
 import LeaderboardClient from "@/app/dashboard/leaderboard/LeaderboardClient";
 import { isAuthenticated, getSessionUserId } from "@/lib/auth/session";
@@ -41,7 +42,8 @@ export default async function LeaderboardPage({
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="home-bright relative min-h-screen flex flex-col overflow-x-clip">
+      <BrightBackground />
       <TopFade />
       <Navbar isAuthenticated={auth} />
 
@@ -52,7 +54,7 @@ export default async function LeaderboardPage({
         />
         <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#8b93f0] font-medium">
+            <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-[#8b93f0] font-medium">
               Top 100
             </p>
             <h1
@@ -62,13 +64,13 @@ export default async function LeaderboardPage({
               Leaderboard
             </h1>
           </div>
-          <p className="max-w-sm text-[15px] text-white/45 leading-relaxed md:pb-2">
+          <p className="max-w-sm text-[0.9375rem] text-white/45 leading-relaxed md:pb-2">
             The most viewed profiles on aurabio.app. Pick a category and a time span to see who&apos;s leading.
           </p>
         </div>
       </section>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      <main className="relative flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         <LeaderboardClient
           entries={entries}
           category={category}

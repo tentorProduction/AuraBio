@@ -85,7 +85,7 @@ export default function MetadataProfileClient({
 
   return (
     <>
-      <div className="w-full pb-10 grid grid-cols-1 lg:grid-cols-[1fr_600px] gap-6">
+      <div className="w-full pb-10 grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-[1fr_600px] gap-6">
         <EmbedContentSection
           username={username}
           title={title}

@@ -173,8 +173,8 @@ function ManagerCard() {
   return (
     <div className="min-w-0 bg-[#0c0c0c] border border-white/5 rounded-[20px] p-6 shadow-sm flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-[14px] font-normal text-white/90 tracking-tight">Your links</h3>
-        <span className="text-[11px] font-mono text-white/35">4 links</span>
+        <h3 className="text-[0.875rem] font-normal text-white/90 tracking-tight">Your links</h3>
+        <span className="text-[0.6875rem] font-mono text-white/35">4 links</span>
       </div>
 
       <div className="relative">
@@ -193,14 +193,14 @@ function ManagerCard() {
                     : "border-white/[0.06] bg-white/[0.02]"
                 }`}
               >
-                <span className="text-[11px] font-mono text-white/25 w-3 shrink-0">{i + 1}</span>
+                <span className="text-[0.6875rem] font-mono text-white/25 w-3 shrink-0">{i + 1}</span>
                 <GripIcon />
                 <span className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/[0.07] flex items-center justify-center shrink-0">
                   {row.icon}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-normal text-white/90 tracking-tight truncate">{row.name}</span>
-                  <span className="block text-[11px] font-mono text-white/35 truncate">{row.url}</span>
+                  <span className="block text-[0.84375rem] font-normal text-white/90 tracking-tight truncate">{row.name}</span>
+                  <span className="block text-[0.6875rem] font-mono text-white/35 truncate">{row.url}</span>
                 </span>
                 <span className="w-8 h-8 rounded-full flex items-center justify-center text-white/35 shrink-0">
                   <PencilIcon />
@@ -220,13 +220,13 @@ function ManagerCard() {
           style={{ x: "-4px", y: "-4px" }}
         >
           <CursorArrow />
-          <span className="absolute left-5 top-5 px-1.5 py-0.5 rounded-md bg-[#3b82f6] text-white text-[10px] font-medium leading-none whitespace-nowrap">
+          <span className="absolute left-5 top-5 px-1.5 py-0.5 rounded-md bg-[#3b82f6] text-white text-[0.625rem] font-medium leading-none whitespace-nowrap">
             rio
           </span>
         </motion.div>
       </div>
 
-      <p className="text-[12.5px] font-light text-white/40">Drag to reorder. Changes save instantly.</p>
+      <p className="text-[0.78125rem] font-light text-white/40">Drag to reorder. Changes save instantly.</p>
     </div>
   );
 }
@@ -236,7 +236,7 @@ function ShareCard() {
 
   return (
     <div className="min-w-0 bg-[#0c0c0c] border border-white/5 rounded-[20px] p-6 shadow-sm flex flex-col gap-4">
-      <h3 className="text-[14px] font-normal text-white/90 tracking-tight">Share it once</h3>
+      <h3 className="text-[0.875rem] font-normal text-white/90 tracking-tight">Share it once</h3>
 
       <div className="relative rounded-2xl border border-white/[0.07] bg-white/[0.03] pl-3 pr-1.5 py-1.5 flex items-center gap-2.5 overflow-visible">
         <span className="w-8 h-8 rounded-xl bg-[#3b82f6]/20 flex items-center justify-center shrink-0">
@@ -245,7 +245,7 @@ function ShareCard() {
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
           </svg>
         </span>
-        <span className="flex-1 min-w-0 text-[13px] font-mono text-white/80 truncate">aurabio.app/alex</span>
+        <span className="flex-1 min-w-0 text-[0.8125rem] font-mono text-white/80 truncate">aurabio.app/alex</span>
         <span className="relative w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/70 shrink-0">
           {copied ? (
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -275,7 +275,7 @@ function ShareCard() {
               animate={{ opacity: 1, y: -6 }}
               exit={{ opacity: 0, y: 2 }}
               transition={{ duration: 0.2 }}
-              className="absolute right-1 -top-2 px-2 py-1 rounded-lg bg-[#4ade80]/15 border border-[#4ade80]/25 text-[#4ade80] text-[11px] font-medium whitespace-nowrap"
+              className="absolute right-1 -top-2 px-2 py-1 rounded-lg bg-[#4ade80]/15 border border-[#4ade80]/25 text-[#4ade80] text-[0.6875rem] font-medium whitespace-nowrap"
             >
               Copied
             </motion.span>
@@ -289,14 +289,14 @@ function ShareCard() {
           style={{ x: "-4px", y: "-4px" }}
         >
           <CursorArrow color="#e879a0" />
-          <span className="absolute left-5 top-5 px-1.5 py-0.5 rounded-md bg-[#e879a0] text-white text-[10px] font-medium leading-none whitespace-nowrap">
+          <span className="absolute left-5 top-5 px-1.5 py-0.5 rounded-md bg-[#e879a0] text-white text-[0.625rem] font-medium leading-none whitespace-nowrap">
             rex
           </span>
         </motion.div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-light text-white/35">Paste it anywhere.</span>
+        <span className="text-[0.75rem] font-light text-white/35">Paste it anywhere.</span>
         {[
           { icon: <InstagramIcon size={16} />, label: "Instagram bio" },
           { icon: <TikTokLogoIcon size={16} className="w-4 h-4 text-white/70" />, label: "TikTok bio" },
@@ -314,8 +314,8 @@ function ShareCard() {
               {bio.icon}
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-[12.5px] font-normal text-white/85 leading-tight">{bio.label}</span>
-              <span className="block text-[11px] font-mono text-white/40 truncate">aurabio.app/alex</span>
+              <span className="block text-[0.78125rem] font-normal text-white/85 leading-tight">{bio.label}</span>
+              <span className="block text-[0.6875rem] font-mono text-white/40 truncate">aurabio.app/alex</span>
             </span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <path d="M20 6 9 17l-5-5" />
@@ -324,7 +324,7 @@ function ShareCard() {
         ))}
       </div>
 
-      <p className="text-[12.5px] font-light text-white/40">One link for every bio.</p>
+      <p className="text-[0.78125rem] font-light text-white/40">One link for every bio.</p>
     </div>
   );
 }

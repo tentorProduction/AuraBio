@@ -1,19 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { SITE_CONFIG } from "@/lib/config";
-import {
-  DiscordLogoIcon,
-} from "@/components/profile/widgets/WidgetIcons";
 
-interface FootLink {
-  label: string;
-  href?: string;
-  external?: boolean;
-}
-
-const COLS: { title: string; links: FootLink[] }[] = [
+const COLS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "General",
     links: [
@@ -33,9 +23,9 @@ const COLS: { title: string; links: FootLink[] }[] = [
     ],
   },
   {
-    title: "Socials",
+    title: "Contact",
     links: [
-      ...(SITE_CONFIG.links.discord ? [{ label: "Discord Server", href: SITE_CONFIG.links.discord, external: true }] : []),
+      ...(SITE_CONFIG.links.discord ? [{ label: "Discord Server", href: SITE_CONFIG.links.discord}] : []),
       { label: "Support Email", href: "mailto:support@aurabio.app" },
     ],
   },
@@ -52,83 +42,27 @@ const COLS: { title: string; links: FootLink[] }[] = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-8">
-      <div className="w-full">
-        <div className="border-t border-white/5 bg-black px-5 sm:px-6 md:px-10 pt-14 pb-10">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-10">
-          <nav className="flex flex-wrap gap-10 md:gap-14" aria-label="Footer">
-            {COLS.map((col) => (
-              <div key={col.title}>
-                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/90 mb-3">
-                  {col.title}
-                </p>
-                <ul className="flex flex-col gap-2">
-                  {col.links.map((l) =>
-                    l.href ? (
-                      l.external ? (
-                        <li key={l.label}>
-                          <a
-                            href={l.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-block py-1 md:py-0 text-[12.5px] font-light text-white/50 hover:text-white transition-colors cursor-pointer"
-                          >
-                            {l.label}
-                          </a>
-                        </li>
-                      ) : (
-                        <li key={l.label}>
-                          <Link
-                            href={l.href}
-                            className="inline-block py-1 md:py-0 text-[12.5px] font-light text-white/50 hover:text-white transition-colors cursor-pointer"
-                          >
-                            {l.label}
-                          </Link>
-                        </li>
-                      )
-                    ) : (
-                      <li key={l.label}>
-                        <span className="text-[12.5px] font-light text-white/50">
-                          {l.label}
-                        </span>
-                      </li>
-                    )
-                  )}
-                </ul>
-              </div>
-            ))}
-          </nav>
-          <p className="text-[12px] font-light text-white/30 shrink-0">© 2026 aurabio.app</p>
+    <footer className="relative z-10 border-t border-white/10 bg-black px-5 py-10 text-white sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 md:flex-row">
+        <div className="flex flex-col justify-between gap-3">
+          <p className="max-w-[16rem] text-balance text-2xl font-semibold leading-tight tracking-tight">One link for everything you are.</p>
+          <p className="hidden text-[0.8125rem] text-white/60 md:block">© 2026 AuraBio</p>
         </div>
-
-        <div className="border-t border-white/5 mt-14 pt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="font-semibold tracking-[-0.04em] leading-[0.85] text-white select-none whitespace-nowrap text-[16vw] md:text-[7.5rem]"
-            style={{ fontFamily: "var(--font-poppins)" }}
-            aria-label="aurabio.app"
-          >
-            AuraBio<span className="text-[0.35em] align-baseline ml-[0.08em] tracking-normal text-[#7cc0ff]">.app</span>
-          </motion.p>
-          <div className="flex flex-col items-start md:items-end gap-4 shrink-0 md:pb-4">
-            {SITE_CONFIG.links.discord && (
-              <a
-                href={SITE_CONFIG.links.discord}
-                target="_blank"
-                rel="noreferrer"
-                title="Discord server"
-                className="hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                <DiscordLogoIcon size={20} className="w-5 h-5" />
-              </a>
-            )}
-            <p className="text-[15px] font-light text-white/70">One link for everything you are.</p>
-          </div>
-        </div>
-        </div>
+        <nav className="grid grid-cols-2 gap-x-10 gap-y-7 sm:flex sm:gap-12" aria-label="Footer">
+          {COLS.map((col) => (
+            <div key={col.title}>
+              <p className="mb-2 text-sm font-medium">{col.title}</p>
+              <ul>
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link href={l.href} {...(l.href.startsWith("http") && { target: "_blank", rel: "noreferrer" })} className="inline-block py-1 text-sm text-white/65 transition-colors hover:text-white">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <p className="text-[0.8125rem] text-white/60 md:hidden">© 2026 AuraBio</p>
       </div>
     </footer>
   );

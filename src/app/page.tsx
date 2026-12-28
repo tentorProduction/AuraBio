@@ -2,6 +2,10 @@ import { Metadata } from "next";
 import HomeClient from "./HomeClient";
 import JsonLd from "@/components/seo/JsonLd";
 import { HOME_FAQS } from "@/components/home/faq-data";
+import { siteStatus } from "@/lib/server/site-status";
+
+// Built again every hour, so a newly added key shows up without a deploy.
+export const revalidate = 3600;
 
 const TITLE = "AuraBio - Your links, your look, one page";
 const DESCRIPTION =
@@ -39,10 +43,10 @@ export const metadata: Metadata = {
   },
 };
 
-const faqJsonLd = {
+const faqJsonLd = () => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: HOME_FAQS.map((f) => ({
+  mainEntity: HOME_FAQS.filter((f) => !f.needs || siteStatus()[f.needs]).map((f) => ({
     "@type": "Question",
     name: f.q,
     acceptedAnswer: {
@@ -50,12 +54,12 @@ const faqJsonLd = {
       text: f.a,
     },
   })),
-};
+});
 
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={faqJsonLd} />
+      <JsonLd data={faqJsonLd()} />
       <HomeClient />
     </>
   );

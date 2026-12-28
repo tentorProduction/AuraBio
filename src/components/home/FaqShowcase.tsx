@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSiteStatus } from "@/components/SiteStatusProvider";
 import { HOME_FAQS } from "./faq-data";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -64,7 +65,7 @@ function FaqRow({
             transition={{ duration: 0.32, ease: EASE }}
             className="overflow-hidden"
           >
-            <p className="pb-6 pr-6 sm:pr-10 text-[15px] leading-relaxed text-white/85">{a}</p>
+            <p className="pb-6 pr-6 sm:pr-10 text-[0.9375rem] leading-relaxed text-white/85">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -73,6 +74,8 @@ function FaqRow({
 }
 
 export default function FaqShowcase() {
+  const status = useSiteStatus();
+  const faqs = HOME_FAQS.filter((f) => !f.needs || status[f.needs]);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   return (
@@ -94,13 +97,13 @@ export default function FaqShowcase() {
         </p>
 
         <div className="w-full max-w-2xl mt-12 rounded-[20px] border border-white/5 bg-[#0c0c0c] px-4 sm:px-6 shadow-sm">
-          {HOME_FAQS.map((f, i) => (
+          {faqs.map((f, i) => (
             <FaqRow
               key={f.q}
               q={f.q}
               a={f.a}
               index={i}
-              last={i === HOME_FAQS.length - 1}
+              last={i === faqs.length - 1}
               open={openIdx === i}
               onToggle={() => setOpenIdx(openIdx === i ? null : i)}
             />

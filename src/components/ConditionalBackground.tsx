@@ -10,6 +10,7 @@ export default function ConditionalBackground() {
     pathname === "/" || // home draws its own Aurora
     (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (pathname === "/signin" || pathname === "/register")) ||
     pathname === "/pricing" ||
+    pathname === "/leaderboard" || // draws the home background
     pathname === "/download" ||
     pathname === "/changelog" ||
     pathname === "/terms" ||

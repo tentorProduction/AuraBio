@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPacer } from "@/lib/pace";
 
 // Meteor shower on a transparent 2D canvas. Sits above the background, below content.
 const COUNT = 18; // per 1280x720 of screen
@@ -24,6 +25,7 @@ export default function Meteors() {
     let meteors: Meteor[] = [];
     let raf = 0;
     let last = 0;
+    const pacer = createPacer();
 
     const spawn = (wait: number): Meteor => ({
       x: Math.random() * width * 1.3,
@@ -89,9 +91,11 @@ export default function Meteors() {
     };
 
     const frame = (now: number) => {
-      draw(last ? Math.min((now - last) / 1000, 0.05) : 0);
-      last = now;
       raf = requestAnimationFrame(frame);
+      const pace = pacer(now);
+      if (pace === null) return;
+      draw(last ? Math.min((now - last) / 1000, 0.1) * pace : 0);
+      last = now;
     };
 
     resize();

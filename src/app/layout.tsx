@@ -5,6 +5,8 @@ import "./tailwind.css";
 import { Toaster } from "@/components/ui/toast";
 import ConditionalBackground from "@/components/ConditionalBackground";
 import JsonLd from "@/components/seo/JsonLd";
+import SiteStatusProvider from "@/components/SiteStatusProvider";
+import { siteStatus } from "@/lib/server/site-status";
 import { SITE_CONFIG } from "@/lib/config";
 
 const geistMono = Geist_Mono({
@@ -124,7 +126,7 @@ export default function RootLayout({
         <ConditionalBackground />
         <Toaster />
         <div className="relative z-10 flex-1 flex flex-col">
-          {children}
+          <SiteStatusProvider status={siteStatus()}>{children}</SiteStatusProvider>
         </div>
       </body>
     </html>

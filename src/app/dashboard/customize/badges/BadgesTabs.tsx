@@ -47,14 +47,7 @@ const CTA_BUTTONS: Record<string, { label: string; action: "discord" | "soon" | 
   "discord-recruiter": { label: "Invite", action: "discord" },
 };
 
-const ROWS: Array<{ slice: [number, number?]; cols: "md:grid-cols-3" | "md:grid-cols-2" }> = [
-  { slice: [0, 3], cols: "md:grid-cols-3" },
-  { slice: [3, 6], cols: "md:grid-cols-3" },
-  { slice: [6, 9], cols: "md:grid-cols-3" },
-  { slice: [9, 12], cols: "md:grid-cols-3" },
-  { slice: [12, 15], cols: "md:grid-cols-3" },
-  { slice: [15], cols: "md:grid-cols-3" },
-];
+const ROWS: [number, number?][] = [[0, 3], [3, 6], [6, 9], [9, 12], [12, 15], [15]];
 
 function badgeById(id: string): AnyBadge | null {
   return (
@@ -192,7 +185,7 @@ function BadgeCell({
         isLocked ? "saturate-50 opacity-70" : ""
       } ${isEquipped ? "ring-1 ring-inset ring-[#3b82f6]/40" : ""}`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <BadgeIcon badge={badge} />
         <span className="text-[14px] font-medium text-white tracking-tight min-w-0 truncate">{badge.name}</span>
         {"tag" in badge && (
@@ -989,10 +982,10 @@ export default function BadgesTabs({
               {syncing ? "Syncing…" : "Sync"}
             </button>
           </div>
-          <div className={`bg-[#0c0c0c] border border-white/5 rounded-2xl shadow-sm overflow-hidden flex flex-col divide-y divide-white/5 transition-opacity ${syncing ? "opacity-60 pointer-events-none" : ""}`}>
+          <div className={`@container bg-[#0c0c0c] border border-white/5 rounded-2xl shadow-sm overflow-hidden flex flex-col divide-y divide-white/5 transition-opacity ${syncing ? "opacity-60 pointer-events-none" : ""}`}>
             {ROWS.map((row, i) => (
-              <div key={i} className={`grid grid-cols-1 ${row.cols} md:divide-x divide-white/5`}>
-                {BADGES.slice(...row.slice).map((badge) => (
+              <div key={i} className="grid grid-cols-1 divide-white/5 @4xl:grid-cols-3 @4xl:divide-x">
+                {BADGES.slice(...row).map((badge) => (
                   <BadgeCell
                     key={badge.id}
                     badge={badge}

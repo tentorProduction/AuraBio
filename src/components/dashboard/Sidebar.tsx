@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 interface SidebarProps {
   username?: string;
   userId?: number;
+  isAdmin?: boolean;
   avatarUrl?: string;
   decorationUrl?: string;
   decorationHue?: number;
@@ -380,7 +381,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
   );
 };
 
-const Sidebar = ({ username, userId, avatarUrl, decorationUrl, decorationHue = 0 }: SidebarProps) => {
+const Sidebar = ({ username, userId, isAdmin, avatarUrl, decorationUrl, decorationHue = 0 }: SidebarProps) => {
   const pathname = usePathname();
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>(() => ({
     Profile:
@@ -450,7 +451,13 @@ const Sidebar = ({ username, userId, avatarUrl, decorationUrl, decorationHue = 0
           ]
         },
       ]
-    }
+    },
+    ...(isAdmin ? [{
+      section: "ADMIN",
+      items: [
+        { label: "Admin panel", href: "/dashboard/admin", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> },
+      ],
+    }] : []),
   ];
 
   return (

@@ -229,7 +229,7 @@ export async function GET(req: Request) {
       isPremium: Boolean(profile.isPremium),
       hasVerified: Boolean(profile.hasVerified),
       createdAt: profile.createdAt ? new Date(profile.createdAt).toISOString() : null,
-      avatarUrl: profile.avatarUrl,
+      avatarUrl: profile.avatarUrl && new URL(profile.avatarUrl, "https://aurabio.app").href,
       bio: profile.bio,
       profileUrl: `https://aurabio.app/${profile.username}`,
     };

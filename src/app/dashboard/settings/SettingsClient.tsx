@@ -71,7 +71,7 @@ export default function SettingsClient({
       </div>
 
       <div
-        className="no-scrollbar flex w-full max-w-full items-center gap-1 overflow-x-auto bg-[#0c0c0c] border border-white/5 rounded-full p-1 sm:w-fit sm:overflow-visible"
+        className="no-scrollbar flex w-full max-w-full items-center gap-1 overflow-x-auto bg-[#0c0c0c] border border-white/5 rounded-full p-1 sm:w-fit lg:overflow-visible"
         role="tablist"
       >
         {TABS.map((t) => (

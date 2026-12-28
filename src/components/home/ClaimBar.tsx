@@ -33,7 +33,7 @@ export default function ClaimBar({
   return (
     <form onSubmit={submit} noValidate className="w-full max-w-lg">
       <div className="claim-bar flex items-center gap-2 rounded-2xl p-1.5">
-        <label htmlFor={id} className="pl-3 sm:pl-4 shrink-0 text-[15px] text-[#475569] cursor-text">
+        <label htmlFor={id} className="pl-3 sm:pl-4 shrink-0 text-[0.9375rem] text-[#475569] cursor-text">
           aurabio.app/
         </label>
         <input
@@ -51,14 +51,14 @@ export default function ClaimBar({
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="-ml-2 min-w-0 flex-1 bg-transparent py-3 text-[16px] font-medium text-[#0b1437] outline-none placeholder:font-normal placeholder:text-[#64748b]"
+          className="-ml-2 min-w-0 flex-1 bg-transparent py-3 text-[1rem] font-medium text-[#0b1437] outline-none placeholder:font-normal placeholder:text-[#64748b]"
         />
-        <button type="submit" className="press shrink-0 rounded-xl bg-[#1d4ed8] px-5 sm:px-7 py-3 text-[15px] font-medium text-white hover:bg-[#1e40af] cursor-pointer">
+        <button type="submit" className="press shrink-0 rounded-xl bg-[#1d4ed8] px-5 sm:px-7 py-3 text-[0.9375rem] font-medium text-white hover:bg-[#1e40af] cursor-pointer">
           Claim
         </button>
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 inline-block rounded-lg bg-[#450a0a]/90 px-3 py-1 text-[13px] text-[#fecaca]">
+        <p id={`${id}-error`} role="alert" className="mt-2 inline-block rounded-lg bg-[#450a0a]/90 px-3 py-1 text-[0.8125rem] text-[#fecaca]">
           {error}
         </p>
       )}

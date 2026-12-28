@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, useRef, useEffect, type DragEvent } from "react";
+import { useSiteStatus } from "@/components/SiteStatusProvider";
 import PremiumLock from "@/components/ui/premium-lock";
 import type { Decoration } from "@/components/dashboard/DecorationPicker";
 import { ANIMATED_BACKGROUNDS, animatedBackgroundId, animatedBackgroundUrl } from "@/lib/animated-background";
@@ -149,6 +150,7 @@ interface AssetsSectionProps {
   crtwarpPaused: boolean;
   setCrtwarpPaused: (val: boolean) => void;
   setAvatarModalOpen: (open: boolean) => void;
+  setPfpOpen: (open: boolean) => void;
   setDecorationPickerOpen: (open: boolean) => void;
   setEffectsPickerOpen?: (open: boolean) => void;
   setBannerImageModalOpen: (open: boolean) => void;
@@ -414,11 +416,13 @@ export default function AssetsSection({
   crtwarpPaused,
   setCrtwarpPaused,
   setAvatarModalOpen,
+  setPfpOpen,
   setDecorationPickerOpen,
   setEffectsPickerOpen,
   setBannerImageModalOpen,
   isVideoUrl,
 }: AssetsSectionProps) {
+  const { uploads } = useSiteStatus();
   const MAX_BACKGROUNDS = isPremium ? 5 : 1;
   const selectedUrl = bgUrls[bgSelected] ?? "";
   const activeAnimatedId = animatedBackgroundId(selectedUrl);
@@ -513,13 +517,13 @@ export default function AssetsSection({
         </div>
         <div className="flex flex-col">
           <h2 className="text-white font-normal text-[16px] tracking-tight">Assets</h2>
-          <p className="text-white/40 text-[13px] mt-0.5">Upload your profile visuals</p>
+          <p className="text-white/40 text-[13px] mt-0.5">Your picture, banner and background</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-8">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 lg:items-start">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full lg:w-auto lg:shrink-0">
+        <div className="flex flex-wrap items-start gap-6 2xl:gap-10">
+          <div className="flex flex-wrap items-start gap-5 w-full max-w-[27rem]">
             <div className="relative shrink-0">
               <div className={`w-[88px] h-[88px] bg-[#161616] border border-white/10 flex items-center justify-center overflow-hidden transition-all relative ${
                 avatarShape === "square" ? "rounded-lg" :
@@ -560,14 +564,22 @@ export default function AssetsSection({
                 </div>
               )}
             </div>
-            <div className="flex flex-col gap-2.5 w-full lg:w-80">
-              <div className="flex gap-2 w-full">
+            <div className="flex flex-col gap-2.5 min-w-0 flex-1 basis-56">
+              <div className="flex flex-wrap gap-2 w-full">
                 <button
-                  onClick={() => setAvatarModalOpen(true)}
-                  className="flex-1 bg-[#3b82f6] hover:bg-[#4b5ce5] text-white text-[13px] font-normal py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(59,130,246,0.25)] border border-[#3b82f6]/50 cursor-pointer"
+                  type="button"
+                  onClick={() => setPfpOpen(true)}
+                  className="press flex-1 rounded-xl bg-[#2563eb] px-4 py-2.5 text-[13px] text-white hover:bg-[#1d4ed8] cursor-pointer"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  Change Image
+                  Pick a picture
+                </button>
+                <button
+                  type="button"
+                  disabled={!uploads}
+                  onClick={() => setAvatarModalOpen(true)}
+                  className="press rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-[13px] text-white enabled:cursor-pointer enabled:hover:bg-white/10 disabled:text-white/55"
+                >
+                  {uploads ? "Upload" : "Upload soon"}
                 </button>
                 {avatarUrl && (
                   <button
@@ -919,7 +931,7 @@ export default function AssetsSection({
             <span className="text-[12.5px] font-medium text-white/90">Animated backgrounds</span>
             <span className="text-[11px] text-white/30">Loop forever, no upload needed</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="@container"><div className="grid grid-cols-2 gap-2.5 @md:grid-cols-3 @3xl:grid-cols-6">
             {ANIMATED_BACKGROUNDS.map((preset) => {
               const presetUrl = animatedBackgroundUrl(preset.id);
               const active = selectedUrl === presetUrl;
@@ -967,7 +979,7 @@ export default function AssetsSection({
                 </button>
               );
             })}
-          </div>
+          </div></div>
         </div>
 
         {activeAnimatedId && (
