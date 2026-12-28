@@ -31,9 +31,10 @@ export function useDiscordServer(inviteCode: string) {
       setError(null);
 
       try {
-        const res = await cachedFetch(`/api/widgets/discord/invite/${encodeURIComponent(fetchCode)}`, {
-          signal: controller.signal,
-        });
+        const code = encodeURIComponent(fetchCode);
+        let res = await cachedFetch(`/api/widgets/discord/invite/${code}`, { signal: controller.signal });
+        // Discord turns our server away at times, but answers the visitor's own browser.
+        if (res.status === 502) res = await fetch(`https://discord.com/api/v10/invites/${code}?with_counts=true`, { signal: controller.signal });
         if (!res.ok) throw new Error("Failed to load server data");
         const json = (await res.json()) as DiscordServerData;
         if (isMounted) {

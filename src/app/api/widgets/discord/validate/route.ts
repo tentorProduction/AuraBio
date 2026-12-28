@@ -47,7 +47,8 @@ export async function POST(req: NextRequest) {
           error: "Invite code is invalid or expired",
         });
       } else {
-        return NextResponse.json({ ok: false, error: "Could not verify Discord server invite" });
+        // Discord refused to answer us, which says nothing about the invite. The widget asks it from the browser.
+        return NextResponse.json({ ok: true, data: { code: cleanCode, guild: null, approximate_member_count: 0, approximate_presence_count: 0 } });
       }
     }
 

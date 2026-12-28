@@ -49,7 +49,7 @@ export default async function PrivacyPage() {
 
         <LegalSection heading="3. Cookies and local storage">
           <p>
-            They keep you signed in, remember your preferences and help prevent abuse. If you block essential cookies, sign-in and core features will not work.
+            They keep you signed in, remember your preferences, count each visitor to a page only once and help prevent abuse. If you block essential cookies, sign-in and core features will not work.
           </p>
         </LegalSection>
 

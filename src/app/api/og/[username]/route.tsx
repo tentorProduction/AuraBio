@@ -50,14 +50,21 @@ export async function GET(
 
   const name = (row.displayName?.trim() || row.username).slice(0, 32);
   
-  async function localAsset(file: string): Promise<string | null> {
+  // One picture that cannot be read would leave the whole preview blank, so only real PNG, JPEG or GIF bytes go in.
+  async function picture(source: string): Promise<string | null> {
     try {
-      // Workers have no disk: read the same file through the static asset binding.
-      const assets = binding<{ fetch(url: URL): Promise<Response> }>("ASSETS");
-      const bytes = assets
-        ? Buffer.from(await (await assets.fetch(new URL(encodeURI(`/${file}`), req.url))).arrayBuffer())
-        : await readFile(join(process.cwd(), "public", file));
-      return `data:image/png;base64,${bytes.toString("base64")}`;
+      const own = source.startsWith("/");
+      // Workers have no disk: read the site's own files through the static asset binding.
+      const assets = own ? binding<{ fetch(url: URL): Promise<Response> }>("ASSETS") : null;
+      const bytes = own && !assets
+        ? await readFile(join(process.cwd(), "public", source))
+        : await (async () => {
+            const res = assets ? await assets.fetch(new URL(source, req.url)) : await fetch(source, { signal: AbortSignal.timeout(5000) });
+            return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+          })();
+      const head = bytes?.toString("hex", 0, 3);
+      const mime = head === "89504e" ? "png" : head === "ffd8ff" ? "jpeg" : head === "474946" ? "gif" : null;
+      return bytes && mime ? `data:image/${mime};base64,${bytes.toString("base64")}` : null;
     } catch {
       return null;
     }
@@ -75,8 +82,8 @@ export async function GET(
       : null;
 
   const [background, avatar] = await Promise.all([
-    ownBackground ?? localAsset("og banner.png"),
-    ownAvatar ?? localAsset("Og.png"),
+    Promise.resolve(ownBackground && picture(ownBackground)).then((own) => own ?? picture("/og-banner.jpg")),
+    Promise.resolve(ownAvatar && picture(ownAvatar)).then((own) => own ?? picture("/Og.png")),
   ]);
 
   return new ImageResponse(

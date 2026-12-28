@@ -14,7 +14,7 @@ interface EmbedPreviewSectionProps {
   ogImagePath: string | null;
 }
 
-const DEFAULT_BG = "/og%20banner.png";
+const DEFAULT_BG = "/og-banner.jpg";
 const DEFAULT_ICON = "/Og.png";
 
 export default function EmbedPreviewSection({

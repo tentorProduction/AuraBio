@@ -13,6 +13,8 @@ export interface SiteStatus {
   uploads: boolean;
   imageHost: boolean;
   domains: boolean;
+  /** Widgets, by platform or type, that wait for a key. */
+  widgetsOff: string[];
 }
 type Need = "uploads" | "imageHost" | "domains";
 

@@ -5,6 +5,7 @@ import "./tailwind.css";
 import { Toaster } from "@/components/ui/toast";
 import ConditionalBackground from "@/components/ConditionalBackground";
 import JsonLd from "@/components/seo/JsonLd";
+import ViewTracker from "@/components/profile/ProfileViewTracker";
 import SiteStatusProvider from "@/components/SiteStatusProvider";
 import { siteStatus } from "@/lib/server/site-status";
 import { SITE_CONFIG } from "@/lib/config";
@@ -125,6 +126,7 @@ export default function RootLayout({
         <JsonLd data={siteJsonLd} />
         <ConditionalBackground />
         <Toaster />
+        <ViewTracker />
         <div className="relative z-10 flex-1 flex flex-col">
           <SiteStatusProvider status={siteStatus()}>{children}</SiteStatusProvider>
         </div>

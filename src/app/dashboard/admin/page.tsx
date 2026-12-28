@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { count, desc, sql } from "drizzle-orm";
 import { getAdmin } from "@/lib/auth/admin";
 import { db, schema } from "@/lib/db";
+import { redis } from "@/lib/redis";
 import { DONATOR_PLAN_TAG, IMAGE_HOST_PLAN_TAG, PREMIUM_PLAN_TAG, VERIFIED_PLAN_TAG } from "@/lib/payments/plans";
 import PlanSwitch from "./PlanSwitch";
 
@@ -20,7 +21,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const u = schema.users;
   const match = q ? sql`instr(lower(${u.username}), ${q}) > 0 or instr(lower(coalesce(${u.email}, '')), ${q}) > 0` : undefined;
-  const [[totals], [devices], [shared], [found], members] = await Promise.all([
+  const [[totals], [devices], [shared], [found], members, [visitors, today]] = await Promise.all([
     db.select({
       members: count(),
       fresh: sql<number>`coalesce(sum(${u.createdAt} > unixepoch() - 604800), 0)`,
@@ -34,10 +35,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       id: u.id, username: u.username, email: u.email, role: u.role, views: u.views, createdAt: u.createdAt,
       premium: u.isPremium, verified: u.hasVerified, donator: u.hasDonator, imageHost: u.hasImageHost,
     }).from(u).where(match).orderBy(desc(u.id)).limit(PAGE).offset((page - 1) * PAGE),
+    redis.mget("site_visitors", `site_visitors:${new Date().toISOString().slice(0, 10)}`),
   ]);
   const pages = Math.max(1, Math.ceil(found.n / PAGE));
   const link = (to: number) => `/dashboard/admin?${new URLSearchParams({ ...(q && { q }), page: String(to) })}`;
-  const stats = [["Members", totals.members], ["New in 7 days", totals.fresh], ["Premium", totals.premium], ["Page views", totals.views], ["Connected devices", devices.n], ["Saved templates", shared.n]] as const;
+  const stats = [["Site visitors", Number(visitors ?? 0)], ["New visitors today", Number(today ?? 0)], ["Members", totals.members], ["New in 7 days", totals.fresh], ["Premium", totals.premium], ["Page views", totals.views], ["Connected devices", devices.n], ["Saved templates", shared.n]] as const;
 
   return (
     <div className="flex flex-col gap-8 pb-6 text-white">
@@ -46,7 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="mt-1 text-sm text-white/60">Only you can open this page. It shows members&apos; email addresses, so keep it off shared screens.</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-white/8 py-6 sm:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-white/8 py-6 sm:grid-cols-4">
         {stats.map(([label, value]) => (
           <div key={label}>
             <dt className="text-[13px] text-white/60">{label}</dt>

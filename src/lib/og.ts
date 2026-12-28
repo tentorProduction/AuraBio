@@ -35,10 +35,11 @@ type OgInputs = {
   displayName?: string | null;
 };
 
+/** Pictures are cached for a month under this: raise the first value when their look changes. */
 export function ogImageVersion(inputs: OgInputs): string {
   return createHash("sha256")
     .update(
-      [inputs.embedBackgroundUrl ?? "", inputs.embedIconUrl ?? "", inputs.displayName ?? ""].join("|"),
+      ["2", inputs.embedBackgroundUrl ?? "", inputs.embedIconUrl ?? "", inputs.displayName ?? ""].join("|"),
     )
     .digest("hex")
     .slice(0, 12);

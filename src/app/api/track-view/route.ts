@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { decrypt } from '@/lib/server/security/jwt';
 import { getClientIp, ipDedupKey } from '@/lib/server/security/ip';
 import { viewTrackRateLimit } from '@/lib/rate-limit';
@@ -8,8 +8,10 @@ import { SITE_CONFIG } from '@/lib/config';
 import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 
-// The same visitor counts once a day. Bots are held off by the user agent, origin and per-address limits.
-const VIEW_DEDUP_TTL_SECONDS = 60 * 60 * 24;
+// A visitor counts once per profile, signed in or not. Each visit renews this, so regulars are never counted again.
+// Bots are held off by the user agent, origin and per-address limits.
+const REMEMBER_SECONDS = 400 * 24 * 60 * 60;
+const VISITOR_COOKIE = 'aurabio_visitor';
 
 const SITE_ORIGIN = new URL(SITE_CONFIG.url).origin;
 
@@ -72,9 +74,10 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
     }
-    const { profileId, fingerprint } = body;
+    // Without a profile this is a visit to the site itself.
+    const { profileId = null, fingerprint } = body;
 
-    if (!profileId || typeof profileId !== 'number' || !Number.isInteger(profileId) || profileId < 1) {
+    if (profileId !== null && (!Number.isInteger(profileId) || profileId < 1)) {
       return NextResponse.json({ error: 'Invalid profileId' }, { status: 400 });
     }
 
@@ -102,7 +105,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, message: 'Owner view ignored' });
     }
 
-    if (!(await profileExists(profileId))) {
+    if (profileId !== null && !(await profileExists(profileId))) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
 
@@ -131,30 +134,27 @@ export async function POST(request: NextRequest) {
       ? rawCountry
       : '-';
 
-    const ipKey = `v:${profileId}:${ipHash}`;
-    const fpKey = `v:${profileId}:fp:${fingerprintHash ?? '-'}`;
-    const userKey = viewerId !== null ? `v:${profileId}:u:${viewerId}` : `v:${profileId}:u:-`;
-
-    const probeKeys = [ipKey];
-    if (fingerprintHash) probeKeys.push(fpKey);
-    if (viewerId !== null) probeKeys.push(userKey);
-    if (await redis.exists(...probeKeys)) {
-      return NextResponse.json({ success: true, message: 'Already viewed recently' });
-    }
+    const known = request.cookies.get(VISITOR_COOKIE)?.value;
+    const visitor = known && /^[0-9a-f-]{36}$/.test(known) ? known : randomUUID();
+    const who = [`c:${visitor}`];
+    // Phones of one model share a fingerprint, so it only means the same person on the same network.
+    if (fingerprintHash) who.push(`fp:${fingerprintHash}:${ipHash}`);
+    if (viewerId !== null) who.push(`u:${viewerId}`);
 
     const counted = await redis.trackView({
-      once: [ipKey, fingerprintHash ? fpKey : null, viewerId !== null ? userKey : null],
-      ttl: VIEW_DEDUP_TTL_SECONDS,
-      profileId: Number(profileId),
+      who,
+      ttl: REMEMBER_SECONDS,
+      network: ipHash,
+      profileId,
       device,
       country: country === '-' ? null : country,
     });
 
-    if (!counted) {
-      return NextResponse.json({ success: true, message: 'Already viewed recently' });
-    }
-
-    return NextResponse.json({ success: true });
+    const response = NextResponse.json({ success: true, counted });
+    response.cookies.set(VISITOR_COOKIE, visitor, {
+      httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: REMEMBER_SECONDS,
+    });
+    return response;
 
   } catch (error) {
     console.error('[views] Redis tracking failed:', error);

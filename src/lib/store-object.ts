@@ -110,11 +110,28 @@ export class Store extends DurableObject {
     return { ok: true, retryAfterSeconds: 0 }
   }
 
-  /** Counts a profile view unless this visitor was already counted. */
-  trackView(view: { once: (string | null)[]; ttl: number; profileId: number; device: string; country: string | null }): boolean {
-    for (const key of view.once) {
-      if (key && this.one(['set', key, '1', { seconds: view.ttl, onlyNew: true }]) !== 'OK') return false
+  /** Counts a visitor once. `who` holds every way to recognise them: one match is enough, and the rest are then remembered too. */
+  private firstVisit(place: string, who: string[], ttl: number, network: string): boolean {
+    const keys = who.map((id) => `v:${place}:${id}`)
+    const seen = keys.some((key) => this.read(key))
+    for (const key of keys) this.one(['set', key, '1', { seconds: ttl }])
+    if (seen) return false
+    // Someone inventing new visitors from one network gets this many a day.
+    const cap = `v:${place}:net:${network}`
+    const today = this.one(['incr', cap])
+    if (today === 1) this.one(['expire', cap, 86400])
+    return today <= 10
+  }
+
+  /** Counts a new visitor to the site and, on a profile, a view. False when they were already counted there. */
+  trackView(view: { who: string[]; ttl: number; network: string; profileId: number | null; device: string; country: string | null }): boolean {
+    if (this.firstVisit('site', view.who, view.ttl, view.network)) {
+      this.one(['incr', 'site_visitors'])
+      const day = `site_visitors:${new Date().toISOString().slice(0, 10)}`
+      this.one(['incr', day])
+      this.one(['expire', day, 2 * 86400])
     }
+    if (view.profileId === null || !this.firstVisit(String(view.profileId), view.who, view.ttl, view.network)) return false
     const pending = `views_pending:${view.profileId}`
     this.one(['hincrby', pending, 'total', 1])
     this.one(['hincrby', pending, view.device, 1])

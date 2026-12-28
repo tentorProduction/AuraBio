@@ -1173,10 +1173,10 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
               style={avatarBeside && hasBanner ? { marginTop: "-6px" } : undefined}
             >
               {display && (
-                <div className={`relative flex ${justifyClass}`} style={{ overflow: "visible" }}>
-                  <span className="relative group/uid flex" style={{ overflow: "visible" }}>
+                <div className={`relative flex max-w-full ${justifyClass}`} style={{ overflow: "visible" }}>
+                  <span className="relative group/uid flex min-w-0 [&>*]:min-w-0" style={{ overflow: "visible" }}>
                   <UsernameEffect effect={usernameEffect} glow={usernameGlowEnabled} glowColor={usernameColor ?? "#FFFFFF"}>
-                    <h1 className={usernameGlowEnabled ? `profile-name-glow tracking-tight mb-2 max-w-[280px] sm:whitespace-nowrap ${textAlignClass}` : `tracking-tight mb-2 max-w-full sm:max-w-[200px] truncate ${textAlignClass}`} style={{ fontFamily: fontClassMap[usernameFont] || "var(--font-inter)", fontSize: `${usernameFontSize}px`, fontWeight: usernameFontWeight, letterSpacing: `${usernameLetterSpacing}px`, color: usernameColor ?? "#FFFFFF", textShadow: textGlowShadow(usernameColor ?? "#FFFFFF", usernameGlowEnabled) }}>
+                    <h1 className={usernameGlowEnabled ? `profile-name-glow tracking-tight mb-2 max-w-full [overflow-wrap:anywhere] ${textAlignClass}` : `tracking-tight mb-2 max-w-full [overflow-wrap:anywhere] ${textAlignClass}`} style={{ fontFamily: fontClassMap[usernameFont] || "var(--font-inter)", fontSize: `${usernameFontSize}px`, fontWeight: usernameFontWeight, letterSpacing: `${usernameLetterSpacing}px`, color: usernameColor ?? "#FFFFFF", textShadow: textGlowShadow(usernameColor ?? "#FFFFFF", usernameGlowEnabled) }}>
                       {display}
                     </h1>
                   </UsernameEffect>

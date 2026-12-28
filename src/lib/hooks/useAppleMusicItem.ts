@@ -2,7 +2,7 @@
 
 import { cachedFetch } from "@/lib/fetch-cache";
 import { useState, useEffect } from "react";
-import { type AppleMusicItemData, type AppleMusicItemType } from "@/lib/apple-music";
+import { itemFromLookup, type AppleMusicItemData, type AppleMusicItemType } from "@/lib/apple-music";
 import { useDebouncedValue } from "./useDebouncedValue";
 
 interface UseAppleMusicItemReturn {
@@ -49,10 +49,16 @@ export function useAppleMusicItem(
           `/api/widgets/apple-music/item/${encodeURIComponent(fetchType)}/${encodeURIComponent(fetchId)}`
         );
         const json = await res.json();
+        // Apple turns our server away at times, but answers the visitor's own browser.
+        if (res.status === 404) {
+          const direct = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(fetchId)}&country=us&limit=1`).then((r) => r.json()).catch(() => null);
+          const found = direct?.results?.[0];
+          if (found) json.data = itemFromLookup(fetchType as AppleMusicItemType, fetchId, found);
+        }
 
         if (!isMounted) return;
 
-        if (res.ok && json.data) {
+        if (json.data) {
           setData(json.data);
           setError(null);
         } else {

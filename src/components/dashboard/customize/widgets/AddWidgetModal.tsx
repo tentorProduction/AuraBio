@@ -17,6 +17,7 @@ import {
 import { isValidAppleMusicId, parseAppleMusicInput } from "@/lib/apple-music";
 import { cleanWeatherLocation, isValidWeatherLocation } from "@/lib/weather";
 import { PLATFORM_WIDGET_TYPES } from "@/lib/widget-types";
+import { useSiteStatus } from "@/components/SiteStatusProvider";
 
 interface AddWidgetModalProps {
   isOpen: boolean;
@@ -68,6 +69,7 @@ export default function AddWidgetModal({
   linkedDiscordUsername,
 }: AddWidgetModalProps) {
 
+  const { widgetsOff } = useSiteStatus();
   const [platformChoice, setPlatformChoice] = useState<string | null>(null);
   const [isPlatformDropdownOpen, setIsPlatformDropdownOpen] = useState(false);
   const [isSpotifyTypeDropdownOpen, setIsSpotifyTypeDropdownOpen] = useState(false);
@@ -109,7 +111,7 @@ export default function AddWidgetModal({
     setCustomWidgetType(null);
   };
 
-  const platformTypes = PLATFORM_WIDGET_TYPES[selectedPlatform] || [];
+  const platformTypes = (PLATFORM_WIDGET_TYPES[selectedPlatform] || []).filter((type) => !widgetsOff.includes(type));
 
   const defaultWidgetType = platformTypes[0] || "presence";
 
@@ -534,16 +536,18 @@ export default function AddWidgetModal({
 
             {isPlatformDropdownOpen && (
               <div className="absolute top-[calc(100%+6px)] left-0 right-0 p-1 bg-[#161616] border border-white/10 rounded-xl shadow-xl z-50 flex flex-col gap-0.5 max-h-[308px] overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-white/20">
-                {PLATFORMS.map((platform) => {
+                {[...PLATFORMS].sort((a, b) => Number(widgetsOff.includes(a.id)) - Number(widgetsOff.includes(b.id))).map((platform) => {
+                  const off = widgetsOff.includes(platform.id);
                   return (
                     <button
                       key={platform.id}
                       type="button"
+                      disabled={off}
                       onClick={() => {
                         setSelectedPlatform(platform.id);
                         setIsPlatformDropdownOpen(false);
                       }}
-                      className={`flex items-center justify-between px-3.5 py-2 rounded-lg text-[13px] transition-colors ${
+                      className={`flex items-center justify-between px-3.5 py-2 rounded-lg text-[13px] transition-colors disabled:pointer-events-none disabled:opacity-50 ${
                         selectedPlatform === platform.id
                           ? "bg-white/10 text-white font-normal cursor-pointer"
                           : "text-white/50 hover:bg-white/5 hover:text-white cursor-pointer"
@@ -611,7 +615,7 @@ export default function AddWidgetModal({
                         ) : platform.id === "genshin" ? (
                           <GenshinLogoIcon size={16} className="w-4 h-4 text-[#3b82f6] shrink-0" />
                         ) : null}
-                        <span>{platform.name}</span>
+                        <span>{platform.name}{off && " (soon)"}</span>
                       </div>
                       {selectedPlatform === platform.id ? (
                         <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6]" />
@@ -931,13 +935,14 @@ export default function AddWidgetModal({
                 <button
                   type="button"
                   onClick={() => setWidgetType("presence")}
-                  className={`flex-1 py-2 px-3 rounded-lg text-[12.5px] font-normal transition-all ${
+                  disabled={widgetsOff.includes("presence")}
+                  className={`disabled:pointer-events-none disabled:opacity-50 flex-1 py-2 px-3 rounded-lg text-[12.5px] font-normal transition-all ${
                     widgetType === "presence"
                       ? "bg-white/[0.08] text-white shadow-sm cursor-pointer"
                       : "text-white/40 hover:text-white/70 cursor-pointer"
                   }`}
                 >
-                  Discord Presence
+                  Discord Presence{widgetsOff.includes("presence") && " (soon)"}
                 </button>
                 <button
                   type="button"
