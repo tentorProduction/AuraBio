@@ -59,6 +59,10 @@ export function detectImageOrVideo(buffer: Buffer): DetectedType | null {
   return null;
 }
 
+export function detectPdf(buffer: Buffer): DetectedType | null {
+  return buffer.toString("latin1", 0, 5) === "%PDF-" ? { ext: "pdf", mime: "application/pdf" } : null;
+}
+
 export function detectAudio(buffer: Buffer): DetectedType | null {
   if (buffer.length < 12) return null;
 

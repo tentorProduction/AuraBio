@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import "@/lib/net-fix";
 import { getSessionUserId } from "@/lib/auth/session";
 import { uploadRateLimit, uploadPreRateLimit } from "@/lib/rate-limit";
-import { detectImageOrVideo, detectAudio } from "@/lib/media-signature";
+import { detectImageOrVideo, detectAudio, detectPdf } from "@/lib/media-signature";
 import { getUserById } from "@/lib/features/users/db";
 import { isPremiumActive } from "@/lib/premium";
 import { PREMIUM_BACKGROUND_MB, storageConfigured, storageHasRoom, storagePut } from "@/lib/storage";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     const file = formData?.get("fileToUpload");
     const assetType = formData?.get("assetType") as string;
 
-    if (!(file instanceof File) || !["avatar", "background", "banner", "favicon", "cursor", "embed", "track", "artwork", "link-icon", "badge", "template-cover"].includes(assetType)) {
+    if (!(file instanceof File) || !["avatar", "background", "banner", "favicon", "cursor", "embed", "track", "artwork", "link-icon", "badge", "template-cover", "cv"].includes(assetType)) {
       return NextResponse.json({ error: "Invalid upload parameters" }, { status: 400 });
     }
 
@@ -57,12 +57,15 @@ export async function POST(req: Request) {
 
     const head = Buffer.from(await file.slice(0, 4096).arrayBuffer());
 
-    const detected = assetType === "track" ? detectAudio(head) : detectImageOrVideo(head);
+    const detected = assetType === "track" ? detectAudio(head) : assetType === "cv" ? detectPdf(head) : detectImageOrVideo(head);
+    if (!detected && assetType === "cv") {
+      return NextResponse.json({ error: "Your CV must be a PDF." }, { status: 400 });
+    }
     if (!detected) {
       return NextResponse.json({ error: "Invalid or corrupted media file format." }, { status: 400 });
     }
 
-    if (assetType !== "track" && !detected.mime.startsWith("image/")) {
+    if (assetType !== "track" && assetType !== "cv" && !detected.mime.startsWith("image/")) {
       return NextResponse.json({ error: "Videos can't be uploaded. Use a GIF, PNG, JPG or WebP." }, { status: 400 });
     }
 

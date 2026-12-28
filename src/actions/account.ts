@@ -1,5 +1,6 @@
 "use server";
 
+import { storageDeleteOwned } from "@/lib/storage";
 import { saveSettings } from "@/lib/db/settings";
 import { revalidatePath } from "next/cache";
 import { revalidateProfile } from "@/app/[username]/profile-data";
@@ -663,6 +664,7 @@ export async function confirmDeleteAccount(): Promise<Result> {
     } catch {}
     await deleteUserDomains(victimId);
     await db.delete(schema.users).where(eq(schema.users.id, victimId));
+    await storageDeleteOwned(victimId, (user.links ?? []).map((l) => l.url).filter((url) => url.endsWith(".pdf"))).catch(() => {});
     await redis.del(deleteOtpKey(victimId));
     await redis.del(deletePwOkKey(victimId));
     await redis.del(deletePendingEmailKey(victimId));

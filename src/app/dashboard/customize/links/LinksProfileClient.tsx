@@ -11,9 +11,13 @@ import {
   DEFAULT_LINK_COLOR,
   ICONIFY_API,
   MAX_LINKS,
+  LINK_PLATFORMS,
   iconifyNameFromUrl,
+  iconifySvgUrl,
   normalizeLinkUrl,
+  platformLinkUrl,
   sanitizeProfileLink,
+  type LinkPlatform,
   type LinkVariant,
   type ProfileLink,
 } from "@/lib/links";
@@ -62,19 +66,41 @@ function VariantMock({ variant }: { variant: LinkVariant }) {
 
 function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
   const [variant, setVariant] = useState<LinkVariant>(initial?.variant ?? "small");
-  const [icon, setIcon] = useState(initial?.icon ?? "");
+  const [icon, setIcon] = useState(initial?.icon ?? iconifySvgUrl(LINK_PLATFORMS[0].icon));
   const [iconSource, setIconSource] = useState<"custom" | "iconify">(
     !initial ? "iconify" : initial.icon.startsWith(`${ICONIFY_API}/`) ? "iconify" : "custom"
   );
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [pendingPreview, setPendingPreview] = useState<string | null>(null);
-  const [title, setTitle] = useState(initial?.title ?? "");
+  const [title, setTitle] = useState(initial?.title ?? LINK_PLATFORMS[0].name);
   const [url, setUrl] = useState(initial?.url ?? "");
   const [color, setColor] = useState<string | null>(initial?.color ?? null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [platform, setPlatform] = useState<LinkPlatform | null>(initial ? null : LINK_PLATFORMS[0]);
+  const [showIcon, setShowIcon] = useState(Boolean(initial));
+  const [cv, setCv] = useState<File | null>(null);
+  const cvRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const pickPlatform = (next: LinkPlatform | null) => {
+    setPlatform(next);
+    setShowIcon(!next);
+    setIconSource("iconify");
+    setIcon(next ? iconifySvgUrl(next.icon) : "");
+    setTitle((now) => (!now.trim() || now === platform?.name ? next?.name ?? "" : now));
+    setVariant(next?.id === "cv" ? "big" : "small");
+    setCv(null);
+    setError(null);
+  };
+
+  const pickCv = (file: File | undefined) => {
+    if (!file) return;
+    const problem = !/\.pdf$/i.test(file.name) ? "Your CV must be a PDF." : file.size > 5 * 1024 * 1024 ? "Your CV must be under 5 MB." : null;
+    setCv(problem ? null : file);
+    setError(problem);
+  };
 
   const openPicker = () => {
     setPickerOpen(true);
@@ -89,13 +115,16 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
 
   const reset = () => {
     setVariant(initial?.variant ?? "small");
-    setIcon(initial?.icon ?? "");
+    setPlatform(initial ? null : LINK_PLATFORMS[0]);
+    setShowIcon(Boolean(initial));
+    setCv(null);
+    setIcon(initial?.icon ?? iconifySvgUrl(LINK_PLATFORMS[0].icon));
     setIconSource(
       !initial ? "iconify" : initial.icon.startsWith(`${ICONIFY_API}/`) ? "iconify" : "custom"
     );
     setPendingFile(null);
     revokePreview();
-    setTitle(initial?.title ?? "");
+    setTitle(initial?.title ?? LINK_PLATFORMS[0].name);
     setUrl(initial?.url ?? "");
     setColor(initial?.color ?? null);
     setError(null);
@@ -133,9 +162,20 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
       setError("Give your link a title.");
       return;
     }
-    const cleanUrl = normalizeLinkUrl(url);
+    let cleanUrl = platform ? platformLinkUrl(platform, url) : normalizeLinkUrl(url);
+    if (cv && platform?.id === "cv") {
+      setSaving(true);
+      setError(null);
+      try {
+        cleanUrl = await uploadFile(cv, "cv");
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Failed to upload your CV");
+        setSaving(false);
+        return;
+      }
+    }
     if (!cleanUrl) {
-      setError("Enter a valid URL (e.g. https://example.com).");
+      setError(platform?.id === "cv" ? "Upload a PDF or paste a link to your CV." : `Enter your ${platform ? `${platform.name} ${platform.base ? platform.id === "email" ? "address" : "username or link" : "address"}` : "link, like https://example.com"}.`);
       return;
     }
     let finalIcon = icon;
@@ -211,6 +251,67 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
             </div>
 
             <div className="flex flex-col gap-5 px-5 py-5 max-h-[70vh] overflow-y-auto custom-scrollbar">
+              {!initial && (
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-5" role="group" aria-label="Platform">
+                  {[...LINK_PLATFORMS, null].map((p) => {
+                    const on = platform === p;
+                    return (
+                      <button
+                        key={p?.id ?? "other"}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pickPlatform(p)}
+                        className={`flex h-[62px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border text-[11.5px] transition-colors ${on ? "border-[#3b82f6]/60 bg-[#111326] text-white" : "border-white/5 bg-[#141414]/70 text-white/60 hover:border-white/15 hover:text-white"}`}
+                      >
+                        <LinkIcon icon={p ? iconifySvgUrl(p.icon) : "link"} size={18} />
+                        {p?.name ?? "Other"}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {platform?.id === "cv" && (
+                <div className="flex flex-col gap-2">
+                  <input ref={cvRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => pickCv(e.target.files?.[0])} />
+                  <button
+                    type="button"
+                    onClick={() => cvRef.current?.click()}
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-3 text-[13px] text-white/70 transition-colors hover:border-white/30 hover:text-white"
+                  >
+                    <span className="truncate">{cv ? `${cv.name} (change)` : "Upload your CV, PDF up to 5 MB"}</span>
+                  </button>
+                  <p className="text-[11.5px] text-white/50">Anyone who opens your page can read it. Leave out your home address and ID numbers.</p>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="link-url" className="text-[12.5px] font-medium text-white/90">{platform?.base ? "Username or link" : platform?.id === "cv" ? "Or paste a link" : "Link"}</label>
+                <input
+                  id="link-url"
+                  type="text"
+                  value={url}
+                  maxLength={2048}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder={platform?.hint ?? "https://example.com"}
+                  autoComplete="off"
+                  className="bg-[#161616] border border-white/5 rounded-xl h-10 px-3.5 text-[13px] text-white placeholder:text-white/20 focus:outline-none focus:border-white/15 transition-colors"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="link-title" className="text-[12.5px] font-medium text-white/90">Title</label>
+                <input
+                  id="link-title"
+                  type="text"
+                  value={title}
+                  maxLength={60}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="My awesome link"
+                  className="bg-[#161616] border border-white/5 rounded-xl h-10 px-3.5 text-[13px] text-white placeholder:text-white/20 focus:outline-none focus:border-white/15 transition-colors"
+                />
+              </div>
+
               <div className="flex flex-col gap-2">
                 <span className="text-[12.5px] font-medium text-white/90">Size</span>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -237,6 +338,8 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
                 </div>
               </div>
 
+              {showIcon ? (
+                <>
               <div className="flex flex-col gap-2">
                 <span className="text-[12.5px] font-medium text-white/90">Icon</span>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -369,32 +472,6 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
                 )}
               </div>
 
-              <div className="flex flex-col gap-2">
-                <label htmlFor="link-title" className="text-[12.5px] font-medium text-white/90">Title</label>
-                <input
-                  id="link-title"
-                  type="text"
-                  value={title}
-                  maxLength={60}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="My awesome link"
-                  className="bg-[#161616] border border-white/5 rounded-xl h-10 px-3.5 text-[13px] text-white placeholder:text-white/20 focus:outline-none focus:border-white/15 transition-colors"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="link-url" className="text-[12.5px] font-medium text-white/90">URL</label>
-                <input
-                  id="link-url"
-                  type="text"
-                  value={url}
-                  maxLength={2048}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://example.com"
-                  className="bg-[#161616] border border-white/5 rounded-xl h-10 px-3.5 text-[13px] text-white placeholder:text-white/20 focus:outline-none focus:border-white/15 transition-colors"
-                />
-              </div>
-
               {iconSource === "iconify" && (
                 <div className="flex flex-col gap-2">
                   <span className="text-[12.5px] font-medium text-white/90">Color</span>
@@ -430,6 +507,12 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
                     <span className="text-[11px] font-mono text-white/35 uppercase ml-1">{color ?? "Default"}</span>
                   </div>
                 </div>
+              )}
+                </>
+              ) : (
+                <button type="button" onClick={() => setShowIcon(true)} className="w-fit cursor-pointer text-[12.5px] text-white/60 underline-offset-4 hover:text-white hover:underline">
+                  Change icon or color
+                </button>
               )}
 
               {error && <p className="text-[12px] text-red-400/80">{error}</p>}
@@ -551,7 +634,7 @@ export default function LinksProfileClient({ user, backgrounds }: { user: FullUs
                 Your links ({count}/{MAX_LINKS})
               </h2>
               <p className="text-[12.5px] font-normal text-white/40 mt-0.5">
-                Add up to {MAX_LINKS} links to your profile.
+                Instagram, TikTok, your website, your CV and more.
               </p>
             </div>
 
@@ -632,7 +715,7 @@ export default function LinksProfileClient({ user, backgrounds }: { user: FullUs
                 No links yet.
               </h3>
               <p className="text-[12.5px] font-normal text-white/35 mt-1 max-w-xs leading-relaxed">
-                Add your first link so visitors can find you elsewhere.
+                Add your socials, website or CV so visitors can find you elsewhere.
               </p>
             </div>
           )}
@@ -811,11 +894,11 @@ export default function LinksProfileClient({ user, backgrounds }: { user: FullUs
           }
         }}
         onRevert={() => {
-          const initialUrls = new Set(initialLinks.map((l) => l.icon));
+          const initialUrls = new Set(initialLinks.flatMap((l) => [l.icon, l.url]));
           const added = [
             ...new Set(
               links
-                .map((l) => l.icon)
+                .flatMap((l) => [l.icon, l.url])
                 .filter((u) => u && !initialUrls.has(u) && u.includes("cdn.aurabio.app"))
             ),
           ];

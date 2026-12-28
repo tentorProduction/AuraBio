@@ -388,11 +388,11 @@ export default function TemplatesClient() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-[20px] overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col animate-pulse">
+        <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="rounded-2xl overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col animate-pulse">
               <div className="aspect-[11/20] bg-white/[0.04]" />
-              <div className="p-4 flex flex-col gap-3">
+              <div className="p-2.5 flex flex-col gap-2.5">
                 <div className="h-3.5 w-2/3 rounded-full bg-white/[0.05]" />
                 <div className="h-2.5 w-2/5 rounded-full bg-white/[0.04]" />
                 <div className="h-9 w-full rounded-xl bg-white/[0.04] mt-1" />
@@ -411,9 +411,9 @@ export default function TemplatesClient() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
             {items.map((t) => (
-              <div key={t.id} className="rounded-[20px] overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col">
+              <div key={t.id} className="rounded-2xl overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col">
                 <button type="button" onClick={() => router.push(`/preview/${t.id}`)} aria-label={`Preview ${t.name}`} className="block w-full aspect-[11/20] bg-[#111] relative overflow-hidden cursor-pointer">
                   {t.thumbnailUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -425,10 +425,10 @@ export default function TemplatesClient() {
                     <span className="absolute top-2 left-2 text-[10px] tracking-[0.12em] uppercase bg-black/50 border border-white/10 text-white/70 px-2 py-1 rounded-full backdrop-blur">Private</span>
                   )}
                   {t.requiresPremium && (
-                    <span className="absolute top-3 right-3 text-[11px] font-medium bg-black/60 text-white px-2.5 py-1 rounded-full">Premium</span>
+                    <span className="absolute top-2 right-2 text-[10.5px] font-medium bg-black/60 text-white px-2 py-0.5 rounded-full">Premium</span>
                   )}
                 </button>
-                <div className="p-4 flex flex-col gap-3 flex-1">
+                <div className="p-2.5 flex flex-col gap-2.5 flex-1">
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium text-white truncate">{t.name}</p>
                     <div className="flex items-center gap-2.5 text-[11px] text-white/35">
@@ -437,7 +437,7 @@ export default function TemplatesClient() {
                       {t.favoriteCount ? <span className="shrink-0">♥ {t.favoriteCount}</span> : null}
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       onClick={() => toggleFav(t)}
@@ -455,7 +455,7 @@ export default function TemplatesClient() {
                         setUseTarget(t);
                       }}
                       disabled={usingId === t.id}
-                      className="flex-1 min-w-0 h-9 rounded-xl bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 disabled:opacity-50 text-white text-[12px] font-normal transition cursor-pointer border border-white/10"
+                      className="flex-1 min-w-10 h-9 rounded-xl bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 disabled:opacity-50 text-white text-[12px] font-normal transition cursor-pointer border border-white/10"
                       style={{ fontFamily: "var(--font-comfortaa)" }}
                     >
                       {usingId === t.id ? "Applying…" : "Use"}

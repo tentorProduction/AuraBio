@@ -9,7 +9,7 @@ export interface ProfileLink {
   color: string | null;
 }
 
-export const MAX_LINKS = 10;
+export const MAX_LINKS = 20;
 
 export const DEFAULT_LINK_COLOR = "#3b82f6";
 
@@ -154,11 +154,55 @@ export function normalizeLinkUrl(raw: string): string | null {
     : `https://${trimmed}`;
   try {
     const parsed = new URL(withScheme);
+    if (parsed.protocol === "mailto:") return /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(parsed.pathname) ? `mailto:${parsed.pathname}` : null;
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
     return parsed.toString();
   } catch {
     return null;
   }
+}
+
+export interface LinkPlatform {
+  id: string;
+  name: string;
+  icon: string;
+  /** What to type, and the address it is put behind. */
+  hint: string;
+  base?: string;
+}
+
+const brand = (id: string, name: string, base: string, hint = "username"): LinkPlatform => ({ id, name, icon: `simple-icons:${id}`, base, hint });
+
+/** One tap picks the icon and title, and a username is enough for the address. */
+export const LINK_PLATFORMS: LinkPlatform[] = [
+  brand("instagram", "Instagram", "https://instagram.com/"),
+  brand("tiktok", "TikTok", "https://tiktok.com/@"),
+  brand("facebook", "Facebook", "https://facebook.com/"),
+  brand("x", "X", "https://x.com/"),
+  brand("youtube", "YouTube", "https://youtube.com/@", "channel handle"),
+  brand("whatsapp", "WhatsApp", "https://wa.me/", "number with country code"),
+  { id: "website", name: "Website", icon: "lucide:globe", hint: "yourname.com" },
+  { id: "cv", name: "CV", icon: "lucide:file-text", hint: "drive.google.com/…" },
+  { id: "email", name: "Email", icon: "lucide:mail", base: "mailto:", hint: "you@example.com" },
+  brand("linkedin", "LinkedIn", "https://linkedin.com/in/"),
+  brand("telegram", "Telegram", "https://t.me/"),
+  brand("discord", "Discord", "https://discord.gg/", "invite code"),
+  brand("snapchat", "Snapchat", "https://snapchat.com/add/"),
+  brand("threads", "Threads", "https://threads.com/@"),
+  brand("github", "GitHub", "https://github.com/"),
+  brand("twitch", "Twitch", "https://twitch.tv/"),
+  brand("spotify", "Spotify", "https://open.spotify.com/user/"),
+  brand("pinterest", "Pinterest", "https://pinterest.com/"),
+  brand("reddit", "Reddit", "https://reddit.com/user/"),
+];
+
+/** A pasted link stays as it is; anything else is taken as the username. */
+export function platformLinkUrl(platform: LinkPlatform, raw: string): string | null {
+  const value = raw.trim();
+  if (!platform.base || /^[a-z][a-z0-9+.-]*:/i.test(value) || value.includes("/")) return normalizeLinkUrl(value);
+  const name = platform.id === "email" ? value : platform.id === "whatsapp" ? value.replace(/\D/g, "") : value.replace(/^@/, "");
+  if (!name || /\s/.test(name)) return null;
+  return normalizeLinkUrl(platform.base + (platform.id === "email" ? name : encodeURIComponent(name)));
 }
 
 export function sanitizeProfileLink(raw: unknown): ProfileLink | null {

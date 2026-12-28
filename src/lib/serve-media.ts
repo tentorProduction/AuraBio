@@ -23,15 +23,20 @@ export async function serveMedia(request: Request, kv: MediaStore, ctx: { waitUn
   const { value, metadata } = await kv.getWithMetadata(key, "arrayBuffer");
   if (!value) return new Response("Not found", { status: 404 });
   const size = value.byteLength;
+  const mime = metadata?.mime ?? "application/octet-stream";
+  const pdf = mime === "application/pdf";
   const headers = new Headers({
-    "content-type": metadata?.mime ?? "application/octet-stream",
+    "content-type": mime,
     "content-length": String(size),
-    "cache-control": "public, max-age=604800",
+    // A CV someone takes down must not linger.
+    "cache-control": `public, max-age=${pdf ? 300 : 604800}`,
     "accept-ranges": "bytes",
     "access-control-allow-origin": "*",
     "cross-origin-resource-policy": "cross-origin",
     "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'none'; sandbox",
+    // Some browsers refuse to open a PDF inside a sandbox.
+    "content-security-policy": pdf ? "frame-ancestors 'none'" : "default-src 'none'; sandbox",
+    ...(pdf && { "x-robots-tag": "noindex" }),
   });
   ctx.waitUntil(cache.put(cacheKey, new Response(value, { headers })));
 

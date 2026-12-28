@@ -1,6 +1,6 @@
-/** The longest side a picture is stored at. Cursors and songs are sent as they are. */
+/** The longest side a picture is stored at. Cursors, songs and CVs are sent as they are. */
 const SIDES = { avatar: 512, background: 1920, banner: 1600, embed: 1200, artwork: 800, badge: 256, "link-icon": 256, favicon: 256 };
-export type AssetType = keyof typeof SIDES | "cursor" | "track";
+export type AssetType = keyof typeof SIDES | "cursor" | "track" | "cv";
 
 /** Pictures are shrunk before they are sent, so a big photo from a phone is fine. */
 export const PICTURE_MB = 30;
@@ -16,7 +16,7 @@ async function isAnimated(file: File): Promise<boolean> {
 
 /** Makes a still picture smaller in size and in bytes. Moving pictures stay as they are, or they would stop moving. */
 async function shrink(file: File, type: AssetType): Promise<File> {
-  if (type === "cursor" || type === "track" || (await isAnimated(file))) return file;
+  if (type === "cursor" || type === "track" || type === "cv" || (await isAnimated(file))) return file;
   const picture = await createImageBitmap(file);
   const scale = Math.min(1, SIDES[type] / Math.max(picture.width, picture.height));
   const canvas = document.createElement("canvas");

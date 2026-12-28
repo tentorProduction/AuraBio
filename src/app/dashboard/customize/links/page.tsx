@@ -67,7 +67,7 @@ export default async function Page() {
             </svg>
             <h1 className="text-[20px] font-normal text-white tracking-tight">Links</h1>
           </div>
-          <p className="text-white/40 text-[13px] mt-0.5">Add up to 10 links to your profile</p>
+          <p className="text-white/40 text-[13px] mt-0.5">Your socials, website, CV and anything else</p>
         </div>
 
         <ProfileCustomizeNav />

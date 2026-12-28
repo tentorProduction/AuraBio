@@ -1801,6 +1801,10 @@ async function saveProfileLinksImpl(data: {
 
   await saveSettings(userId, setData);
 
+  // A CV that was taken off the page must not stay online.
+  const kept = new Set((sanitizedLinks as ProfileLink[]).map((l) => l.url));
+  await storageDeleteOwned(userId, (user.links ?? []).map((l) => l.url).filter((url) => url.endsWith(".pdf") && !kept.has(url))).catch(() => {});
+
   revalidatePath("/dashboard/customize/links");
   revalidatePath("/dashboard", "layout");
   await revalidateOwnProfile(userId);
