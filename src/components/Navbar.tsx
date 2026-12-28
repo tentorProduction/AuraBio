@@ -14,6 +14,7 @@ interface NavbarProps {
 const tabForPath = (pathname: string) => {
   if (pathname === '/pricing' || pathname === '/checkout') return 'Pricing';
   if (pathname === '/leaderboard' || pathname === '/dashboard/leaderboard') return 'Leaderboard';
+  if (pathname === '/download') return 'Download';
   return null;
 };
 
@@ -50,6 +51,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
       pathname === "/" ||
       pathname === "/leaderboard" ||
       pathname === "/changelog" ||
+      pathname === "/download" ||
       pathname === "/terms" ||
       pathname === "/privacy" ||
       pathname === "/copyright" ||
@@ -104,6 +106,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
     { label: 'Helpcenter', href: '/#faq' },
     { label: 'Leaderboard', href: '/leaderboard' },
     { label: 'Pricing', href: '/pricing' },
+    { label: 'Download', href: '/download' },
     ...(SITE_CONFIG.links.discord ? [{ label: 'Discord', href: SITE_CONFIG.links.discord, external: true }] : []),
   ];
 

@@ -15,6 +15,8 @@ interface ProfileLinksProps {
   iconGap?: number | null;
   iconColor?: string | null;
   textColor?: string | null;
+  /** Fills the wide link buttons; without it they are see-through. */
+  buttonColor?: string | null;
 }
 
 const ALIGN_JUSTIFY: Record<string, string> = {
@@ -32,7 +34,7 @@ function ExternalArrow({ size = 13 }: { size?: number }) {
   );
 }
 
-export default function ProfileLinks({ links, titleStyle, showTooltip = true, alignment, socialBackground, borderRadius, iconSize, iconGap, iconColor, textColor }: ProfileLinksProps) {
+export default function ProfileLinks({ links, titleStyle, showTooltip = true, alignment, socialBackground, borderRadius, iconSize, iconGap, iconColor, textColor, buttonColor }: ProfileLinksProps) {
   const items = (links ?? []).filter((l) => l && l.url && l.title);
   if (items.length === 0) return null;
 
@@ -41,7 +43,7 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
   const radius = typeof borderRadius === "number" && Number.isFinite(borderRadius) ? Math.min(32, Math.max(0, borderRadius)) : 16;
   const size = typeof iconSize === "number" && Number.isFinite(iconSize) ? Math.min(32, Math.max(12, iconSize)) : 17;
   const gap = typeof iconGap === "number" && Number.isFinite(iconGap) ? Math.min(24, Math.max(0, iconGap)) : 10;
-  const iconBox = social ? Math.round(size * 1.8 + 13) : size + 4;
+  const iconBox = social || buttonColor ? Math.round(size * 1.8 + 13) : size + 4;
   const rowIconBox = social ? Math.round(size * 1.1 + 17) : size + 4;
 
   const tooltip = (title: string) =>
@@ -59,7 +61,8 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
   return (
     <div className={`w-full flex flex-wrap items-stretch ${justify}`} style={{ gap: `${gap}px` }}>
       {items.map((link) => {
-        const color = link.color ?? (link.variant === "big" ? iconColor ?? null : null);
+        // On solid buttons every icon takes the button's text colour, so none can vanish into it.
+        const color = buttonColor ? textColor ?? null : link.color ?? (link.variant === "big" ? iconColor ?? null : null);
         return link.variant === "small" ? (
           <a
             key={link.id}
@@ -68,7 +71,7 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
             rel="noopener noreferrer"
             aria-label={link.title}
             className={`group relative flex shrink-0 items-center justify-center border cursor-pointer ${social ? "border-white/10 bg-white/[0.04] text-white/80" : "border-transparent bg-transparent text-white/80"}`}
-            style={{ borderRadius: radius, width: iconBox, height: iconBox }}
+            style={{ borderRadius: radius, width: iconBox, height: iconBox, backgroundColor: buttonColor ?? undefined, color: buttonColor ? textColor ?? undefined : undefined }}
           >
             {tooltip(link.title)}
             <LinkIcon icon={link.icon} size={size} color={color} />
@@ -79,8 +82,8 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex basis-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 cursor-pointer"
-            style={{ borderRadius: radius }}
+            className={`group relative flex basis-full items-center gap-3 rounded-2xl border px-4 py-3 cursor-pointer ${buttonColor ? "min-h-[3.5rem] border-transparent shadow-sm transition-transform hover:scale-[1.015]" : "border-white/10 bg-white/[0.04]"}`}
+            style={{ borderRadius: radius, backgroundColor: buttonColor ?? undefined, color: buttonColor ? textColor ?? undefined : undefined }}
           >
             {tooltip(link.title)}
             <span
@@ -90,12 +93,13 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
               <LinkIcon icon={link.icon} size={size} color={color} />
             </span>
             <span
-              className="min-w-0 flex-1 truncate text-[13.5px] font-normal text-white/90 tracking-tight"
+              className={`min-w-0 flex-1 truncate text-[13.5px] text-white/90 tracking-tight ${buttonColor ? "text-center font-semibold" : "font-normal"}`}
               style={textColor ? { ...titleStyle, color: textColor } : titleStyle}
             >
               {link.title}
             </span>
-            <ExternalArrow />
+            {/* Balances the icon on the left so the label sits in the true middle. */}
+            {buttonColor ? <span aria-hidden className="shrink-0" style={{ width: rowIconBox }} /> : <ExternalArrow />}
           </a>
         );
       })}

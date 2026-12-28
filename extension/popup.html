@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AuraBio</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <section id="welcome" hidden>
+      <img src="icon-96.png" alt="" width="48" height="48" />
+      <h1>Show what you play</h1>
+      <p>Your AuraBio page shows the video or song that plays in this browser.</p>
+      <button id="connect">Connect to AuraBio</button>
+    </section>
+    <section id="waiting" hidden>
+      <h1>Say yes in the new tab</h1>
+      <p>Check that the page shows this same code.</p>
+      <strong id="code"></strong>
+      <button id="cancel" class="quiet">Cancel</button>
+    </section>
+    <section id="main" hidden>
+      <a id="page" target="_blank" rel="noopener"></a>
+      <div class="now" aria-live="polite">
+        <span>On your page now</span>
+        <strong id="title"></strong>
+        <span id="detail"></span>
+      </div>
+      <p id="problem" role="alert"></p>
+      <button id="pause"></button>
+      <h2>Settings</h2>
+      <label>Show titles <input id="titles" type="checkbox" role="switch" /></label>
+      <h2>Sites</h2>
+      <div id="sites"></div>
+      <button id="disconnect" class="quiet">Disconnect</button>
+    </section>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

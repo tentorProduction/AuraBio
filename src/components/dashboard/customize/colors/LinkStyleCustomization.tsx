@@ -9,13 +9,23 @@ interface LinkStyleCustomizationProps {
   setIconColor: (val: string | null) => void;
   textColor: string | null;
   setTextColor: (val: string | null) => void;
+  buttonColor: string | null;
+  setButtonColor: (val: string | null) => void;
   onReset?: () => void;
 }
 
-export default function LinkStyleCustomization({ iconColor, setIconColor, textColor, setTextColor, onReset }: LinkStyleCustomizationProps) {
+export default function LinkStyleCustomization({ iconColor, setIconColor, textColor, setTextColor, buttonColor, setButtonColor, onReset }: LinkStyleCustomizationProps) {
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   const rows = [
+    {
+      key: "button",
+      label: "Button",
+      hint: "Fills your big link buttons and social icons.",
+      value: buttonColor,
+      setValue: setButtonColor,
+      icon: <rect x="3" y="7" width="18" height="10" rx="5" />,
+    },
     {
       key: "icon",
       label: "Icon",
@@ -46,7 +56,7 @@ export default function LinkStyleCustomization({ iconColor, setIconColor, textCo
               </svg>
               <h2 className="text-white font-normal text-[16px] tracking-tight">Link Styling</h2>
             </div>
-            <p className="text-white/40 text-[13px] mt-0.5">Icon and text colors for your big links</p>
+            <p className="text-white/40 text-[13px] mt-0.5">Button, icon and text colors for your links</p>
           </div>
           {onReset && <ResetButton onClick={onReset} />}
         </div>
@@ -80,6 +90,11 @@ export default function LinkStyleCustomization({ iconColor, setIconColor, textCo
                     <label className="text-[12.5px] font-medium text-white/90">Color Hex</label>
                     <ColorPickerInput value={row.value ?? "#ffffff"} onChange={(v) => row.setValue(v.toLowerCase())} />
                     <p className="text-[11px] text-white/40 mt-1">{row.hint}</p>
+                    {row.key === "button" && row.value && (
+                      <button type="button" onClick={() => row.setValue(null)} className="self-start text-[12px] text-white/60 underline underline-offset-4 hover:text-white cursor-pointer">
+                        Make buttons see-through
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

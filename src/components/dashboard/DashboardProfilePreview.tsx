@@ -310,6 +310,7 @@ export default function DashboardProfilePreview({ user, overrides = {}, equipped
       linksIconGap={deferredOverrides.linksIconGap ?? user?.linksIconGap ?? 10}
       linksIconColor={deferredOverrides.linksIconColor !== undefined ? deferredOverrides.linksIconColor : user?.linksIconColor ?? null}
       linksTextColor={deferredOverrides.linksTextColor !== undefined ? deferredOverrides.linksTextColor : user?.linksTextColor ?? null}
+      linksButtonColor={deferredOverrides.linksButtonColor !== undefined ? deferredOverrides.linksButtonColor : user?.linksButtonColor ?? null}
     />
   );
 }

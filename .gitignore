@@ -59,3 +59,6 @@ GRAPHIC
 /dist/
 .vinext/
 .cloudflare/
+
+# Windows app build files
+/desktop/build/

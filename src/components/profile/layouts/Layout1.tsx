@@ -303,6 +303,7 @@ const Layout1 = ({
   linksIconGap,
   linksIconColor = null,
   linksTextColor = null,
+  linksButtonColor = null,
   linksFont,
   linksFontSize,
   linksFontWeight,
@@ -532,8 +533,15 @@ const Layout1 = ({
   const customSections = (profileSections ?? []).filter(
     (section) => section && section.title.trim().length > 0 && section.categories.length > 0
   );
+  // A title with nothing below it looks broken: small links, for one, sit in the card instead.
+  const sectionHasContent = ({ categories, bio: text, description }: (typeof customSections)[number]) =>
+    Boolean(description?.trim()) ||
+    (categories.includes("bio") && Boolean(text?.trim())) ||
+    (categories.includes("links") && bigLinks.length > 0) ||
+    (categories.includes("widgets") && hasOutsideWidgets) ||
+    (categories.includes("music") && hasMusic);
   const linksInSections = customSections.some((section) => section.categories.includes("links"));
-  const widgetsInSections = customSections.some((section) => section.categories.includes("widgets"));
+  const widgetsInSections = customSections.some((section) => section.categories.includes("widgets")) || widgets.some((w) => w.type === "live-activity");
   const aboutVisible = false;
   const linksScreenVisible = false;
   const linksAboveAbout = linksSectionPosition === "above";
@@ -804,13 +812,13 @@ useEffect(() => {
 
   const smallLinksSection = smallLinks.length > 0 ? (
     <div className="w-full px-6 pt-2">
-      <ProfileLinks links={smallLinks} titleStyle={linkTitleStyle} showTooltip={showLinksTooltip} alignment={linksAlignment} socialBackground={linksSocialBackground} borderRadius={linksBorderRadius} iconSize={linksIconSize} iconGap={linksIconGap} />
+      <ProfileLinks links={smallLinks} titleStyle={linkTitleStyle} showTooltip={showLinksTooltip} alignment={linksAlignment} socialBackground={linksSocialBackground} borderRadius={linksBorderRadius} iconSize={linksIconSize} iconGap={linksIconGap} buttonColor={linksButtonColor} textColor={linksTextColor} />
     </div>
   ) : null;
 
   const bigLinksSection = bigLinks.length > 0 ? (
     <div className="w-full mt-3">
-      <ProfileLinks links={bigLinks} titleStyle={linkTitleStyle} showTooltip={showLinksTooltip} alignment={linksAlignment} socialBackground={linksSocialBackground} borderRadius={linksBorderRadius} iconSize={linksIconSize} iconGap={linksIconGap} iconColor={linksIconColor} textColor={linksTextColor} />
+      <ProfileLinks links={bigLinks} titleStyle={linkTitleStyle} showTooltip={showLinksTooltip} alignment={linksAlignment} socialBackground={linksSocialBackground} borderRadius={linksBorderRadius} iconSize={linksIconSize} iconGap={linksIconGap} iconColor={linksIconColor} textColor={linksTextColor} buttonColor={linksButtonColor} />
     </div>
   ) : null;
 
@@ -1195,7 +1203,7 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
         </CardEffect>
 
         {!sectioned &&
-          customSections.map((section) => (
+          customSections.filter(sectionHasContent).map((section) => (
             <div
               key={section.id}
               className="w-full flex justify-center px-4 sm:px-6 mt-10"

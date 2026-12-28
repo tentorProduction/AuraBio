@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "AuraBio Live Activity",
+  "version": "1.0.0",
+  "description": "Shows the video or song you play on your AuraBio page.",
+  "icons": { "48": "icon-48.png", "96": "icon-96.png" },
+  "action": { "default_popup": "popup.html", "default_title": "AuraBio" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://aurabio.app/*",
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*",
+    "https://open.spotify.com/*",
+    "https://soundcloud.com/*",
+    "https://www.twitch.tv/*",
+    "https://www.netflix.com/*",
+    "https://www.primevideo.com/*",
+    "https://www.crunchyroll.com/*"
+  ],
+  "incognito": "not_allowed",
+  "minimum_chrome_version": "110"
+}

@@ -1,38 +1,38 @@
 import { sql } from "drizzle-orm";
 
 export const PREMIUM_PLAN = {
-  USD: { symbol: "$", display: "4.99", amount: 499, label: "USD $" },
-  INR: { symbol: "₹", display: "449", amount: 44900, label: "INR ₹" },
+  USD: { symbol: "$", display: "4.49", amount: 449, label: "USD $" },
+  INR: { symbol: "₹", display: "404", amount: 40400, label: "INR ₹" },
 } as const;
 
 export const IMAGE_HOST_PLAN = {
-  USD: { symbol: "$", display: "2.99", amount: 299, label: "USD $" },
-  INR: { symbol: "₹", display: "249", amount: 24900, label: "INR ₹" },
+  USD: { symbol: "$", display: "2.69", amount: 269, label: "USD $" },
+  INR: { symbol: "₹", display: "224", amount: 22400, label: "INR ₹" },
 } as const;
 
 export const VERIFIED_PLAN = {
-  USD: { symbol: "$", display: "7.99", amount: 799, label: "USD $" },
-  INR: { symbol: "₹", display: "849", amount: 84900, label: "INR ₹" },
+  USD: { symbol: "$", display: "7.19", amount: 719, label: "USD $" },
+  INR: { symbol: "₹", display: "764", amount: 76400, label: "INR ₹" },
 } as const;
 
 export const DONATOR_PLAN = {
-  USD: { symbol: "$", display: "3.99", amount: 399, label: "USD $" },
-  INR: { symbol: "₹", display: "349", amount: 34900, label: "INR ₹" },
+  USD: { symbol: "$", display: "3.59", amount: 359, label: "USD $" },
+  INR: { symbol: "₹", display: "314", amount: 31400, label: "INR ₹" },
 } as const;
 
 export const BADGE_TOKEN_PLAN = {
-  USD: { symbol: "$", display: "1.99", amount: 199, label: "USD $" },
-  INR: { symbol: "₹", display: "149", amount: 14900, label: "INR ₹" },
+  USD: { symbol: "$", display: "1.79", amount: 179, label: "USD $" },
+  INR: { symbol: "₹", display: "134", amount: 13400, label: "INR ₹" },
 } as const;
 
 export const ALIAS_TOKEN_PLAN = {
-  USD: { symbol: "$", display: "1.49", amount: 149, label: "USD $" },
-  INR: { symbol: "₹", display: "120", amount: 12000, label: "INR ₹" },
+  USD: { symbol: "$", display: "1.34", amount: 134, label: "USD $" },
+  INR: { symbol: "₹", display: "108", amount: 10800, label: "INR ₹" },
 } as const;
 
 export const DOMAIN_TOKEN_PLAN = {
-  USD: { symbol: "$", display: "0.99", amount: 99, label: "USD $" },
-  INR: { symbol: "₹", display: "90", amount: 9000, label: "INR ₹" },
+  USD: { symbol: "$", display: "0.89", amount: 89, label: "USD $" },
+  INR: { symbol: "₹", display: "81", amount: 8100, label: "INR ₹" },
 } as const;
 
 export const PREMIUM_PLAN_TAG = "premium_lifetime";

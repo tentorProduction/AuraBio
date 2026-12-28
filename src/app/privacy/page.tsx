@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
       <LegalLayout
         eyebrow="Legal"
         title="Privacy Policy"
-        updated="December 22, 2026"
+        updated="December 28, 2026"
         intro="This policy explains what information AuraBio handles, why we need it and what you can do about it."
       >
         <LegalSection heading="1. Information we collect">
@@ -32,6 +32,9 @@ export default async function PrivacyPage() {
           </p>
           <p>
             <strong>Activity:</strong> page views, likes, comments and totals by device type and country.
+          </p>
+          <p>
+            <strong>Live activity (optional):</strong> if you connect the Windows app or browser extension, it sends the name of the app, game, song or video you chose to share. Your page shows it to anyone. We keep only the latest one, and it stops showing within five minutes of the last update.
           </p>
           <p>
             <strong>Messages:</strong> anything you send to our support address.
@@ -70,7 +73,7 @@ export default async function PrivacyPage() {
 
         <LegalSection heading="7. Your choices">
           <p>
-            You can edit or remove page content, disconnect Discord, change your password and manage passkeys from your dashboard. To request access to or a copy of your data, email support@aurabio.app.
+            You can edit or remove page content, disconnect Discord, remove live activity devices, change your password and manage passkeys from your dashboard. To request access to or a copy of your data, email support@aurabio.app.
           </p>
         </LegalSection>
 

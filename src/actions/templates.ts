@@ -253,21 +253,21 @@ export async function listTemplates(opts?: { q?: string; sort?: "newest" | "popu
   let baseWhere: ReturnType<typeof sql>;
   if (tab === "mine") {
     baseWhere = q
-      ? sql`${schema.templates.userId} = ${viewerId} AND ${schema.templates.name} LIKE ${`%${q}%`}`
+      ? sql`${schema.templates.userId} = ${viewerId} AND instr(lower(${schema.templates.name}), lower(${q})) > 0`
       : sql`${schema.templates.userId} = ${viewerId}`;
   } else if (tab === "favorites") {
     baseWhere = q
-      ? sql`${schema.templates.isPublic} = true AND ${schema.templates.name} LIKE ${`%${q}%`}`
+      ? sql`${schema.templates.isPublic} = true AND instr(lower(${schema.templates.name}), lower(${q})) > 0`
       : sql`${schema.templates.isPublic} = true`;
   } else {
     baseWhere = q
-      ? sql`${schema.templates.isPublic} = true AND ${schema.templates.name} LIKE ${`%${q}%`}`
+      ? sql`${schema.templates.isPublic} = true AND instr(lower(${schema.templates.name}), lower(${q})) > 0`
       : sql`${schema.templates.isPublic} = true`;
   }
 
   if (tab === "favorites" && viewerId) {
     const favWhere = q
-      ? sql`${schema.templateFavorites.userId} = ${viewerId} AND ${schema.templates.name} LIKE ${`%${q}%`}`
+      ? sql`${schema.templateFavorites.userId} = ${viewerId} AND instr(lower(${schema.templates.name}), lower(${q})) > 0`
       : sql`${schema.templateFavorites.userId} = ${viewerId}`;
 
     const [{ c: favTotalRaw }] = await db

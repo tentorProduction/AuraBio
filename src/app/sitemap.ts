@@ -21,6 +21,12 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
     priority: 0.9,
   },
   {
+    url: `${SITE_CONFIG.url}/download`,
+    lastModified: new Date("2026-12-28T00:00:00.000Z"),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
     url: `${SITE_CONFIG.url}/leaderboard`,
     lastModified: SITE_LAST_UPDATED,
     changeFrequency: "daily",

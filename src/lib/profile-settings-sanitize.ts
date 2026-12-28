@@ -146,6 +146,7 @@ const COLOR_FIELDS = new Set([
   "widgetCardColor",
   "linksIconColor",
   "linksTextColor",
+  "linksButtonColor",
 ]);
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;

@@ -15,6 +15,13 @@
       "when": 1798383358550,
       "tag": "0001_template_names",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798442642392,
+      "tag": "0002_activity_devices",
+      "breakpoints": true
     }
   ]
 }

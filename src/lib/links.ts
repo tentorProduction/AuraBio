@@ -96,6 +96,7 @@ const BRAND_COLORS: Record<string, string> = {
   "simple-icons:medium": "#FFFFFF",
   "simple-icons:valorant": "#FF4655",
   "simple-icons:kick": "#53FC18",
+  "simple-icons:netflix": "#E50914",
 };
 
 export function brandColorFor(name: string): string {

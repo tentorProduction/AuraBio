@@ -366,7 +366,19 @@ export const templateFavoritesRelations = relations(templateFavorites, ({ one })
   template: one(templates, { fields: [templateFavorites.templateId], references: [templates.id] }),
 }))
 
+/** PCs and browsers that may set the "doing now" card. Only the hash of each device's key is kept. */
+export const activityDevices = sqliteTable('activity_devices', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash', { length: 64 }).notNull().unique(),
+  source: text('source', { enum: ['pc', 'web'] }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).default(now).notNull(),
+}, (table) => ({
+  userIdx: index('activity_devices_user_idx').on(table.userId),
+}))
+
 export const schema = {
+  activityDevices,
   users,
   userSettings,
   templates,

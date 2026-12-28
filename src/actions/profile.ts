@@ -583,6 +583,7 @@ async function updateColorsProfileImpl(data: {
   badgeMonochromeColor?: string | null;
   linksIconColor?: string | null;
   linksTextColor?: string | null;
+  linksButtonColor?: string | null;
 }) {
   const userId = await getSessionUserId();
   
@@ -613,6 +614,7 @@ async function updateColorsProfileImpl(data: {
   if (data.badgeMonochromeColor !== undefined) setData.badgeMonochromeColor = data.badgeMonochromeColor?.slice(0, 32) ?? null;
   if (data.linksIconColor !== undefined) setData.linksIconColor = data.linksIconColor?.toLowerCase() ?? null;
   if (data.linksTextColor !== undefined) setData.linksTextColor = data.linksTextColor?.toLowerCase() ?? null;
+  if (data.linksButtonColor !== undefined) setData.linksButtonColor = data.linksButtonColor?.toLowerCase() ?? null;
 
   sanitizeProfileSettings(setData);
 

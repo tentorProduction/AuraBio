@@ -28,6 +28,7 @@ const COLS: { title: string; links: FootLink[] }[] = [
     title: "Resources",
     links: [
       { label: "FAQ", href: "/#faq" },
+      { label: "Download", href: "/download" },
       { label: "Changelog", href: "/changelog" },
     ],
   },

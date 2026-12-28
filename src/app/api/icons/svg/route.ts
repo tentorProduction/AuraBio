@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getClientIp } from "@/lib/server/security/ip";
 import { checkRateLimit, ipBucket } from "@/lib/rate-limit";
 import { ICONIFY_API, brandColorFor, normalizeColorParam } from "@/lib/links";
+import { withWidgetCache } from "@/lib/widget-cache";
 import { sanitizeSvg } from "@/lib/server/security/svg-sanitize";
 
 const ICON_NAME_RE = /^[a-z0-9]+[a-z0-9-]*:[a-z0-9][a-z0-9-:]*$/i;
@@ -25,25 +26,27 @@ export async function GET(req: Request) {
 
   const tint = normalizeColorParam(searchParams.get("color"));
   const [prefix, ...rest] = name.split(":");
-  let upstream: Response;
+  let status = 200;
+  let raw: string | null;
   try {
-    upstream = await fetch(`${ICONIFY_API}/${prefix}/${rest.join(":")}.svg`, {
-      next: { revalidate: 86400 },
-      signal: AbortSignal.timeout(30_000),
-    });
+    // Kept for a month: the icon service refuses busy servers.
+    raw = await withWidgetCache(`icon:${name.toLowerCase()}`, async () => {
+      const upstream = await fetch(`${ICONIFY_API}/${prefix}/${rest.join(":")}.svg`, { signal: AbortSignal.timeout(30_000) });
+      status = upstream.status;
+      return upstream.ok ? (await upstream.text()).slice(0, MAX_SVG_BYTES + 1) : null;
+    }, 30 * 86400);
   } catch (e) {
     console.error("[icons/svg] upstream fetch failed:", name, e);
     return new NextResponse("Not found", { status: 502 });
   }
-  if (upstream.status === 404) {
+  if (status === 404) {
     return new NextResponse("Not found", { status: 404 });
   }
-  if (!upstream.ok) {
-    console.error("[icons/svg] upstream status:", name, upstream.status);
+  if (status !== 200) {
+    console.error("[icons/svg] upstream status:", name, status);
     return new NextResponse("Not found", { status: 502 });
   }
 
-  const raw = await upstream.text();
   if (!raw || raw.length > MAX_SVG_BYTES) {
     console.error("[icons/svg] invalid body:", name);
     return new NextResponse("Invalid icon", { status: 502 });

@@ -21,6 +21,9 @@ const MAX_UNVERIFIED_PER_IP = 2
 
 export async function register(input: RegisterInput) {
   try {
+    // With Clerk on, it is the only way in: it is what turns away throwaway email addresses.
+    if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return { error: 'Please sign up from the sign up page.' }
+
     const { username, email, password, turnstileToken } = input
 
     const usernameError = validateUsername(username)

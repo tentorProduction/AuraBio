@@ -221,6 +221,7 @@ export type Settings = {
   linksIconGap: number | null;
   linksIconColor: string | null;
   linksTextColor: string | null;
+  linksButtonColor: string | null;
   widgets: Array<{
     id: string;
     platform: string;
@@ -536,6 +537,7 @@ export const SETTING_DEFAULTS: Settings = {
   linksIconGap: 10,
   linksIconColor: null,
   linksTextColor: null,
+  linksButtonColor: null,
   widgets: [],
   links: [],
 };

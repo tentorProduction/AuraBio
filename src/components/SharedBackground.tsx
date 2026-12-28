@@ -1,31 +1,13 @@
 "use client";
 
-import ColorBends from "./effects/ColorBends";
+import Grainient from "@/components/reactbits/Grainient";
 
-const SharedBackground = () => {
-  return (
-    <div
-      className="fixed left-0 right-0 top-0 z-0 h-screen w-full pointer-events-none"
-      style={{ height: "100lvh" }}
-    >
-      <ColorBends
-        colors={["#3b82f6", "#000000", "#7cc0ff"]}
-        rotation={90}
-        speed={0.15}
-        scale={1}
-        frequency={1}
-        warpStrength={1}
-        mouseInfluence={0.8}
-        noise={0.1}
-        parallax={0.5}
-        iterations={1}
-        intensity={0.4}
-        bandWidth={6}
-        maxPixelRatio={1.25}
-        transparent
-      />
-    </div>
-  );
-};
+/** The same blue gradient as the home page, behind sign-in, account and utility pages. */
+const SharedBackground = () => (
+  <div aria-hidden className="fixed inset-x-0 top-0 z-0 h-[100lvh] w-full pointer-events-none">
+    <Grainient colors={["#0b1437", "#1e3a8a", "#1d4ed8", "#2563eb", "#38bdf8"]} speed={0.5} />
+    <div className="absolute inset-0 bg-[#060c28]/50" />
+  </div>
+);
 
 export default SharedBackground;

@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #5a74c8 transparent; }
+body { width: 320px; margin: 0; color: #fff; background: linear-gradient(165deg, #1d4ed8, #12225c 38%, #0b1437); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+section { display: flex; flex-direction: column; padding: 22px; }
+h1 { margin: 14px 0 0; font-size: 21px; line-height: 1.2; }
+#waiting h1 { margin-top: 0; }
+h2 { margin: 18px 0 4px; font-size: 14px; }
+p { margin: 8px 0 18px; color: #c7d2fe; }
+#problem { margin: 0; color: #fca5a5; font-size: 12.5px; }
+#problem:not(:empty) { margin-top: 10px; }
+#code { margin-bottom: 18px; font-size: 32px; letter-spacing: 0.06em; }
+a { overflow: hidden; color: #c7d2fe; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+button { margin-top: 12px; padding: 11px; border: 0; border-radius: 12px; color: #fff; background: #2563eb; font: inherit; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; }
+button:hover { background: #1d4ed8; }
+button:active { transform: scale(0.97); }
+.quiet { background: #1c2b66; }
+.quiet:hover { background: #24367d; }
+.quiet:last-child { margin-top: 18px; }
+#waiting .quiet { margin-top: 0; }
+:focus-visible { outline: 2px solid #bae6fd; outline-offset: 2px; }
+.now { display: flex; min-height: 104px; flex-direction: column; justify-content: center; margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: rgb(6 12 40 / 0.4); }
+.now span { overflow: hidden; color: #c7d2fe; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.now strong { font-size: 19px; }
+label { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; cursor: pointer; }
+input { position: relative; width: 38px; height: 22px; margin: 0; appearance: none; border-radius: 11px; background: #33427f; cursor: pointer; transition: background-color 160ms ease; }
+input::after { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; content: ""; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+input:checked { background: #38bdf8; }
+input:checked::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

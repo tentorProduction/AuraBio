@@ -11,6 +11,7 @@ import { applyTemplateStyle } from '@/lib/template-style'
 import { CURSOR_HOTSPOT } from '@/lib/cursor'
 import { formatTabTitle, isAllowedOgImage } from '@/lib/og'
 import { getProfileRows } from './profile-data'
+import { hasActivityDevice } from '@/lib/server/activity'
 import { normalizeProfileSections } from '@/lib/profile-sections'
 
 export default async function ProfileView({
@@ -46,11 +47,20 @@ export default async function ProfileView({
 
   const selectedEffect = getEffectByUrl(user.profileEffectUrl);
 
-  const [equippedBadges, storedBackgrounds, customBadges] = await Promise.all([
+  const [equippedBadges, storedBackgrounds, customBadges, liveActivity] = await Promise.all([
     getEquippedBadgeIds(user.id),
     getUserBackgrounds(user.id),
     getCustomBadges(user.id),
+    !isStatic && hasActivityDevice(user.id),
   ]);
+
+  // The live card shows even when the page has no section for widgets.
+  const profileSections = normalizeProfileSections(user.profileSections)
+  const showWidgets = profileSections.some((section) => section.categories.includes('widgets'))
+  const widgets = [
+    ...(liveActivity ? [{ id: 'live-activity', platform: 'aurabio', type: 'live-activity', targetId: String(user.id), useLinked: false, enabled: true }] : []),
+    ...(showWidgets ? user.widgets ?? [] : []),
+  ]
 
   const cursorUrl = isAllowedOgImage(user.cursorUrl) ? user.cursorUrl : null
   const cursorValue = cursorUrl
@@ -298,7 +308,7 @@ export default async function ProfileView({
         linksSectionTitle={user.linksSectionTitle ?? undefined}
         linksSectionDescription={user.linksSectionDescription ?? undefined}
         linksSectionPosition={user.linksSectionPosition ?? undefined}
-        profileSections={normalizeProfileSections(user.profileSections)}
+        profileSections={profileSections}
         widgetsSectionEnabled={user.widgetsSectionEnabled ?? undefined}
         contentAlignment={user.contentAlignment ?? undefined}
         avatarPlacement={user.avatarPlacement ?? undefined}
@@ -309,7 +319,7 @@ export default async function ProfileView({
         viewsPlacement={user.viewsPlacement ?? undefined}
         feedbackPlacement={user.feedbackPlacement ?? undefined}
         detailLayout={user.detailLayout}
-        widgets={user.widgets ?? undefined}
+        widgets={widgets}
         links={(user.links as import("@/lib/links").ProfileLink[] | null) ?? undefined}
         linksAlignment={user.linksAlignment ?? undefined}
         linksSocialBackground={user.linksSocialBackground ?? undefined}
@@ -318,6 +328,7 @@ export default async function ProfileView({
         linksIconGap={user.linksIconGap ?? undefined}
         linksIconColor={user.linksIconColor ?? null}
         linksTextColor={user.linksTextColor ?? null}
+        linksButtonColor={user.linksButtonColor ?? null}
         linksFont={user.linksFont ?? undefined}
         linksFontSize={user.linksFontSize ?? undefined}
         linksFontWeight={user.linksFontWeight ?? undefined}

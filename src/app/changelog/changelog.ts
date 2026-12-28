@@ -5,5 +5,6 @@ export const CHANGELOG = `# AuraBio
 
 ## What's new
 
+- **Live activity.** Show the app, game, song or video you have open. Get the [Windows app or browser extension](/download).
 - **New look.** A brighter blue home page.
 `;

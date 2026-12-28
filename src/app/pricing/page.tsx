@@ -9,7 +9,7 @@ import JsonLd from "@/components/seo/JsonLd";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Free forever for the core features. Premium is $4.99 once - lifetime access, no subscriptions. Compare plans on aurabio.app.",
+    "Free forever for the core features. Premium is $4.49 once - lifetime access, no subscriptions. Compare plans on aurabio.app.",
   alternates: {
     canonical: "/pricing",
   },

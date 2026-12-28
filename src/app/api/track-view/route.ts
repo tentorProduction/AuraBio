@@ -4,12 +4,12 @@ import { createHash } from 'crypto';
 import { decrypt } from '@/lib/server/security/jwt';
 import { getClientIp, ipDedupKey } from '@/lib/server/security/ip';
 import { viewTrackRateLimit } from '@/lib/rate-limit';
-import { verifyTurnstileToken } from '@/lib/server/security/turnstile';
 import { SITE_CONFIG } from '@/lib/config';
 import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
 
-const VIEW_DEDUP_TTL_SECONDS = 60 * 60 * 24 * 7;
+// The same visitor counts once a day. Bots are held off by the user agent, origin and per-address limits.
+const VIEW_DEDUP_TTL_SECONDS = 60 * 60 * 24;
 
 const SITE_ORIGIN = new URL(SITE_CONFIG.url).origin;
 
@@ -68,8 +68,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unsupported Media Type' }, { status: 415 });
     }
 
-    const body = await request.json();
-    const { profileId, fingerprint, turnstileToken } = body;
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
+    const { profileId, fingerprint } = body;
 
     if (!profileId || typeof profileId !== 'number' || !Number.isInteger(profileId) || profileId < 1) {
       return NextResponse.json({ error: 'Invalid profileId' }, { status: 400 });
@@ -137,15 +140,6 @@ export async function POST(request: NextRequest) {
     if (viewerId !== null) probeKeys.push(userKey);
     if (await redis.exists(...probeKeys)) {
       return NextResponse.json({ success: true, message: 'Already viewed recently' });
-    }
-
-    if (process.env.TURNSTILE_SECRET_KEY) {
-      if (typeof turnstileToken !== 'string' || turnstileToken.length === 0) {
-        return NextResponse.json({ success: true, message: 'Ignored' });
-      }
-      if (!(await verifyTurnstileToken(turnstileToken, ip))) {
-        return NextResponse.json({ success: true, message: 'Ignored' });
-      }
     }
 
     const counted = await redis.trackView({

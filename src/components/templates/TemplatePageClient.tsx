@@ -143,7 +143,7 @@ export default function TemplatePageClient({ template, isAuthenticated }: Templa
                   type="button"
                   onClick={() => setLightboxOpen(true)}
                   aria-label={`Preview ${template.name}`}
-                  className="group relative block w-full aspect-[16/10] rounded-[14px] overflow-hidden bg-[#0c0c0c] cursor-zoom-in transition-opacity duration-300 hover:opacity-90"
+                  className="group relative block w-full max-w-[20rem] mx-auto aspect-[11/20] rounded-[14px] overflow-hidden bg-[#0c0c0c] cursor-zoom-in transition-opacity duration-300 hover:opacity-90"
                 >
                   {template.thumbnailUrl ? (
                     <Image

@@ -8,7 +8,7 @@ import TopFade from "@/components/ui/top-fade";
 import FaqShowcase from "@/components/home/FaqShowcase";
 import PlanShowcase from "@/components/home/PlanShowcase";
 import ClaimBar from "@/components/home/ClaimBar";
-import HeroPreview, { AURAS, type Aura } from "@/components/home/HeroPreview";
+import Hero from "@/components/home/Hero";
 import Meteors from "@/components/home/Meteors";
 
 const Grainient = dynamic(() => import("@/components/reactbits/Grainient"), { ssr: false });
@@ -17,7 +17,6 @@ const LinksShowcase = dynamic(() => import("@/components/home/LinksShowcase"), {
 
 export default function Home() {
   const [username, setUsername] = useState("");
-  const [aura, setAura] = useState<Aura>(AURAS[0]);
 
   return (
     <main className="home-bright min-h-screen relative overflow-x-clip">
@@ -37,42 +36,7 @@ export default function Home() {
       <TopFade />
       <Navbar />
 
-      <section className="relative z-10 mx-auto grid min-h-[100svh] w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 sm:px-6 pt-32 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pt-28">
-        <div className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
-          <h1 className="hero-in text-[clamp(2.25rem,9vw,4.25rem)] lg:text-[clamp(3rem,4.6vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-white">
-            Everything you are.
-            <span className="block text-[#bae6fd]">In one aura.</span>
-          </h1>
-          <p className="hero-in [animation-delay:80ms] mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 sm:text-xl">
-            Your links, live widgets, colors and motion on one page that looks like you. Free to start.
-          </p>
-          <div className="hero-in [animation-delay:160ms] mt-9 flex w-full justify-center lg:justify-start">
-            <ClaimBar id="hero-username" value={username} onChange={setUsername} />
-          </div>
-          <div className="hero-in [animation-delay:240ms] mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <span id="aura-label" className="text-sm text-white/85">Pick your aura</span>
-            <div role="radiogroup" aria-labelledby="aura-label" className="flex gap-2.5">
-              {AURAS.map((a) => (
-                <button
-                  key={a.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={a.name === aura.name}
-                  aria-label={a.name}
-                  title={a.name}
-                  onClick={() => setAura(a)}
-                  className="press swatch h-8 w-8 rounded-full cursor-pointer"
-                  style={{ background: a.glow }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-in min-w-0 [animation-delay:200ms]">
-          <HeroPreview name={username} aura={aura} />
-        </div>
-      </section>
+      <Hero username={username} onUsername={setUsername} />
 
       <div className="relative z-10">
         <WidgetShowcase />

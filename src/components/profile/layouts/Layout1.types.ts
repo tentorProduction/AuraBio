@@ -269,6 +269,7 @@ export interface Layout1Props {
   linksIconGap?: number | null;
   linksIconColor?: string | null;
   linksTextColor?: string | null;
+  linksButtonColor?: string | null;
   linksFont?: string | null;
   linksFontSize?: number | null;
   linksFontWeight?: number | null;

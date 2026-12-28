@@ -72,7 +72,7 @@ const APPEARANCE = {
 export default function ClerkAuth({ mode, fallback }: { mode: "sign-in" | "sign-up"; fallback: ReactNode }) {
   const params = useSearchParams();
   // The second step of two-factor sign in happens in the site's own form.
-  if (params.get("2fa")) return fallback;
+  if (mode === "sign-in" && params.get("2fa")) return fallback;
   const query = params.toString() ? `?${params}` : "";
   const name = params.get("username");
 

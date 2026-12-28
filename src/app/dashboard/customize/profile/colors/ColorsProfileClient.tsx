@@ -63,6 +63,9 @@ export default function ColorsProfileClient({ user, backgrounds }: { user: FullU
 
   const initialLinksIconColor = user?.linksIconColor ?? null;
   const initialLinksTextColor = user?.linksTextColor ?? null;
+  const initialLinksButtonColor = user?.linksButtonColor ?? null;
+  const linksButtonColor = overrides.linksButtonColor !== undefined ? overrides.linksButtonColor : initialLinksButtonColor;
+  const setLinksButtonColor = (val: string | null) => updateOverrides({ linksButtonColor: val === initialLinksButtonColor ? undefined : val });
   const linksIconColor = overrides.linksIconColor !== undefined ? overrides.linksIconColor : initialLinksIconColor;
   const setLinksIconColor = (val: string | null) => updateOverrides({ linksIconColor: val === initialLinksIconColor ? undefined : val });
   const linksTextColor = overrides.linksTextColor !== undefined ? overrides.linksTextColor : initialLinksTextColor;
@@ -108,7 +111,9 @@ export default function ColorsProfileClient({ user, backgrounds }: { user: FullU
           setIconColor={setLinksIconColor}
           textColor={linksTextColor}
           setTextColor={setLinksTextColor}
-          onReset={() => { setLinksIconColor(initialLinksIconColor); setLinksTextColor(initialLinksTextColor); }}
+          buttonColor={linksButtonColor}
+          setButtonColor={setLinksButtonColor}
+          onReset={() => { setLinksIconColor(initialLinksIconColor); setLinksTextColor(initialLinksTextColor); setLinksButtonColor(initialLinksButtonColor); }}
         />
 
         <MusicStyleCustomization

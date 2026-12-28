@@ -23,9 +23,13 @@ const YouTubeWidget = dynamic(() => import("./YouTubeWidget"));
 const TelegramWidget = dynamic(() => import("./TelegramWidget"));
 const RobloxWidget = dynamic(() => import("./RobloxWidget"));
 const WeatherWidget = dynamic(() => import("./WeatherWidget"));
+const LiveActivityWidget = dynamic(() => import("./LiveActivityWidget"));
 import { FONT_FAMILY_VARS } from "@/lib/fonts";
 
 function renderWidget(w: WidgetItem) {
+  if (w.type === "live-activity") {
+    return <LiveActivityWidget userId={w.targetId} />;
+  }
   if (w.type === "presence") {
     return <DiscordPresenceWidget widget={w} />;
   }

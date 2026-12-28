@@ -173,6 +173,7 @@ export const TEMPLATE_STYLE_KEYS = [
   "linksIconGap",
   "linksIconColor",
   "linksTextColor",
+  "linksButtonColor",
   "musicPlayerStyle",
   "musicPlayerArtBg",
   "musicPlayerVolume",

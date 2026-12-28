@@ -391,10 +391,10 @@ export default function TemplatesClient() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="rounded-[20px] overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col animate-pulse">
-              <div className="aspect-[16/10] bg-white/[0.04]" />
+              <div className="aspect-[11/20] bg-white/[0.04]" />
               <div className="p-4 flex flex-col gap-3">
                 <div className="h-3.5 w-2/3 rounded-full bg-white/[0.05]" />
                 <div className="h-2.5 w-2/5 rounded-full bg-white/[0.04]" />
@@ -414,10 +414,10 @@ export default function TemplatesClient() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
             {items.map((t) => (
               <div key={t.id} className="rounded-[20px] overflow-hidden bg-[#0c0c0c] border border-white/5 flex flex-col">
-                <div className="aspect-[16/10] bg-[#111] relative overflow-hidden">
+                <div className="aspect-[11/20] bg-[#111] relative overflow-hidden">
                   {t.thumbnailUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={t.thumbnailUrl} alt={t.name} className="w-full h-full object-cover" />
@@ -465,10 +465,10 @@ export default function TemplatesClient() {
                         setUseTarget(t);
                       }}
                       disabled={usingId === t.id}
-                      className="flex-1 min-w-[120px] h-9 rounded-xl bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 disabled:opacity-50 text-white text-[12px] font-normal transition cursor-pointer border border-white/10"
+                      className="flex-1 min-w-0 h-9 rounded-xl bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 disabled:opacity-50 text-white text-[12px] font-normal transition cursor-pointer border border-white/10"
                       style={{ fontFamily: "var(--font-comfortaa)" }}
                     >
-                      {usingId === t.id ? "Applying…" : "Use template"}
+                      {usingId === t.id ? "Applying…" : "Use"}
                     </button>
                     <div className="relative">
                       <button
