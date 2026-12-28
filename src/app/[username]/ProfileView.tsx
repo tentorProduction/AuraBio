@@ -1,3 +1,5 @@
+import { isPremiumActive } from "@/lib/premium"
+import { SITE_CONFIG } from "@/lib/config"
 import { notFound, redirect } from 'next/navigation'
 import Layout1 from '@/components/profile/layouts/Layout1'
 import ProfileViewTracker from '@/components/profile/ProfileViewTracker'
@@ -330,6 +332,17 @@ export default async function ProfileView({
         musicCardOpacity={user.musicCardOpacity ?? 100}
       />
       {!isStatic && <ProfileViewTracker profileId={user.id} />}
+      {/* Free pages carry a link home; Premium removes it. */}
+      {!isScreenshot && !isPremiumActive(userList[0]) && (
+        <a
+          href={SITE_CONFIG.url}
+          target="_blank"
+          rel="noopener"
+          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-xs text-white/70 backdrop-blur-md transition-colors hover:text-white"
+        >
+          Make your own page on <span className="text-[#7dd3fc]">AuraBio.app</span>
+        </a>
+      )}
       {!isStatic && user.tabTitleAnimated && (
         <TabTitleTypewriter text={formatTabTitle(user.tabTitle, user.username)} />
       )}

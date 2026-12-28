@@ -23,6 +23,7 @@ const queryProfileRows = (username: string) =>
       likesCount: users.likesCount,
       dislikesCount: users.dislikesCount,
       createdAt: users.createdAt,
+      isPremium: users.isPremium,
     })
     .from(users)
     .leftJoin(userSettings, eq(users.id, userSettings.userId))
