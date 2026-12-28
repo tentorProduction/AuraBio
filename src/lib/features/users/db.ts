@@ -162,19 +162,6 @@ export async function userHasPassword(id: number): Promise<boolean> {
   return Boolean(Number(row?.has))
 }
 
-export async function getUserForSession(id: number) {
-  const result = await db
-    .select({
-      id: schema.users.id,
-      passwordChangedAt: schema.users.passwordChangedAt,
-    })
-    .from(schema.users)
-    .where(eq(schema.users.id, id))
-    .limit(1)
-
-  return result[0] || null
-}
-
 export async function getUserBackgrounds(userId: number): Promise<string[]> {
   const rows = await db
     .select({ url: schema.userBackgrounds.url })

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { uploadFile } from "@/lib/upload-client";
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import { updateGeneralProfile, updateBackgrounds } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
@@ -27,8 +26,7 @@ import SaveBar from "@/components/dashboard/SaveBar";
 import PremiumUpsellCard from "@/components/dashboard/PremiumUpsellCard";
 
 export default function GeneralProfileClient({ user, backgrounds = [] }: { user: FullUser | null; backgrounds?: string[] }) {
-  const { overrides, updateOverrides, clearOverrides, scheduleClear, pendingFiles, setPendingFile, clearPendingFiles } = useCustomizeProfile();
-  const router = useRouter();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear, pendingFiles, setPendingFile, clearPendingFiles } = useCustomizeProfile();
   const initialDisplayName = user?.displayName ?? "";
   const initialLocation = user?.location ?? "";
   const initialOccupation = user?.occupation ?? "";
@@ -642,17 +640,13 @@ export default function GeneralProfileClient({ user, backgrounds = [] }: { user:
               finalBgUrls = bgUrls.map((u, i) => (i === pendingBgIndex ? uploaded : u));
             }
 
-            await updateGeneralProfile(
-              finalOverrides as Parameters<typeof updateGeneralProfile>[0]
-            );
-            if (JSON.stringify(finalBgUrls) !== JSON.stringify(backgrounds)) {
-              await updateBackgrounds(finalBgUrls);
-            }
-            toast.success("Profile Saved Sucessfully");
+            await saveThenClear(async () => {
+              if (Object.keys(finalOverrides).length > 0) await updateGeneralProfile(finalOverrides as Parameters<typeof updateGeneralProfile>[0]);
+              if (JSON.stringify(finalBgUrls) !== JSON.stringify(backgrounds)) await updateBackgrounds(finalBgUrls);
+            });
+            toast.success("Saved");
             clearPendingFiles();
             setPendingBgIndex(null);
-            scheduleClear();
-            router.refresh();
           } catch (error) {
             console.error(error);
             toast.error(error instanceof Error ? error.message : "Failed to save profile");

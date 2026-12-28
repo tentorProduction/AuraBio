@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { PICTURE_MB, isGif, isPicture, uploadFile } from "@/lib/upload-client";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import SaveBar from "@/components/dashboard/SaveBar";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
@@ -475,7 +474,6 @@ function LinkModal({ open, initial, onClose, onSave }: LinkModalProps) {
 }
 
 export default function LinksProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const router = useRouter();
   const initialLinks: ProfileLink[] = (user?.links ?? [])
     .map((l) => toLink(l))
     .filter((l): l is ProfileLink => l !== null);
@@ -807,8 +805,7 @@ export default function LinksProfileClient({ user, backgrounds }: { user: FullUs
               iconSize,
               iconGap,
             });
-            toast.success("Profile Saved Sucessfully");
-            router.refresh();
+            toast.success("Saved");
           } catch (error) {
             toast.error(error instanceof Error ? error.message : "Failed to save links");
           }

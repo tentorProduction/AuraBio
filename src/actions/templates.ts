@@ -329,20 +329,12 @@ export async function listTemplates(opts?: { q?: string; sort?: "newest" | "popu
     return { items: favItems, total: favTotal };
   }
 
-  const [{ c: totalRaw }] = await db
-    .select({ c: sql<number>`COUNT(*)` })
-    .from(schema.templates)
-    .where(baseWhere)
-    .then((r) => r as unknown as [{ c: number | string }]);
-
-  const total = Number(totalRaw ?? 0);
-
   const orderBy =
     sort === "popular"
       ? [desc(schema.templates.useCount), desc(schema.templates.createdAt)]
       : [desc(schema.templates.createdAt)];
 
-  const drizzleRows = await db
+  const rowsQuery = db
     .select({
       id: schema.templates.id,
       slug: schema.templates.slug,
@@ -360,30 +352,30 @@ export async function listTemplates(opts?: { q?: string; sort?: "newest" | "popu
     .limit(limit)
     .offset(offset);
 
+  // Each trip to the database is slow from far away, so ask everything that can go together at once.
+  const [counted, drizzleRows, vid] = await Promise.all([
+    db.select({ c: sql<number>`COUNT(*)` }).from(schema.templates).where(baseWhere),
+    rowsQuery,
+    getSessionUserId().catch(() => undefined),
+  ]);
+  const total = Number(counted[0]?.c ?? 0);
+
   const creatorIds = [...new Set(drizzleRows.map((r) => r.creatorId).filter(Boolean) as number[])];
-  const creatorMap = new Map<number, string>();
-  if (creatorIds.length) {
-    const usersRows = await db
-      .select({ id: schema.users.id, username: schema.users.username })
-      .from(schema.users)
-      .where(sql`${schema.users.id} IN ${creatorIds}`);
-    for (const u of usersRows) creatorMap.set(u.id, u.username);
-  }
-
-  const favSet = new Set<number>();
   const idList = drizzleRows.map((r) => r.id);
-  if (idList.length) {
-    const vid = await getSessionUserId().catch(() => undefined);
-    if (vid) {
-      const favRows = await db
-        .select({ templateId: schema.templateFavorites.templateId })
-        .from(schema.templateFavorites)
-        .where(sql`${schema.templateFavorites.userId} = ${vid} AND ${schema.templateFavorites.templateId} IN ${idList}`);
-      for (const f of favRows) favSet.add(f.templateId);
-    }
-  }
-
-  const favCountMap = await getFavoriteCounts(idList);
+  const [creators, favorites, favCountMap] = await Promise.all([
+    creatorIds.length
+      ? db.select({ id: schema.users.id, username: schema.users.username }).from(schema.users).where(sql`${schema.users.id} IN ${creatorIds}`)
+      : [],
+    vid && idList.length
+      ? db
+          .select({ templateId: schema.templateFavorites.templateId })
+          .from(schema.templateFavorites)
+          .where(sql`${schema.templateFavorites.userId} = ${vid} AND ${schema.templateFavorites.templateId} IN ${idList}`)
+      : [],
+    getFavoriteCounts(idList),
+  ]);
+  const creatorMap = new Map(creators.map((u) => [u.id, u.username]));
+  const favSet = new Set(favorites.map((f) => f.templateId));
 
   const items: TemplateListItem[] = drizzleRows.map((r) => ({
     id: r.id,

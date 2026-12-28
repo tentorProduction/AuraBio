@@ -7,7 +7,7 @@ import { cache } from 'react'
 import * as z from 'zod'
 import { randomUUID } from 'crypto'
 import { redis } from '@/lib/redis'
-import { getUserForSession } from '@/lib/features/users/db'
+import { getUserById } from '@/lib/features/users/db'
 
 type SessionPayload = {
   userId: number
@@ -175,18 +175,17 @@ const verifySession = cache(async (): Promise<Session | undefined> => {
   if (!decoded) return undefined
   const parsed = decryptedSessionSchema.safeParse(decoded)
   if (!parsed.success) return undefined
-  try {
-    const key = sessionKey(parsed.data.userId, parsed.data.jti)
+  const key = sessionKey(parsed.data.userId, parsed.data.jti)
+  // Both are far from the visitor, so ask at the same time. Pages reuse this same user afterwards.
+  const [exists, user] = await Promise.all([
     // One blip in the store (it restarts on every deploy) must not sign the person out.
-    const exists = await redis.get(key).catch((err) => {
+    redis.get(key).catch((err) => {
       console.error('[session] store read failed, retrying', err)
       return redis.get(key)
-    })
-    if (!exists) return undefined
-  } catch {
-    return undefined
-  }
-  const user = await getUserForSession(parsed.data.userId)
+    }).catch(() => null),
+    getUserById(parsed.data.userId),
+  ])
+  if (!exists) return undefined
   if (!user) return undefined
   if (user.passwordChangedAt) {
     const sessionIssuedAt = new Date(parsed.data.iat * 1000)

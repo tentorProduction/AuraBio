@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Reorder } from "framer-motion";
 import { type AboutSectionData } from "./AboutSectionRow";
@@ -31,7 +30,6 @@ export default function SectionBuilderClient({
   initialLinks,
   initialSections,
 }: SectionBuilderClientProps) {
-  const router = useRouter();
   const [sectioned, setSectioned] = useState(initialSectioned);
   const [sections, setSections] = useState<ProfileSection[]>(initialSections);
   const [createOpen, setCreateOpen] = useState(false);
@@ -63,8 +61,7 @@ export default function SectionBuilderClient({
         profileStructure: sectioned ? "sectioned" : "standard",
         profileSections: sections,
       });
-      toast.success("Profile Saved Sucessfully");
-      router.refresh();
+      toast.success("Saved");
     } catch (error) {
       console.error(error);
       toast.error(error instanceof Error ? error.message : "Failed to save sections");

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import SaveBar from "@/components/dashboard/SaveBar";
 import { updateEffectsProfile } from "@/actions/profile";
@@ -12,8 +11,7 @@ import { isPremiumActive } from "@/lib/premium";
 import PremiumUpsellCard from "@/components/dashboard/PremiumUpsellCard";
 
 export default function EffectsProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const router = useRouter();
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
 
   const initialBackgroundEffect = user?.backgroundEffect ?? "none";
   const initialBackgroundEffectIntensity = user?.backgroundEffectIntensity ?? 50;
@@ -215,10 +213,8 @@ export default function EffectsProfileClient({ user, backgrounds }: { user: Full
         show={hasChanges}
         onSave={async () => {
           try {
-            await updateEffectsProfile(overrides);
-            toast.success("Profile Saved Sucessfully");
-            scheduleClear();
-            router.refresh();
+            await saveThenClear(() => updateEffectsProfile(overrides));
+            toast.success("Saved");
           } catch (error) {
             console.error(error);
             toast.error("Failed to save effects");

@@ -385,8 +385,7 @@ export default function MusicProfileClient({ user, backgrounds }: { user: FullUs
               return;
             }
             if (res?.tracks) setTracks(res.tracks.map(toTrack));
-            toast.success("Profile Saved Sucessfully");
-            router.refresh();
+            toast.success("Saved");
           } catch (error) {
             toast.error(error instanceof Error ? error.message : "Failed to save music");
           }

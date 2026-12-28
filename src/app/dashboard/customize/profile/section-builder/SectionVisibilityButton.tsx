@@ -1,7 +1,6 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { updateLayoutProfile } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
 
@@ -19,7 +18,6 @@ export default function SectionVisibilityButton({
   onToggle,
 }: SectionVisibilityButtonProps) {
   const [pending, startTransition] = useTransition();
-  const router = useRouter();
 
   const toggle = () => {
     if (onToggle) {
@@ -30,7 +28,6 @@ export default function SectionVisibilityButton({
       try {
         await updateLayoutProfile({ [field]: hidden });
         toast.success(hidden ? `${name} section shown` : `${name} section hidden`);
-        router.refresh();
       } catch (error) {
         console.error(error);
         toast.error(error instanceof Error ? error.message : "Failed to update section");

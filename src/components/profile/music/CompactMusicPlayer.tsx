@@ -293,7 +293,7 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
           <span
             key={i}
             style={{ height: `${Math.max(15, h)}%` }}
-            className={`w-[2.5px] rounded-full shrink-0 transition-[height] duration-100 ease-in-out ${levels ? "bg-[#3b82f6]" : "bg-[#3b82f6]/25"}`}
+            className={`w-[2.5px] rounded-full shrink-0 transition-[height] duration-100 ease-in-out ${levels ? "bg-current" : "bg-current/25"}`}
           />
         ))}
       </div>
@@ -312,7 +312,7 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
           type="button"
           onClick={() => step(-1)}
           title="Previous track"
-          className="w-8 h-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          className="w-8 h-8 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 5h2v14H6zM20 5v14L9 12z" />
@@ -323,7 +323,7 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
           type="button"
           onClick={() => step(-1)}
           title="Restart song"
-          className="w-8 h-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          className="w-8 h-8 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 5h2v14H6zM20 5v14L9 12z" />
@@ -335,10 +335,10 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
         type="button"
         onClick={toggle}
         title={playing ? "Pause" : "Play"}
-        className="w-11 h-11 rounded-full bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white flex items-center justify-center shrink-0 transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
+        className="w-11 h-11 rounded-full bg-current/15 hover:bg-current/25 text-current flex items-center justify-center shrink-0 transition-all cursor-pointer"
       >
         {loading ? (
-          <span className="w-3.5 h-3.5 rounded-full border-2 border-white/15 border-t-[#3b82f6] animate-spin" />
+          <span className="w-3.5 h-3.5 rounded-full border-2 border-current/20 border-t-current animate-spin" />
         ) : playing ? (
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
             <rect x="6" y="5" width="4" height="14" rx="1" />
@@ -356,7 +356,7 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
           type="button"
           onClick={() => step(1)}
           title="Next track"
-          className="w-8 h-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          className="w-8 h-8 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
@@ -367,7 +367,7 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
           type="button"
           onClick={() => step(1)}
           title="Restart song"
-          className="w-8 h-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+          className="w-8 h-8 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center shrink-0 transition-all cursor-pointer"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
@@ -400,8 +400,8 @@ export default function CompactMusicPlayer({ tracks, autoPlay = false, artBg = t
         }}
         className="absolute bottom-0 left-0 right-0 h-4 flex items-end cursor-pointer group outline-none"
       >
-        <div className="w-full bg-white/5 h-[2px] group-hover:h-[4px] transition-all">
-          <div className="h-full bg-[#3b82f6]/80" style={{ width: `${progress}%` }} />
+        <div className="w-full bg-current/10 h-[2px] group-hover:h-[4px] transition-all">
+          <div className="h-full bg-current/80" style={{ width: `${progress}%` }} />
         </div>
       </div>
     </div>

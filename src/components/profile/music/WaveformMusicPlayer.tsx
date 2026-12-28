@@ -266,7 +266,7 @@ export default function WaveformMusicPlayer({ tracks, autoPlay = false, artBg = 
               type="button"
               onClick={() => step(-1)}
               title="Previous track"
-              className="w-7 h-7 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+              className="w-7 h-7 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center transition-all cursor-pointer"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M6 5h2v14H6zM20 5v14L9 12z" />
@@ -276,10 +276,10 @@ export default function WaveformMusicPlayer({ tracks, autoPlay = false, artBg = 
               type="button"
               onClick={toggle}
               title={playing ? "Pause" : "Play"}
-              className="w-9 h-9 rounded-full bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white flex items-center justify-center transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
+              className="w-9 h-9 rounded-full bg-current/15 hover:bg-current/25 text-current flex items-center justify-center transition-all cursor-pointer"
             >
               {loading ? (
-                <span className="w-3.5 h-3.5 rounded-full border-2 border-white/15 border-t-[#3b82f6] animate-spin" />
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-current/20 border-t-current animate-spin" />
               ) : playing ? (
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                   <rect x="6" y="5" width="4" height="14" rx="1" />
@@ -295,7 +295,7 @@ export default function WaveformMusicPlayer({ tracks, autoPlay = false, artBg = 
               type="button"
               onClick={() => step(1)}
               title="Next track"
-              className="w-7 h-7 rounded-full text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+              className="w-7 h-7 rounded-full text-current opacity-60 hover:opacity-100 hover:bg-current/10 flex items-center justify-center transition-all cursor-pointer"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
@@ -305,7 +305,7 @@ export default function WaveformMusicPlayer({ tracks, autoPlay = false, artBg = 
         </div>
 
         <div className="mt-3 flex items-center gap-2.5">
-          <span className="text-[11px] font-mono text-white/45 shrink-0 w-7">{formatTime(elapsed)}</span>
+          <span className="text-[11px] font-mono text-current opacity-50 shrink-0 w-7">{formatTime(elapsed)}</span>
           <div
             ref={barRef}
             role="slider"
@@ -328,17 +328,17 @@ export default function WaveformMusicPlayer({ tracks, autoPlay = false, artBg = 
               if (e.key === "ArrowRight") { try { audio.currentTime = Math.min(duration, audio.currentTime + 5); } catch {} }
               if (e.key === "ArrowLeft") { try { audio.currentTime = Math.max(0, audio.currentTime - 5); } catch {} }
             }}
-            className="flex-1 h-12 flex items-center gap-[2px] cursor-pointer group outline-none"
+            className="min-w-0 flex-1 h-12 flex items-center gap-px sm:gap-[2px] overflow-hidden cursor-pointer group outline-none"
           >
             {heights.map((h, i) => (
               <span
                 key={i}
                 style={{ height: `${h}%` }}
-                className={`flex-1 min-w-[2px] rounded-[2px] transition-colors duration-150 ${i < playedBars ? "bg-[#3b82f6]" : "bg-white/20 group-hover:bg-white/30"}`}
+                className={`flex-1 min-w-px rounded-[2px] transition-colors duration-150 ${i < playedBars ? "bg-current" : "bg-current/20 group-hover:bg-current/30"}`}
               />
             ))}
           </div>
-          <span className="text-[11px] font-mono text-white/45 shrink-0">{duration > 0 ? formatTime(duration) : "0:00"}</span>
+          <span className="text-[11px] font-mono text-current opacity-50 shrink-0">{duration > 0 ? formatTime(duration) : "0:00"}</span>
         </div>
       </div>
     </div>

@@ -43,6 +43,8 @@ import { normalizeDetailLayout } from "@/components/profile/layouts/ProfilePrese
 import { purgeCloudflareProfileCache } from "@/lib/cloudflare";
 import { isStoredMediaUrl } from "@/lib/cdn";
 import { storageDeleteOwned, storagePut } from "@/lib/storage";
+import { getSong, getSongCover, getSongLyrics, isAudiusId } from "@/lib/audius";
+import { parseLRC } from "@/components/dashboard/music/lrc";
 import { isPfpUrl } from "@/lib/pfps";
 import { animatedBackgroundId, isAnimatedBackgroundUrl, isPremiumBackgroundId } from "@/lib/animated-background";
 import { MAX_LINKS, sanitizeProfileLink, type ProfileLink } from "@/lib/links";
@@ -146,7 +148,7 @@ async function updateGeneralProfileImpl(data: {
     throw new Error("Unauthorized");
   }
 
-  const rate = await profileUpdateRateLimit(userId);
+  const [rate, prev] = await Promise.all([profileUpdateRateLimit(userId), getUserById(userId)]);
   if (!rate.ok) {
     const minutes = Math.ceil(rate.retryAfterSeconds / 60);
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);
@@ -259,7 +261,6 @@ async function updateGeneralProfileImpl(data: {
 
   sanitizeProfileSettings(setData);
 
-  const prev = await getUserById(userId);
 
   const changedEffectKeys = EFFECT_CONFIG_KEYS.filter((key) => key in setData);
   if (changedEffectKeys.length > 0) {
@@ -275,12 +276,11 @@ async function updateGeneralProfileImpl(data: {
     await saveSettings(userId, setData);
   }
 
-  await invalidateLiveStatsCache(userId);
 
   revalidatePath("/dashboard/customize/profile/general");
   revalidatePath("/dashboard", "layout");
   if ("avatarUrl" in setData) revalidatePath("/");
-  await revalidateOwnProfile(userId);
+  await Promise.all([invalidateLiveStatsCache(userId), revalidateOwnProfile(userId)]);
 
   return { success: true };
 }
@@ -291,14 +291,13 @@ async function updateBackgroundsImpl(urls: string[]) {
     throw new Error("Unauthorized");
   }
 
-  const rate = await profileUpdateRateLimit(userId);
+  const [rate, prevUser] = await Promise.all([profileUpdateRateLimit(userId), getUserById(userId)]);
   if (!rate.ok) {
     const minutes = Math.ceil(rate.retryAfterSeconds / 60);
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);
   }
 
   const cleanAll = [...new Set(urls.map((u) => u.trim()).filter(Boolean))];
-  const prevUser = await getUserById(userId);
   const premium = isPremiumActive(prevUser);
   const allowed = premium ? 5 : 1;
   if (cleanAll.length > allowed) {
@@ -336,11 +335,10 @@ async function updateBackgroundsImpl(urls: string[]) {
     await storageDeleteOwned(userId, removedBackgrounds).catch(() => {});
   }
 
-  await invalidateLiveStatsCache(userId);
 
   revalidatePath("/dashboard/customize/profile/general");
   revalidatePath("/dashboard", "layout");
-  await revalidateOwnProfile(userId);
+  await Promise.all([invalidateLiveStatsCache(userId), revalidateOwnProfile(userId)]);
 
   return { success: true };
 }
@@ -558,12 +556,11 @@ async function updateAppearanceProfileImpl(data: {
 
   await saveSettings(userId, setData);
 
-  await invalidateLiveStatsCache(userId);
 
   revalidatePath("/dashboard/customize/profile/appearance");
   revalidatePath("/dashboard/customize/profile/fonts");
   revalidatePath("/dashboard", "layout");
-  await revalidateOwnProfile(userId);
+  await Promise.all([invalidateLiveStatsCache(userId), revalidateOwnProfile(userId)]);
 
   return { success: true };
 }
@@ -1157,12 +1154,11 @@ async function updateProfileWidgetsImpl(data: {
     throw new Error("Unauthorized");
   }
 
-  const user = await getUserById(userId);
+  const [user, rate] = await Promise.all([getUserById(userId), profileUpdateRateLimit(userId)]);
   if (!user) {
     throw new Error("User not found");
   }
 
-  const rate = await profileUpdateRateLimit(userId);
   if (!rate.ok) {
     const minutes = Math.ceil(rate.retryAfterSeconds / 60);
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);
@@ -1587,118 +1583,14 @@ type MusicTrackInput = {
   lyrics?: LyricLineInput[] | null;
 };
 
-type CachedTrackMedia = {
-  streamUrl: string;
-  artwork: string | null;
-  lyrics: Array<{ text: string; start: number; end: number }> | null;
-};
-
-const EVI_BASE = "https://evi.wtf";
-const EVI_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-
-function eviHeaders(accept: string): Record<string, string> {
-  return {
-    "User-Agent": EVI_UA,
-    Accept: accept,
-    ...(process.env.EVI_COOKIE ? { Cookie: process.env.EVI_COOKIE } : {}),
-  };
-}
-
-async function cacheTrackAudio(userId: number, id: string): Promise<string | null> {
+async function storeSongCover(userId: number, id: string): Promise<string | null> {
   try {
-    const res = await fetch(`${EVI_BASE}/api/stream/${encodeURIComponent(id)}?quality=320`, {
-      headers: eviHeaders("audio/*,*/*"),
-      signal: AbortSignal.timeout(60000),
-    });
-    if (!res.ok || !res.body) {
-      await res.body?.cancel();
-      return null;
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length === 0 || buf.length > 25 * 1024 * 1024) return null;
-    const stored = await storagePut(buf, { userId, ext: "mp3", mime: "audio/mpeg" });
+    const cover = await getSongCover(id);
+    if (!cover) return null;
+    const stored = await storagePut(cover.data, { userId, ext: cover.mime === "image/jpeg" ? "jpg" : cover.mime.slice(6), mime: cover.mime });
     return stored?.rawUrl ?? null;
   } catch (error) {
-    console.error("[Music Cache] audio failed:", error);
-    return null;
-  }
-}
-
-async function cacheTrackArtwork(userId: number, artwork: string | null | undefined): Promise<string | null> {
-  if (!artwork) return null;
-  if (isStoredMediaUrl(artwork)) return artwork;
-  let artId: string | null = null;
-  let artist = "";
-  try {
-    const u = new URL(artwork, "http://local");
-    artId = u.searchParams.get("id");
-    artist = u.searchParams.get("artist") ?? "";
-  } catch {
-    return null;
-  }
-  if (!artId) return null;
-  try {
-    const res = await fetch(
-      `${EVI_BASE}/api/artwork?id=${encodeURIComponent(artId)}&artist=${encodeURIComponent(artist)}`,
-      { headers: eviHeaders("image/*"), signal: AbortSignal.timeout(30000) },
-    );
-    if (!res.ok || !res.body) {
-      await res.body?.cancel();
-      return null;
-    }
-    const contentType = (res.headers.get("content-type") || "").split(";")[0].trim();
-    if (!contentType.startsWith("image/")) {
-      await res.body.cancel();
-      return null;
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length === 0 || buf.length > 5 * 1024 * 1024) return null;
-    const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
-    const stored = await storagePut(buf, { userId, ext, mime: contentType });
-    return stored?.rawUrl ?? null;
-  } catch (error) {
-    console.error("[Music Cache] artwork failed:", error);
-    return null;
-  }
-}
-
-async function fetchTrackLyrics(input: {
-  id: string;
-  title: string;
-  artist: string;
-  duration: number | null;
-}): Promise<CachedTrackMedia["lyrics"]> {
-  try {
-    const qs = new URLSearchParams({
-      id: input.id,
-      title: input.title,
-      artist: input.artist,
-      duration: String(input.duration ?? ""),
-    });
-    const res = await fetch(`${EVI_BASE}/api/lyrics?${qs.toString()}`, {
-      headers: eviHeaders("application/json"),
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) {
-      await res.body?.cancel();
-      return null;
-    }
-    const data = await res.json().catch(() => null);
-    const raw = Array.isArray(data?.lines) ? data.lines : [];
-    const lines = raw
-      .map((l: { words?: Array<{ word?: string }>; startTime?: number; endTime?: number }) => ({
-        text: (Array.isArray(l.words)
-          ? l.words.map((w) => (typeof w.word === "string" ? w.word : "")).join("")
-          : ""
-        ).trim(),
-        start: typeof l.startTime === "number" ? l.startTime : 0,
-        end: typeof l.endTime === "number" ? l.endTime : 0,
-      }))
-      .filter((l: { text: string }) => l.text !== "");
-    return lines.length > 0 ? lines : null;
-  } catch (error) {
-    console.error("[Music Cache] lyrics failed:", error);
+    console.error("[music] cover failed:", error);
     return null;
   }
 }
@@ -1719,12 +1611,11 @@ async function updateMusicProfileImpl(data: {
     throw new Error("Unauthorized");
   }
 
-  const user = await getUserById(userId);
+  const [user, rate] = await Promise.all([getUserById(userId), musicSaveRateLimit(userId)]);
   if (!user) {
     throw new Error("User not found");
   }
 
-  const rate = await musicSaveRateLimit(userId);
   if (!rate.ok) {
     const minutes = Math.ceil(rate.retryAfterSeconds / 60);
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);
@@ -1784,30 +1675,17 @@ async function updateMusicProfileImpl(data: {
       }
 
       const prev = prevTracks.find((p) => p.id === id);
-      if (prev && isStoredMediaUrl(prev.streamUrl)) {
-        const artwork = isStoredMediaUrl(t.artwork) ? (t.artwork as string) : (prev.artwork ?? null);
-        return {
-          id,
-          title,
-          artist,
-          artwork,
-          album,
-          duration,
-          streamUrl: prev.streamUrl ?? null,
-          lyrics: prev.lyrics ?? null,
-        };
+      if (prev?.streamUrl) {
+        return { ...prev, title, artist, album, artwork: isStoredMediaUrl(t.artwork) ? (t.artwork as string) : (prev.artwork ?? null) };
       }
 
-      const [cachedAudio, artwork, lyrics] = await Promise.all([
-        isStoredMediaUrl(t.streamUrl) ? (t.streamUrl as string) : cacheTrackAudio(userId, id),
-        cacheTrackArtwork(userId, typeof t.artwork === "string" ? t.artwork.slice(0, 500) : null),
-        fetchTrackLyrics({ id, title, artist, duration }),
+      const song = isAudiusId(id) ? await getSong(id) : null;
+      if (!song) throw new Error(`"${title}" can't be played any more. Pick another song.`);
+      const [artwork, lyrics] = await Promise.all([
+        isStoredMediaUrl(t.artwork) ? (t.artwork as string) : storeSongCover(userId, id),
+        getSongLyrics(song.title, song.artist, song.duration),
       ]);
-      const streamUrl = isStoredMediaUrl(t.streamUrl) ? (t.streamUrl as string) : cachedAudio;
-      if (!streamUrl) {
-        throw new Error(`Could not save "${title}" — audio upload failed. Try again.`);
-      }
-      return { id, title, artist, artwork, album, duration, streamUrl, lyrics };
+      return { ...song, title, artist, artwork, lyrics: lyrics ? parseLRC(lyrics) : null };
     }),
   );
 
@@ -1870,12 +1748,11 @@ async function saveProfileLinksImpl(data: {
     throw new Error("Unauthorized");
   }
 
-  const user = await getUserById(userId);
+  const [user, rate] = await Promise.all([getUserById(userId), profileUpdateRateLimit(userId)]);
   if (!user) {
     throw new Error("User not found");
   }
 
-  const rate = await profileUpdateRateLimit(userId);
   if (!rate.ok) {
     const minutes = Math.ceil(rate.retryAfterSeconds / 60);
     throw new Error(`You're updating too fast. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}.`);

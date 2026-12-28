@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import SaveBar from "@/components/dashboard/SaveBar";
 import { updateColorsProfile } from "@/actions/profile";
@@ -16,8 +15,7 @@ import LinkStyleCustomization from "@/components/dashboard/customize/colors/Link
 import { useCustomizeProfile } from '../CustomizeProfileProvider';
 
 export default function ColorsProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const router = useRouter();
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
 
   const initialUsernameColor = user?.usernameColor ?? "#ffffff";
   const initialBioColor = user?.bioColor ?? "#ffffff";
@@ -167,10 +165,8 @@ export default function ColorsProfileClient({ user, backgrounds }: { user: FullU
         show={hasChanges}
         onSave={async () => {
           try {
-            await updateColorsProfile(overrides);
-            toast.success("Profile Saved Sucessfully");
-            scheduleClear();
-            router.refresh();
+            await saveThenClear(() => updateColorsProfile(overrides));
+            toast.success("Saved");
           } catch (error) {
             console.error(error);
             toast.error("Failed to save colors");

@@ -22,6 +22,7 @@ import ClickEffects from "./ClickEffects";
 import { EntryTransition } from "./EntryTransition";
 import ProfileWidgets from "../widgets/ProfileWidgets";
 import ProfileLinks from "../links/ProfileLinks";
+import type { ProfileSection } from "@/lib/profile-sections";
 import CompactMusicPlayer from "../music/CompactMusicPlayer";
 import ViewsCounterAnimation from "./ViewsCounterAnimation";
 import LyricsMusicPlayer from "../music/LyricsMusicPlayer";
@@ -530,18 +531,25 @@ const Layout1 = ({
     !bgSoundBlocksMusic &&
     (musicPlayerStyle === "compact" || musicPlayerStyle === "lyrics" || musicPlayerStyle === "waveform") &&
     musicTracks.length > 0;
-  const customSections = (profileSections ?? []).filter(
+  const ownSections = (profileSections ?? []).filter(
     (section) => section && section.title.trim().length > 0 && section.categories.length > 0
   );
   // A title with nothing below it looks broken: small links, for one, sit in the card instead.
-  const sectionHasContent = ({ categories, bio: text, description }: (typeof customSections)[number]) =>
+  const sectionHasContent = ({ categories, bio: text, description }: ProfileSection) =>
     Boolean(description?.trim()) ||
     (categories.includes("bio") && Boolean(text?.trim())) ||
     (categories.includes("links") && bigLinks.length > 0) ||
     (categories.includes("widgets") && hasOutsideWidgets) ||
     (categories.includes("music") && hasMusic);
-  const linksInSections = customSections.some((section) => section.categories.includes("links"));
-  const widgetsInSections = customSections.some((section) => section.categories.includes("widgets")) || widgets.some((w) => w.type === "live-activity");
+  // Whatever the member did not put in a section still shows, below the card and without a title.
+  const unplaced: ProfileSection = {
+    id: "unplaced",
+    title: "",
+    description: "",
+    bio: "",
+    categories: (["music", "links", "widgets"] as const).filter((c) => !ownSections.some((section) => section.categories.includes(c))),
+  };
+  const customSections = sectionHasContent(unplaced) ? [...ownSections, unplaced] : ownSections;
   const aboutVisible = false;
   const linksScreenVisible = false;
   const linksAboveAbout = linksSectionPosition === "above";
@@ -792,7 +800,7 @@ useEffect(() => {
   const musicLyricColor = musicLyricsColor ?? "#FFFFFF";
 
   const musicPlayer = showMusicPlayer ? (
-    <div className="w-full mt-3">
+    <div className="w-full mt-3" style={{ color: musicPrimaryColor ?? "#FFFFFF" }}>
       {musicPlayerStyle === "lyrics" ? (
         <LyricsMusicPlayer tracks={musicTracks} autoPlay={musicPlayerAutoPlay} artBg={musicPlayerArtBgOn} volumeControl={musicPlayerVolumeOn} volumeFloating={musicPlayerVolumeFixed} volumeColor={otherColor} defaultVolume={musicPlayerDefaultVolumeOn} titleStyle={musicTitleStyle} artistStyle={musicArtistStyle} lyricStyle={musicLyricStyle} lyricColor={musicLyricColor} shuffle={musicPlayerShuffleOn} cardColor={musicCardColor} cardOpacity={musicCardOpacity} />
       ) : musicPlayerStyle === "waveform" ? (
@@ -932,6 +940,8 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
             <video
               key={`front-${bannerBackgroundUrl}`}
               src={bannerBackgroundUrl}
+              // Our own template clips keep their first frame next to them, so the page is never blank while one loads.
+              poster={/\/clip-[a-z]+\.mp4$/.test(bannerBackgroundUrl) ? bannerBackgroundUrl.replace(/mp4$/, "jpg") : undefined}
               className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
               style={{
                 filter: profileBackgroundBlur > 0 ? `blur(${profileBackgroundBlur}px)` : undefined,
@@ -1187,8 +1197,8 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
             </div>
             </div>
 
-            {linksInSections && smallLinksSection}
-            {widgetsInSections && insideWidgets("w-full px-6")}
+            {smallLinksSection}
+            {insideWidgets("w-full px-6")}
             <div className="w-full pb-4 sm:pb-16" aria-hidden />
           </div>
 
@@ -1206,14 +1216,14 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
           customSections.filter(sectionHasContent).map((section) => (
             <div
               key={section.id}
-              className="w-full flex justify-center px-4 sm:px-6 mt-10"
+              className={`w-full flex justify-center px-4 sm:px-6 ${section.title ? "mt-10" : "mt-4"}`}
             >
               <div
                 className="w-[var(--card-w)] max-w-full shrink-0 flex flex-col z-10"
                 style={{ "--card-w": cardWidth } as React.CSSProperties}
               >
-                <div className="mb-3 text-left">
-                  <h2
+                <div className="mb-3 text-left empty:hidden">
+                  {section.title && <h2
                     style={{
                       fontFamily: fontClassMap[sectionTitleFont] || "var(--font-inter)",
                       fontSize: `${sectionTitleFontSize}px`,
@@ -1223,7 +1233,7 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
                     }}
                   >
                     {section.title}
-                  </h2>
+                  </h2>}
                   {section.description?.trim() && (
                     <p
                       className="mt-0.5 opacity-50"
@@ -1345,8 +1355,8 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
               className="w-[var(--card-w)] max-w-full shrink-0 flex flex-col z-10"
               style={{ "--card-w": cardWidth } as React.CSSProperties}
             >
-              <div className="mb-3 text-left">
-                <h2
+              <div className="mb-3 text-left empty:hidden">
+                {section.title && <h2
                   style={{
                     fontFamily: fontClassMap[sectionTitleFont] || "var(--font-inter)",
                     fontSize: `${sectionTitleFontSize}px`,
@@ -1356,7 +1366,7 @@ const textBlock = (text: string, align: "left" | "center" | "right") => (
                   }}
                 >
                   {section.title}
-                </h2>
+                </h2>}
                 {section.description?.trim() && (
                   <p
                     className="mt-0.5 opacity-50"

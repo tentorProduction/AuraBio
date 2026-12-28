@@ -106,5 +106,5 @@ export default function LinkIcon({ icon, size = 16, className, color }: LinkIcon
     return <img src={icon} alt="" width={size} height={size} draggable={false} className={`shrink-0 rounded-md object-cover ${className ?? ""}`} style={{ width: size, height: size }} />;
   }
   const render = REGISTRY[icon] ?? REGISTRY.link;
-  return <span className={`inline-flex shrink-0 items-center justify-center ${className ?? ""}`} style={color ? { color } : undefined}>{render(size)}</span>;
+  return <span className={`inline-flex shrink-0 items-center justify-center ${color ? "[&>svg:not([fill=none])]:fill-current" : ""} ${className ?? ""}`} style={color ? { color } : undefined}>{render(size)}</span>;
 }

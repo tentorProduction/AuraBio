@@ -8,7 +8,8 @@ type CustomizeProfileContextType = {
   overrides: Partial<FullUser>;
   updateOverrides: (newOverrides: Partial<FullUser>) => void;
   clearOverrides: () => void;
-  scheduleClear: () => void;
+  /** Runs a save, then drops the unsaved values as soon as the saved ones are on the page. */
+  saveThenClear: (save: () => Promise<unknown>) => Promise<void>;
   pendingFiles: { avatar?: File; background?: File; banner?: File };
   setPendingFile: (type: "avatar" | "background" | "banner", file?: File) => void;
   clearPendingFiles: () => void;
@@ -28,7 +29,10 @@ export function CustomizeProfileProvider({
   const pendingClearRef = useRef(false);
   const hasMounted = useRef(false);
 
+  const shownUser = useRef(initialUser);
+
   useEffect(() => {
+    shownUser.current = initialUser;
     if (hasMounted.current) {
       if (pendingClearRef.current) {
         pendingClearRef.current = false;
@@ -55,8 +59,12 @@ export function CustomizeProfileProvider({
     setOverrides({});
   }, []);
 
-  const scheduleClear = useCallback(() => {
-    pendingClearRef.current = true;
+  // The answer to a save brings the new page with it, sometimes before the save itself reports back.
+  const saveThenClear = useCallback(async (save: () => Promise<unknown>) => {
+    const before = shownUser.current;
+    await save();
+    if (shownUser.current !== before) setOverrides({});
+    else pendingClearRef.current = true;
   }, []);
 
   const setPendingFile = useCallback((type: "avatar" | "background" | "banner", file?: File) => {
@@ -73,7 +81,7 @@ export function CustomizeProfileProvider({
       overrides,
       updateOverrides,
       clearOverrides,
-      scheduleClear,
+      saveThenClear,
       pendingFiles,
       setPendingFile,
       clearPendingFiles,
@@ -83,7 +91,7 @@ export function CustomizeProfileProvider({
       overrides,
       updateOverrides,
       clearOverrides,
-      scheduleClear,
+      saveThenClear,
       pendingFiles,
       setPendingFile,
       clearPendingFiles,

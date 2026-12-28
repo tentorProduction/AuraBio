@@ -1,0 +1,7 @@
+# Pictures that ship with the site: browsers may keep them for a week instead of asking on every visit.
+/bg/*
+  Cache-Control: public, max-age=604800
+/pfp/*
+  Cache-Control: public, max-age=604800
+/thumbs/*
+  Cache-Control: public, max-age=604800

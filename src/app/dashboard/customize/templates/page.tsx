@@ -5,7 +5,7 @@ import TemplatesClient from "./TemplatesClient";
 
 export const metadata: Metadata = {
   title: "Templates",
-  description: "Browse and share profile templates — your current profile becomes the cover.",
+  description: "Pick a look for your page. Your own picture, bio, links and music stay.",
 };
 
 export default function Page() {
@@ -33,7 +33,7 @@ export default function Page() {
 
       <div className="flex flex-col gap-1 pb-2 w-full pt-2">
         <h1 className="text-[20px] font-normal text-white tracking-tight">Templates</h1>
-        <p className="text-white/40 text-[13px] mt-0.5">Browse and share profile templates — your current profile becomes the cover.</p>
+        <p className="text-white/40 text-[13px] mt-0.5">Pick a look for your page. Your own picture, bio, links and music stay.</p>
       </div>
 
       <TemplatesClient />

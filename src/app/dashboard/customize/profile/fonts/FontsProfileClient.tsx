@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import { updateAppearanceProfile } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
@@ -14,8 +13,7 @@ import { type FullUser } from "@/lib/features/users/db";
 type FontGroupKey = "username" | "description" | "sectionTitle" | "sectionDesc" | "musicPrimary" | "musicSecondary" | "musicLyrics" | "other" | "highlight" | "links" | "widgetPrimary" | "widgetSecondary";
 
 export default function FontsProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
-  const router = useRouter();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
 
   const [openGroup, setOpenGroup] = useState<FontGroupKey | null>(null);
   const toggleGroup = (key: FontGroupKey) => setOpenGroup((prev) => (prev === key ? null : key));
@@ -541,12 +539,10 @@ export default function FontsProfileClient({ user, backgrounds }: { user: FullUs
         show={Object.keys(overrides).length > 0}
         onSave={async () => {
           try {
-            await updateAppearanceProfile(
+            await saveThenClear(() => updateAppearanceProfile(
               overrides as Parameters<typeof updateAppearanceProfile>[0]
-            );
-            toast.success("Profile Saved Sucessfully");
-            scheduleClear();
-            router.refresh();
+            ));
+            toast.success("Saved");
           } catch (error) {
             console.error(error);
             toast.error(error instanceof Error ? error.message : "Failed to save profile");

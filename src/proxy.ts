@@ -61,7 +61,8 @@ export default async function middleware(request: NextRequest) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://host.aurabio.app https://cdn.aurabio.app https://cdn.discordapp.com https://discord-decoration.art https://i.scdn.co https://media.discordapp.net https://media.valorant-api.com https://api.henrikdev.xyz https://avatars.githubusercontent.com https://github.com https://*.workers.dev https://*.steamstatic.com https://*.razorpay.com https://flagcdn.com https://img.clerk.com",
-    "media-src 'self' data: blob: https://host.aurabio.app https://cdn.aurabio.app https://*.steamstatic.com",
+    // Audius forwards a song to one of many servers, so any https address may play sound.
+    "media-src 'self' data: blob: https:",
     "connect-src 'self' https://clerk.aurabio.app https://*.protect.clerk.com:* https://*.clerk.accounts.dev https://*.protect.clerk.com https://clerk-telemetry.com https://challenges.cloudflare.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://*.razorpay.com",
     "frame-src 'self' https://clerk.aurabio.app https://*.clerk.accounts.dev https://*.protect.clerk.com https://challenges.cloudflare.com https://*.razorpay.com",
     "worker-src 'self' blob:",

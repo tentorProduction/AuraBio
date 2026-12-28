@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import NavLink from "@/components/dashboard/NavLink";
 import { usePathname } from "next/navigation";
 
 const tabs = [
@@ -73,7 +73,7 @@ const ProfileCustomizeNav = () => {
       {tabs.map((tab) => {
         const isActive = pathname === tab.href;
         return (
-          <Link
+          <NavLink
             key={tab.label}
             href={tab.href}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-normal transition-all shrink-0 whitespace-nowrap ${
@@ -84,7 +84,7 @@ const ProfileCustomizeNav = () => {
           >
             {tab.icon}
             {tab.label}
-          </Link>
+          </NavLink>
         );
       })}
     </div>

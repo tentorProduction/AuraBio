@@ -130,7 +130,7 @@ function areWidgetsEqual(a: WidgetItem[], b: WidgetItem[]): boolean {
 export default function WidgetsProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
   const router = useRouter();
   const unsavedChanges = useUnsavedChanges();
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
   const [, startTransition] = useTransition();
 
   const userSavedWidgets: WidgetItem[] = useMemo(
@@ -202,19 +202,15 @@ export default function WidgetsProfileClient({ user, backgrounds }: { user: Full
   const handleSave = () => {
     startTransition(async () => {
       try {
-        const res = await updateProfileWidgets({
+        await saveThenClear(() => updateProfileWidgets({
           widgets: currentWidgets,
           widgetBorderWidth: borderWidth,
           widgetBorderRadius: borderRadius,
           widgetBorderOpacity: borderOpacity,
           widgetCardColor: cardColor,
           widgetCardOpacity: cardOpacity,
-        });
-        if (res.success) {
-          toast.success("Widgets updated successfully");
-          scheduleClear();
-          router.refresh();
-        }
+        }));
+        toast.success("Widgets saved");
       } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : "Failed to update widgets");
       }

@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const userId = await getSessionUserId();
-  const user = userId ? await getUserById(userId) : null;
-  const backgrounds = userId ? await getUserBackgrounds(userId) : [];
+  const [user, backgrounds] = userId ? await Promise.all([getUserById(userId), getUserBackgrounds(userId)]) : [null, []];
 
   return (
     <div className="flex flex-col gap-8 h-full">

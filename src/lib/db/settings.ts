@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers'
-import { eq } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { db, schema } from '@/lib/db'
-import { locked } from '@/lib/store'
 import { SETTING_DEFAULTS, type Settings } from './settings-shape'
 
 export type { Settings }
@@ -20,17 +19,17 @@ export function withSettings<T extends { settings: Partial<Settings> | null }>({
 /** Creates or updates a user's settings. `undefined` values leave the stored setting alone. */
 export async function saveSettings(userId: number, patch: object = {}) {
   const changes = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined))
-  await locked(`settings:${userId}`, async () => {
-    const [row] = await db
-      .select({ data: schema.userSettings.data })
-      .from(schema.userSettings)
-      .where(eq(schema.userSettings.userId, userId))
-    const data = { ...row?.data, ...changes } as Partial<Settings>
-    await db
-      .insert(schema.userSettings)
-      .values({ userId, data })
-      .onConflictDoUpdate({ target: schema.userSettings.userId, set: { data } })
-  })
+  // One statement, so one trip to the database, and two saves at once cannot undo each other.
+  // SQLite functions take few arguments, so the keys go in by tens.
+  const keys = Object.keys(changes).filter((key) => /^\w+$/.test(key))
+  let data = 'user_settings.data'
+  for (let i = 0; i < keys.length; i += 10) {
+    data = `json_set(${data}, ${keys.slice(i, i + 10).map((key) => `'$.${key}', json(excluded.data -> '$.${key}')`).join(', ')})`
+  }
+  await db
+    .insert(schema.userSettings)
+    .values({ userId, data: changes as Partial<Settings> })
+    .onConflictDoUpdate({ target: schema.userSettings.userId, set: { data: sql.raw(data) } })
   // Readable by the page, so that other open tabs can tell their copy is old (StaleTabGuard).
   try {
     ;(await cookies()).set('settings_rev', String(Date.now()), { path: '/', sameSite: 'lax' })

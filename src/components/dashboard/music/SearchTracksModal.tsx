@@ -277,17 +277,7 @@ export default function SearchTracksModal({
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) {
-      setResults([]);
-      setError(null);
-      setLoading(false);
-      setSearched(false);
-      abortRef.current?.abort();
-      stopPreview();
-      setSelectedId(null);
-      setLyricLines([]);
-      return;
-    }
+    if (view !== "search" || q.length === 1) return;
 
     setError(null);
     abortRef.current?.abort();
@@ -296,30 +286,12 @@ export default function SearchTracksModal({
       abortRef.current = ctrl;
       setLoading(true);
       try {
-        const res = await fetch(`/api/music/search?q=${encodeURIComponent(q)}`, {
-          cache: "no-store",
-          signal: ctrl.signal,
-        });
+        const res = await fetch(`/api/music/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data?.ok) {
           throw new Error(data?.error || "Search failed");
         }
         const items: SearchTrack[] = Array.isArray(data.results) ? data.results : [];
-        await Promise.allSettled(
-          items
-            .map((t) => t.artwork)
-            .filter((src): src is string => typeof src === "string" && src !== "")
-            .map(
-              (src) =>
-                new Promise<void>((resolve) => {
-                  if (ctrl.signal.aborted) return resolve();
-                  const img = new Image();
-                  img.onload = () => resolve();
-                  img.onerror = () => resolve();
-                  img.src = src;
-                }),
-            ),
-        );
         if (ctrl.signal.aborted) return;
         setResults(items);
         setSearched(true);
@@ -334,10 +306,10 @@ export default function SearchTracksModal({
       } finally {
         setLoading(false);
       }
-    }, 700);
+    }, q ? 350 : 0);
 
     return () => clearTimeout(t);
-  }, [query]);
+  }, [query, view]);
 
   const selectedTrack = results.find((t) => t.id === selectedId) ?? results[0] ?? null;
 
@@ -358,10 +330,7 @@ export default function SearchTracksModal({
           artist: selectedTrack.artist,
           duration: String(Math.round(selectedTrack.duration ?? 0)),
         });
-        const res = await fetch(`/api/music/lyrics?${qs.toString()}`, {
-          cache: "no-store",
-          signal: ctrl.signal,
-        });
+        const res = await fetch(`/api/music/lyrics?${qs.toString()}`, { signal: ctrl.signal });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data?.ok) throw new Error(data?.error || "Lyrics failed");
         if (ctrl.signal.aborted) return;
@@ -566,7 +535,7 @@ export default function SearchTracksModal({
                         <span className="text-[13.5px] font-medium text-white">Search</span>
                         <span className="text-[10px] font-medium text-white bg-[#2b3280] border border-[#3b82f6]/50 rounded-full px-2 py-0.5">Recommended</span>
                       </span>
-                      <span className="text-[12px] text-white/40 mt-0.5">Find any song with artwork and synced lyrics.</span>
+                      <span className="text-[12px] text-white/40 mt-0.5">Free songs from Audius. Uses none of your upload space.</span>
                     </span>
                   </button>
 
@@ -636,7 +605,7 @@ export default function SearchTracksModal({
               ) : results.length > 0 && selectedTrack ? (
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 py-3 min-h-0">
                   <div className="flex flex-col gap-1.5 min-w-0 flex-none sm:flex-1 sm:basis-0">
-                    {results.slice(0, 4).map((t) => {
+                    {results.map((t) => {
                       const rowDur = formatDuration(t.duration);
                       const isSelected = t.id === selectedTrack.id;
                       return (
@@ -814,14 +783,14 @@ export default function SearchTracksModal({
                     ))}
                   </div>
                   <p className="text-[14px] font-normal text-white">
-                    {loading ? "Searching..." : query.trim() === "" ? "Search for a song" : "No tracks found"}
+                    {loading ? "Searching..." : query.trim() === "" ? "Search for a song" : "No songs found"}
                   </p>
                   <p className="text-[12.5px] text-white/40 mt-1">
                     {query.trim() === ""
-                      ? "Find a track and view available audio, artwork, and lyrics."
+                      ? "Songs that artists shared on Audius. Hits from big labels are often missing."
                       : loading
-                        ? "Fetching live results."
-                        : "Try a different title or artist."}
+                        ? "Asking Audius."
+                        : "Try another title, or upload your own MP3."}
                   </p>
                 </div>
               ) : null}

@@ -198,7 +198,7 @@ export default function PlayerStyleSection({ playerStyle, setPlayerStyle, artBg,
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3">
         {PLAYER_STYLES.map((option) => {
           const isSelected = playerStyle === option.id;
           return (

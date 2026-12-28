@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import StandardProfileSection, {
   type ProfilePreset,
@@ -42,8 +41,7 @@ const DETAIL_FIELDS = {
 } as const;
 
 export default function LayoutProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
-  const router = useRouter();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
 
   const initialStructure = user?.profileStructure ?? "standard";
   const structure = overrides.profileStructure ?? initialStructure;
@@ -189,7 +187,7 @@ export default function LayoutProfileClient({ user, backgrounds }: { user: FullU
         show={hasChanges}
         onSave={async () => {
           try {
-            await updateLayoutProfile({
+            await saveThenClear(() => updateLayoutProfile({
               profileStructure: structure,
               profilePreset: preset,
               wrapInCard,
@@ -204,10 +202,8 @@ export default function LayoutProfileClient({ user, backgrounds }: { user: FullU
               viewsPlacement: placements.views,
               feedbackPlacement: placements.feedback,
               detailLayout,
-            });
-            toast.success("Profile Saved Sucessfully");
-            scheduleClear();
-            router.refresh();
+            }));
+            toast.success("Saved");
           } catch (error) {
             console.error(error);
             toast.error(error instanceof Error ? error.message : "Failed to save layout");

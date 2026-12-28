@@ -14,9 +14,11 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const userId = await getSessionUserId();
-  const initial = userId ? await getMyBadges() : { owned: [], equipped: [], custom: [], tokens: 0 };
-  const user = userId ? await getUserById(userId) : null;
-  const backgrounds = userId ? await getUserBackgrounds(userId) : [];  return (
+  const [initial, user, backgrounds] = userId
+    ? await Promise.all([getMyBadges(), getUserById(userId), getUserBackgrounds(userId)])
+    : [{ owned: [], equipped: [], custom: [], tokens: 0 }, null, []];
+
+  return (
     <div className="flex flex-col gap-8 h-full">
       <div className="border-b border-white/4 pb-5 -mx-4 px-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
         <Breadcrumb>

@@ -20,8 +20,7 @@ export default async function Page() {
     redirect('/signin');
   }
 
-  const user = await getUserById(userId);
-  const backgrounds = await getUserBackgrounds(userId);
+  const [user, backgrounds] = await Promise.all([getUserById(userId), getUserBackgrounds(userId)]);
   const bigLinksCount = (user?.links ?? []).filter((l) => l && l.variant !== "small").length;
 
   return (

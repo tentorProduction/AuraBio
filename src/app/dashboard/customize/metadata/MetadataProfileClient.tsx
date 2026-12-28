@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { uploadFile } from "@/lib/upload-client";
-import { useRouter } from "next/navigation";
 import { updateMetadataProfile } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
 import SaveBar from "@/components/dashboard/SaveBar";
@@ -24,7 +23,6 @@ export default function MetadataProfileClient({
   user: FullUser | null;
   ogImagePath: string | null;
 }) {
-  const router = useRouter();
 
   const initialTitle = user?.embedTitle ?? "";
   const initialDescription = user?.embedDescription ?? "";
@@ -206,12 +204,11 @@ export default function MetadataProfileClient({
               tabTitle,
               tabTitleAnimated,
             });
-            toast.success("Profile Saved Sucessfully");
+            toast.success("Saved");
             setPendingFavicon(null);
             setPendingCursor(null);
             setPendingEmbedBackground(null);
             setPendingEmbedIcon(null);
-            router.refresh();
           } catch (error) {
             toast.error(error instanceof Error ? error.message : "Failed to save profile");
           }

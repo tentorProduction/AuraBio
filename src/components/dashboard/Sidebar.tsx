@@ -2,7 +2,7 @@
 
 import React, {  useCallback, useEffect, useState  } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import NavLink from "@/components/dashboard/NavLink";
 import { usePathname } from "next/navigation";
 import { logout } from "@/actions/logout";
 import { Sidebar as AceSidebar, SidebarBody, useSidebar } from "@/components/ui/sidebar";
@@ -96,7 +96,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
       
       <div className="flex flex-col flex-1 overflow-x-hidden overflow-y-auto pt-2 no-scrollbar">
         <div className="py-4 relative flex transition-all shrink-0 items-center overflow-hidden h-[68px]">
-          <Link 
+          <NavLink 
             href="/" 
             className={`absolute flex items-center gap-1.5 hover:opacity-80 transition-all duration-300 whitespace-nowrap overflow-hidden ${open ? 'left-1/2 -translate-x-1/2 opacity-100' : 'left-1/2 -translate-x-1/2 opacity-0 pointer-events-none'}`}
           >
@@ -104,7 +104,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
             <span className="font-normal text-white tracking-tight text-xl whitespace-nowrap overflow-hidden my-auto" style={{ fontFamily: "var(--font-comfortaa)" }}>
               AuraBio<span className="text-[#3b82f6] lowercase">.app</span>
             </span>
-          </Link>
+          </NavLink>
 
           <button 
             onClick={() => setOpen(!open)}
@@ -196,7 +196,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
                               {item.subItems.map((subItem: SubItem) => {
                                 const isSubActive = pathname === subItem.href || (subItem.label === "General" && pathname === "/dashboard/customize/profile");
                                 return (
-                                  <Link
+                                  <NavLink
                                     key={subItem.label}
                                     href={subItem.href}
                                     className={`px-4 py-2 rounded-[10px] text-[13px] font-normal transition-all whitespace-nowrap ${
@@ -206,7 +206,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
                                     }`}
                                   >
                                     {subItem.label}
-                                  </Link>
+                                  </NavLink>
                                 );
                               })}
                             </motion.div>
@@ -218,7 +218,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
 
                   const isActive = item.href ? pathname === item.href : false;
                   return (
-                    <Link
+                    <NavLink
                       key={item.label}
                       href={item.href!}
                       target={item.external ? "_blank" : undefined}
@@ -242,7 +242,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
                           {item.label}
                         </motion.span>
                       </span>
-                    </Link>
+                    </NavLink>
                   );
                 })}
               </div>
@@ -254,7 +254,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
       <div className={`pt-2 pb-3 shrink-0 transition-all ${open ? 'px-3' : 'px-2'}`}>
         <div className="flex flex-col gap-2">
         {username && (
-          <Link
+          <NavLink
             href={`/${username}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -275,10 +275,10 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
             >
               My Page
             </motion.span>
-          </Link>
+          </NavLink>
         )}
 
-        <Link
+        <NavLink
           href="/dashboard/settings"
           aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined}
           className={`rounded-xl border flex items-center transition-colors ${open ? 'gap-2.5 px-3 py-2.5' : 'p-[9px]'} overflow-hidden relative w-full group ${
@@ -301,7 +301,7 @@ const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decoration
           >
             Settings
           </motion.span>
-        </Link>
+        </NavLink>
 
         <div className={`rounded-xl border border-white/[0.07] bg-white/[0.03] flex items-center transition-all duration-300 ${open ? 'gap-3 p-2' : 'p-[6px]'} overflow-hidden relative w-full`}>
           <div className="relative w-8 h-8 shrink-0">

@@ -1,7 +1,6 @@
 "use client";
 
 import React, {  useState  } from "react";
-import { useRouter } from "next/navigation";
 import DashboardProfilePreview from "@/components/dashboard/DashboardProfilePreview";
 import { updateAppearanceProfile } from "@/actions/profile";
 import { toast } from "@/components/ui/toast";
@@ -30,8 +29,7 @@ import PremiumUpsellCard from "@/components/dashboard/PremiumUpsellCard";
 
 
 export default function AppearanceProfileClient({ user, backgrounds }: { user: FullUser | null; backgrounds?: string[] }) {
-  const { overrides, updateOverrides, clearOverrides, scheduleClear } = useCustomizeProfile();
-  const router = useRouter();
+  const { overrides, updateOverrides, clearOverrides, saveThenClear } = useCustomizeProfile();
 
   const initialProfileBgColor = user?.profileBgColor ?? "#050505";
   const initialProfileBgOpacity = user?.profileBgOpacity ?? 10;
@@ -610,12 +608,10 @@ export default function AppearanceProfileClient({ user, backgrounds }: { user: F
         show={Object.keys(overrides).length > 0}
         onSave={async () => {
           try {
-            await updateAppearanceProfile(
+            await saveThenClear(() => updateAppearanceProfile(
               overrides as Parameters<typeof updateAppearanceProfile>[0]
-            );
-            toast.success("Profile Saved Sucessfully");
-            scheduleClear();
-            router.refresh();
+            ));
+            toast.success("Saved");
           } catch (error) {
             console.error(error);
             toast.error(error instanceof Error ? error.message : "Failed to save profile");
