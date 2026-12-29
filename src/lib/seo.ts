@@ -23,7 +23,6 @@ export const breadcrumbs = (...trail: [name: string, path: string][]) => ({
 /** When the words on each page last changed. The sitemap and the pages both read it. */
 export const PAGE_DATES = {
   "/": "2026-12-29",
-  "/templates": "2026-12-29",
   "/link-in-bio": "2026-12-29",
   "/link-in-bio-for-gamers": "2026-12-29",
   "/linktree-alternative": "2026-12-29",

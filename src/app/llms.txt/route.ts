@@ -26,7 +26,6 @@ export function GET() {
 
 - [Link in bio guide](${url}/link-in-bio): what a link in bio is and how to add one to Instagram, TikTok, X, YouTube and Discord
 - [For gamers and streamers](${url}/link-in-bio-for-gamers): Twitch status, the game you have open, Roblox and Genshin Impact cards
-- [Templates](${url}/templates): every ready-made design with a picture and description
 - [Pricing](${url}/pricing): plans, limits and add-ons
 - [Download](${url}/download): Windows app and browser extension, set-up steps, and what they send
 - [Compared with Linktree](${url}/linktree-alternative)

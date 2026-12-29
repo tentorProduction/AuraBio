@@ -573,35 +573,31 @@ input, textarea {
   .tutorial-camera, .tutorial-cursor { transition: none; }
 }
 
-/* Download page: three programs lean back, the one in use comes forward, light runs to the page and the page follows. */
-.live-screens { --cycle: 12s; position: relative; width: 100%; max-width: 50rem; margin-inline: auto; aspect-ratio: 100 / 92; container-type: inline-size; }
-.live-screens > div { position: absolute; width: 53%; animation: hero-card 900ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
-.live-screens > div:nth-child(1) { left: 0; top: 0; }
-.live-screens > div:nth-child(2) { left: 3%; top: 31%; animation-delay: 120ms; }
-.live-screens > div:nth-child(3) { left: 6%; top: 62%; animation-delay: 240ms; }
-.live-screens > .live-page { left: 53%; top: 4%; width: 45%; animation-delay: 380ms; }
-.live-win { position: relative; overflow: hidden; border: 2px solid #7dbcff; border-radius: 2.2cqw; background: #0c1430; color: #fff; box-shadow: -22px 28px 60px -14px rgb(2 6 23 / 0.85), 0 0 46px -14px rgb(96 165 250 / 0.55); transform: perspective(1100px) rotateX(20deg) rotateY(-12deg) rotateZ(3deg) skewX(-4deg); animation: live-win var(--cycle) cubic-bezier(0.77, 0, 0.175, 1) infinite; }
-.live-win::after { content: ""; position: absolute; inset: 0; background: #0b1846; opacity: 0.62; animation: live-dim var(--cycle) linear infinite; }
-.live-bar { padding: 1.3cqw 2.4cqw; background: #1b2a5e; font-size: max(2.2cqw, 10px); font-weight: 500; }
-.live-body { position: relative; height: 21.5cqw; }
-.live-code { padding: 2.4cqw 2.6cqw; font: 500 2.25cqw/1.9 ui-monospace, Consolas, monospace; white-space: nowrap; color: #dbe7ff; }
-.live-code b { font-weight: 500; color: #7dbcff; }
+/* Download page: a PC window and a phone. What is open on the PC changes every four seconds, and the page on the phone follows. */
+.live-demo { position: relative; width: 100%; max-width: 46rem; margin-inline: auto; aspect-ratio: 100 / 74; container-type: inline-size; animation: hero-in 800ms 200ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.live-desk { position: absolute; left: 0; top: 9%; width: 80%; aspect-ratio: 16 / 10.6; overflow: hidden; border-radius: 1.6cqw; border: 1px solid rgb(255 255 255 / 0.16); background: #0c1430; box-shadow: 0 40px 90px -30px rgb(2 6 23 / 0.9); }
+.live-layer { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0c1430; }
+.live-layer + .live-layer, .live-phone img + img { opacity: 0; animation: hero-swap 12s ease-in-out infinite; }
+.live-layer + .live-layer + .live-layer, .live-phone img + img + img { animation-delay: 4s; }
+.live-title { display: flex; align-items: center; justify-content: space-between; padding: 1.4cqw 2cqw; background: #16214a; color: rgb(255 255 255 / 0.85); font-size: max(1.9cqw, 10px); }
+.live-controls { width: 7cqw; fill: none; stroke: rgb(255 255 255 / 0.6); stroke-width: 1.2; }
+.live-view { position: relative; flex: 1; }
+.live-code { padding: 2.4cqw 0; font: 400 2cqw/1.85 ui-monospace, Consolas, monospace; white-space: pre; color: #dbe7ff; }
+.live-code s { display: inline-block; width: 5cqw; padding-right: 1.6cqw; text-align: right; text-decoration: none; color: rgb(255 255 255 / 0.3); }
+.live-code b { font-weight: 400; color: #7dbcff; }
 .live-code i { font-style: normal; color: #ffc27a; }
-.live-video { position: absolute; inset: auto 0 0; padding: 5cqw 2.4cqw 2cqw; font-size: 2.2cqw; font-weight: 500; background: linear-gradient(transparent, rgb(0 0 0 / 0.8)); }
-.live-video span { display: block; height: 0.6cqw; margin-top: 1.2cqw; border-radius: 9px; background: linear-gradient(90deg, #ff3b3b 42%, rgb(255 255 255 / 0.35) 42%); }
-.live-beams { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px #7dd3fc); }
-.live-beams path { fill: none; stroke: #e0f2fe; stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 0.35 2; stroke-dashoffset: 0.36; opacity: 0; animation: live-beam var(--cycle) linear infinite; }
-.live-screens > div:nth-child(2) .live-win, .live-screens > div:nth-child(2) .live-win::after { animation-delay: -8s; }
-.live-screens > div:nth-child(3) .live-win, .live-screens > div:nth-child(3) .live-win::after { animation-delay: -4s; }
-.live-beams path:nth-child(1) { animation-delay: -0.5s; }
-.live-beams path:nth-child(2) { animation-delay: -8.5s; }
-.live-beams path:nth-child(3) { animation-delay: -4.5s; }
-@keyframes live-win { 0%, 30% { translate: 5% 0; scale: 1.05; } 35%, 94% { translate: 0 0; scale: 1; } 100% { translate: 5% 0; scale: 1.05; } }
-@keyframes live-dim { 0%, 30% { opacity: 0; } 35%, 94% { opacity: 0.62; } 100% { opacity: 0; } }
-@keyframes live-beam { 0% { stroke-dashoffset: 0.36; opacity: 1; } 7% { stroke-dashoffset: -1; opacity: 1; } 7.1%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+.live-video { position: absolute; inset: auto 0 0; padding: 6cqw 2.4cqw 2cqw; font-size: max(2cqw, 10px); font-weight: 500; background: linear-gradient(transparent, rgb(0 0 0 / 0.8)); }
+.live-video span { display: block; height: 0.5cqw; margin-top: 1.2cqw; border-radius: 9px; background: linear-gradient(90deg, #ff3b3b 42%, rgb(255 255 255 / 0.35) 42%); }
+.live-phone { position: absolute; right: 0; top: 0; width: 34%; overflow: hidden; border-radius: 4.4cqw; border: 0.9cqw solid #05070f; outline: 1px solid rgb(255 255 255 / 0.18); background: #0a0a0a; box-shadow: -18px 30px 70px -20px rgb(2 6 23 / 0.95); }
+.live-phone img { display: block; width: 100%; height: auto; }
+.live-phone img + img { position: absolute; inset: 0; }
+@media (max-width: 639px) {
+  .live-demo { aspect-ratio: 100 / 86; }
+  .live-desk { width: 72%; top: 14%; }
+  .live-phone { width: 42%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .live-screens > div, .live-win, .live-win::after, .live-beams path { animation: none; }
-  .live-screens > div:nth-child(1) .live-win::after { opacity: 0; }
+  .live-demo, .live-layer + .live-layer, .live-phone img + img { animation: none; }
 }
 
 /* Pricing: pages rise out of the top of each plan. */

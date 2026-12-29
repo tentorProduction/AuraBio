@@ -65,7 +65,7 @@ const SaveBar = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed bottom-20 lg:bottom-12 left-4 right-4 lg:left-[260px] lg:right-[var(--preview-width,0px)] z-50 flex justify-center pointer-events-none"
+          className="fixed bottom-20 lg:bottom-12 left-4 right-4 lg:left-[260px] lg:right-[max(0px,var(--preview-width,0px))] z-50 flex justify-center pointer-events-none"
         >
           <div
             ref={pillRef}

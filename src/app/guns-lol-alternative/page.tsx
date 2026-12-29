@@ -39,7 +39,7 @@ export default function GunsLolAlternativePage() {
       <h2>What can an AuraBio page do?</h2>
       <ul>
         <li>Play your own music, with a player on the page.</li>
-        <li>Use a GIF or picture as the background, or start from one of the <Link href="/templates">templates</Link> with a moving scene.</li>
+        <li>Use a GIF or picture as the background, or start from one of the templates with a moving scene.</li>
         <li>Show live cards for Twitch, GitHub, Roblox, TikTok, Telegram, Pinterest and Genshin Impact.</li>
         <li>Show the game, app or video you have open now. You choose what it may show. The <Link href="/download">download page</Link> lists what is sent and what never is.</li>
         <li>Count views and likes, take comments, and appear on the <Link href="/leaderboard">leaderboard</Link>.</li>

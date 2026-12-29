@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
         destination: "https://aurabio.app/:path*",
         permanent: true,
       },
+      // The public gallery is gone; templates live in the dashboard.
+      { source: "/templates", destination: "/link-in-bio", permanent: true },
     ];
   },
   experimental: {

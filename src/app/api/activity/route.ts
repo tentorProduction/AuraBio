@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { checkRateLimit, ipBucket } from "@/lib/rate-limit";
@@ -20,9 +20,19 @@ async function authorize(request: NextRequest) {
   return (await deviceFromRequest(request)) ?? NextResponse.json({ error: "Not connected" }, { status: 401 });
 }
 
+/** Who is connected, and the numbers the app shows on its home screen. */
 export async function GET(request: NextRequest) {
   const device = await authorize(request);
-  return device instanceof NextResponse ? device : NextResponse.json({ username: device.username });
+  if (device instanceof NextResponse) return device;
+  const day = (ago: number) => new Date(Date.now() - ago * 86400_000).toISOString().slice(0, 10);
+  const [[user], days] = await Promise.all([
+    db.select({ views: schema.users.views, likes: schema.users.likesCount }).from(schema.users).where(eq(schema.users.id, device.userId)).limit(1),
+    db.select({ date: schema.profileViews.viewDate, count: schema.profileViews.count }).from(schema.profileViews)
+      .where(and(eq(schema.profileViews.userId, device.userId), gte(schema.profileViews.viewDate, day(6)))),
+  ]);
+  const byDate = new Map(days.map((d) => [d.date.slice(0, 10), d.count]));
+  const week = Array.from({ length: 7 }, (_, i) => byDate.get(day(6 - i)) ?? 0);
+  return NextResponse.json({ username: device.username, views: user?.views ?? 0, likes: user?.likes ?? 0, today: week[6], week });
 }
 
 /** Sets what this device shows. An empty object clears it. */

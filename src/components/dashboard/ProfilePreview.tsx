@@ -362,7 +362,7 @@ createdAt, widgets,     musicTracks = [], musicPlayerStyle = "compact", musicPla
 
   useEffect(() => {
     const root = document.documentElement;
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1280px)");
     const apply = () => {
       root.style.setProperty("--preview-width", mq.matches ? `${width}px` : "-2rem");
       if (mq.matches) setOpen(false);
@@ -394,7 +394,7 @@ createdAt, widgets,     musicTracks = [], musicPlayerStyle = "compact", musicPla
         onClick={() => setOpen(true)}
         aria-label="Open profile preview"
         title="Open preview"
-        className={`lg:hidden fixed bottom-6 right-4 z-50 h-12 w-12 rounded-full bg-[#3b82f6] text-white flex items-center justify-center transition-all duration-300 ease-out ${
+        className={`xl:hidden fixed bottom-6 right-4 z-50 h-12 w-12 rounded-full bg-[#3b82f6] text-white flex items-center justify-center transition-all duration-300 ease-out ${
           open ? "opacity-0 scale-90 pointer-events-none" : "opacity-100 scale-100 active:scale-95"
         }`}
       >
@@ -407,21 +407,21 @@ createdAt, widgets,     musicTracks = [], musicPlayerStyle = "compact", musicPla
       <div
         onClick={() => setOpen(false)}
         aria-hidden="true"
-        className={`lg:hidden fixed inset-0 z-[69] bg-black/60 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+        className={`xl:hidden fixed inset-0 z-[69] bg-black/60 backdrop-blur-sm transition-opacity duration-300 ease-out ${
           open ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />
 
     <div
       ref={panelRef}
-      className={`bg-[#0c0c0c] fixed inset-0 z-[70] flex flex-col w-full lg:w-[var(--panel-w)] lg:z-40 lg:left-auto lg:top-4 lg:bottom-4 lg:border-y lg:border-l lg:border-white/5 transition-[opacity,transform] duration-300 ease-out ${
+      className={`bg-[#0c0c0c] fixed inset-0 z-[70] flex flex-col w-full xl:w-[var(--panel-w)] xl:z-40 xl:left-auto xl:top-4 xl:bottom-4 xl:border-y xl:border-l xl:border-white/5 transition-[opacity,transform] duration-300 ease-out ${
         open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-full pointer-events-none"
-      } lg:opacity-100 lg:translate-y-0 lg:pointer-events-auto`}
+      } xl:opacity-100 xl:translate-y-0 xl:pointer-events-auto`}
       style={{ "--panel-w": `${width}px` } as CSSProperties}
     >
       <div
         onPointerDown={handlePointerDown}
-        className={`absolute left-0 top-0 bottom-0 w-1.5 touch-none cursor-col-resize z-50 group transition-colors hover:bg-white/5 hidden lg:block ${
+        className={`absolute left-0 top-0 bottom-0 w-1.5 touch-none cursor-col-resize z-50 group transition-colors hover:bg-white/5 hidden xl:block ${
           isDragging ? "bg-white/5" : ""
         }`}
       >
@@ -439,7 +439,7 @@ createdAt, widgets,     musicTracks = [], musicPlayerStyle = "compact", musicPla
           onClick={() => setOpen(false)}
           aria-label="Close preview"
           title="Close preview"
-          className="lg:hidden p-1 -mr-1 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors"
+          className="xl:hidden p-1 -mr-1 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/5 transition-colors"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />

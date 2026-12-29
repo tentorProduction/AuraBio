@@ -49,11 +49,11 @@ export default async function DownloadPage() {
       <BrightBackground />
       <Navbar isAuthenticated={auth} />
 
-      <section className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-32 sm:px-6 lg:min-h-[100svh] lg:grid-cols-[1fr_1.35fr] lg:gap-10 lg:pt-28">
+      <section className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-32 sm:px-6 lg:min-h-[88svh] lg:grid-cols-[1fr_1.3fr] lg:gap-12 lg:pt-28">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
           <h1 className="hero-in text-balance text-[clamp(2.75rem,5.6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em]">Show what you&apos;re doing, live.</h1>
           <p className="hero-in mt-5 max-w-md text-balance text-lg leading-relaxed text-white/90 [animation-delay:80ms]">Open a game and your page says so. You pick what it may show.</p>
-          <div className="hero-in mt-9 flex flex-wrap justify-center gap-3 [animation-delay:160ms] lg:justify-start">
+          <div className="hero-in mt-9 flex w-full max-w-sm flex-col gap-3 [animation-delay:160ms] sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
             <a href="/downloads/AuraBio.exe" download className={`${BUTTON} bg-white text-[#0b1437] hover:bg-[#e0f2fe]`}>Download for Windows</a>
             <a href="/downloads/aurabio-extension.zip" download className={`${BUTTON} border border-white/40 hover:bg-white/10`}>Browser extension</a>
           </div>
@@ -77,7 +77,16 @@ export default async function DownloadPage() {
             <li>Check that both show the same code, then press <b>Yes, connect</b>.</li>
             <li>Open your page. The card changes within half a minute.</li>
           </Steps>
-          <p className="mt-8 max-w-2xl text-[0.9375rem] leading-relaxed text-white/80">Close the window and it keeps running near the clock. Switch on <b>Start with Windows</b> to never open it by hand.</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-white/15 bg-[#0b1437]/40 p-5">
+              <h3 className="font-medium text-white">It keeps running</h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/80">Close the window and AuraBio stays near the clock and keeps your page up to date. It also starts with Windows. You can switch that off in its settings.</p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-[#0b1437]/40 p-5">
+              <h3 className="font-medium text-white">Your page, from the app</h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/80">See today&apos;s views, your total views and likes, and open your links, music, look or templates with one click.</p>
+            </div>
+          </div>
         </section>
 
         <section id="browser" className="scroll-mt-28 border-t border-white/15 py-14">

@@ -15,7 +15,6 @@ const tabForPath = (pathname: string) => {
   if (pathname === '/pricing' || pathname === '/checkout') return 'Pricing';
   if (pathname === '/leaderboard' || pathname === '/dashboard/leaderboard') return 'Leaderboard';
   if (pathname === '/download') return 'Download';
-  if (pathname === '/templates') return 'Templates';
   return null;
 };
 
@@ -106,7 +105,6 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
   const tabs: { label: string; href: string; external?: boolean }[] = [
     { label: 'Helpcenter', href: '/#faq' },
     { label: 'Leaderboard', href: '/leaderboard' },
-    { label: 'Templates', href: '/templates' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Download', href: '/download' },
     ...(SITE_CONFIG.links.discord ? [{ label: 'Discord', href: SITE_CONFIG.links.discord, external: true }] : []),

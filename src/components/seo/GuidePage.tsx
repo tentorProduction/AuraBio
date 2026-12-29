@@ -12,7 +12,6 @@ const GUIDES = [
   { path: "/link-in-bio-for-gamers", name: "Link in bio for gamers" },
   { path: "/linktree-alternative", name: "AuraBio and Linktree" },
   { path: "/guns-lol-alternative", name: "AuraBio and guns.lol" },
-  { path: "/templates", name: "Templates" },
   { path: "/about", name: "About AuraBio" },
 ] as const;
 

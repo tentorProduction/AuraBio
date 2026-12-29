@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
 
 /** One moment of the tutorial. `aim` names the thing the cursor goes to and clicks. `look` keeps a window still between moments. */
 interface Moment {
@@ -155,14 +155,12 @@ const FRONT = "perspective(1500px) rotateX(9deg) rotateY(-9deg) scale(1.04)";
 export default function SetupTutorial() {
   const [tab, setTab] = useState(0);
   const [at, setAt] = useState(0);
-  const [wanted, setWanted] = useState<boolean | null>(null);
   const [view, setView] = useState({ camera: FRONT, x: 0, y: 0 });
   const camera = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage, { amount: 0.35 });
-  const reduced = useReducedMotion();
-  const playing = wanted ?? !reduced;
-  const run = playing && inView ? "running" : "paused";
+  // Plays only while on screen. With reduced motion the click only fades, and the scenes still change.
+  const run = inView ? "running" : "paused";
 
   const { moments } = TUTORIALS[tab];
   const { say, look, scene, aim, ms = 2200 } = moments[at];
@@ -208,10 +206,7 @@ export default function SetupTutorial() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex min-h-16 max-w-2xl items-center justify-center gap-4">
-        <button type="button" onClick={() => setWanted(!playing)} aria-label={playing ? "Pause tutorial" : "Play tutorial"} className="press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#0b1437] hover:bg-[#dbeafe]">
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={playing ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} /></svg>
-        </button>
+      <div className="relative mx-auto flex min-h-16 max-w-2xl items-center justify-center text-center" aria-live="off">
         <p className="text-balance text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{say}</p>
       </div>
     </div>

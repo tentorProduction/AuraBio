@@ -17,7 +17,6 @@ export default function ConditionalBackground() {
     pathname === "/privacy" ||
     pathname === "/copyright" ||
     pathname === "/refund" ||
-    pathname === "/templates" ||
     pathname.startsWith("/link-in-bio") ||
     pathname === "/linktree-alternative" ||
     pathname === "/guns-lol-alternative" ||

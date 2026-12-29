@@ -51,7 +51,7 @@ export default function LinktreeAlternativePage() {
         <li>An agency or a team manages many pages.</li>
       </ul>
       <h2>How do I switch?</h2>
-      <p>Claim a name, choose one of the <Link href="/templates">templates</Link> and add your links. Then replace the old address in your Instagram, TikTok and other profiles. The <Link href="/link-in-bio">link in bio guide</Link> shows where that setting is in each app.</p>
+      <p>Claim a name, choose a template and add your links. Then replace the old address in your Instagram, TikTok and other profiles. The <Link href="/link-in-bio">link in bio guide</Link> shows where that setting is in each app.</p>
     </GuidePage>
   );
 }

@@ -22,7 +22,7 @@ export default function LinkInBioPage() {
       <h2>How do I make a link in bio page?</h2>
       <ol>
         <li><Link href="/register">Claim your name</Link>. It becomes your address, so use the same name as on your socials if it is free.</li>
-        <li>Open Templates in your dashboard and pick a look, or start from an empty page. You can see them all on the <Link href="/templates">templates page</Link>.</li>
+        <li>Open Templates in your dashboard and pick a look, or start from an empty page.</li>
         <li>Open Links and press Add link. Tap Instagram, TikTok, YouTube, WhatsApp or another platform and type your username. AuraBio fills in the icon and the address.</li>
         <li>Add a picture and one short sentence about what you do.</li>
         <li>Press save, then open your page on your phone to check it.</li>

@@ -180,7 +180,7 @@ export default function TemplatePageClient({ template, isAuthenticated }: Templa
                 <h1 className="mt-2.5 text-[32px] leading-[1.1] tracking-[-0.02em] text-white break-words">{template.name}</h1>
                 {template.note && <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/80">{template.note}</p>}
                 <p className="mt-2 text-[0.875rem] leading-relaxed text-white/70">
-                  {template.requiresPremium ? "Needs Premium." : "Free."} It changes the background, colors, fonts and layout of your page. Your picture, bio, links and music stay. <Link href="/templates" className="text-[#7cc0ff] underline underline-offset-4">See all templates</Link>
+                  {template.requiresPremium ? "Needs Premium." : "Free."} It changes the background, colors, fonts and layout of your page. Your picture, bio, links and music stay.
                 </p>
 
                 <div className="mt-3.5 flex items-center gap-3.5 text-[12px] text-white/55">

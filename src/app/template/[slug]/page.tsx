@@ -76,7 +76,7 @@ export default async function TemplatePage({ params }: Params) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <JsonLd data={{ "@context": "https://schema.org", "@graph": [breadcrumbs(["Templates", "/templates"], [tpl.name, `/template/${tpl.slug}`])] }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [breadcrumbs([tpl.name, `/template/${tpl.slug}`])] }} />
       <Navbar isAuthenticated={auth} />
       <main className="flex flex-1 flex-col"><TemplatePageClient template={view} isAuthenticated={auth} /></main>
       <Footer />

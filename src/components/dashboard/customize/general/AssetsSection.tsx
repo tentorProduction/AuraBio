@@ -521,7 +521,7 @@ export default function AssetsSection({
         </div>
       </div>
 
-      <div className="flex flex-col gap-8">
+      <div className="@container flex flex-col gap-8">
         <div className="flex flex-wrap items-start gap-6 2xl:gap-10">
           <div className="flex flex-wrap items-start gap-5 w-full max-w-[27rem]">
             <div className="relative shrink-0">
@@ -655,10 +655,10 @@ export default function AssetsSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col min-w-0">
+        <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-8 @3xl:gap-5">
+          <div className="@container flex flex-col gap-2 min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+              <div className="flex flex-col min-w-[12rem] flex-1">
                 <h3 className="text-white font-normal text-[15px] sm:text-[16px] tracking-tight">Backgrounds</h3>
                 <p className="text-white/40 text-[12px] sm:text-[13px] mt-0.5">A picture or GIF behind your page.</p>
               </div>
@@ -833,13 +833,13 @@ export default function AssetsSection({
             <p className="text-[11px] text-white/30 leading-[1.6]">PNG, JPG, WebP or GIF. Best size: 1920x1080.</p>
           </div>
 
-          <div className="flex flex-col gap-2 h-full">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col min-w-0">
+          <div className="flex flex-col gap-2 h-full min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+              <div className="flex flex-col min-w-[12rem] flex-1">
                 <h3 className="text-white font-normal text-[15px] sm:text-[16px] tracking-tight">Banner</h3>
                 <p className="text-white/40 text-[12px] sm:text-[13px] mt-0.5">Wide image shown at the top of your page.</p>
               </div>
-              <div className="flex items-center gap-2 shrink-0 sm:pt-1">
+              <div className="flex items-center gap-2 shrink-0 pt-1">
                 <span className="text-[12px] text-white/50">Blend</span>
                 <button
                   type="button"

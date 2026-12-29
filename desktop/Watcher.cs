@@ -82,7 +82,7 @@ namespace AuraBio
             var path = PathOf(pid);
             if (path == null) return null;
             var exe = Path.GetFileNameWithoutExtension(path);
-            if (Skip.Contains(exe)) return null;
+            if (Skip.Contains(exe) || exe.StartsWith("aurabio", StringComparison.OrdinalIgnoreCase)) return null;
 
             var found = new Found { Exe = exe.ToLowerInvariant() };
             string entry;

@@ -18,7 +18,6 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Resources",
     links: [
-      { label: "Templates", href: "/templates" },
       { label: "Link in bio guide", href: "/link-in-bio" },
       { label: "Link in bio for gamers", href: "/link-in-bio-for-gamers" },
       { label: "Linktree alternative", href: "/linktree-alternative" },

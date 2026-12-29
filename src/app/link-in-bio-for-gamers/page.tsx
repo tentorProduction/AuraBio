@@ -34,7 +34,7 @@ export default function GamersPage() {
         <li><b>Your own song</b> with a player, and a picture or GIF as the background.</li>
       </ul>
       <h2>Which templates fit a gaming page?</h2>
-      <p>These three are dark and move. All of them are on the <Link href="/templates">templates page</Link>, with a note on which ones use Premium effects.</p>
+      <p>These three are dark and move. Open one to see it at full size and to check if it uses Premium effects. The rest are in your dashboard.</p>
       <div className="mt-6 grid grid-cols-3 gap-4">
         {PICKS.map((t) => (
           <Link key={t.slug} href={`/template/${t.slug}`} className="block">

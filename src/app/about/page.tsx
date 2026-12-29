@@ -20,7 +20,7 @@ export default function AboutPage() {
       <h2>What can you do with it?</h2>
       <ul>
         <li>Add up to {MAX_LINKS} links, as icons or as wide buttons.</li>
-        <li>Pick from ready-made <Link href="/templates">templates</Link>, or change every font, color and layout yourself.</li>
+        <li>Pick from ready-made templates, or change every font, color and layout yourself.</li>
         <li>Add widgets that update by themselves, for example for Twitch, GitHub, Roblox and Telegram.</li>
         <li>Play a song and set a picture or GIF as the background.</li>
         <li>Show the app, game or video you have open, with a free <Link href="/download">Windows app and browser extension</Link>.</li>

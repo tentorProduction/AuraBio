@@ -13,11 +13,13 @@ namespace AuraBio
     {
         public string Key = "", Username = "";
         public bool Songs = true, Games = true, Project, Paused;
+        /// <summary>True once "Start with Windows" was set the first time, so a later "off" is kept.</summary>
+        public bool StartupSet;
         /// <summary>Every app seen so far: exe name to shown or hidden, and exe name to its name.</summary>
         public Dictionary<string, bool> Show = new Dictionary<string, bool>();
         public Dictionary<string, string> Names = new Dictionary<string, string>();
 
-        static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AuraBio");
+        static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Client.Name);
         static readonly string FilePath = Path.Combine(Folder, "settings.json");
 
         public static Config Load()
@@ -50,6 +52,12 @@ namespace AuraBio
 
     static class Client
     {
+        /// <summary>A test build keeps its own name, settings and start-up entry, so it never touches the real app.</summary>
+#if TEST
+        public const string Name = "AuraBio-Test";
+#else
+        public const string Name = "AuraBio";
+#endif
         public static readonly string Site = SiteUrl();
 
         // Tests may point the app at a server on this same PC, and nowhere else.
@@ -82,7 +90,7 @@ namespace AuraBio
                 var request = (HttpWebRequest)WebRequest.Create(Site + "/api/activity");
                 request.Method = method;
                 request.Timeout = 15000;
-                request.UserAgent = "AuraBio-Windows/1.0";
+                request.UserAgent = "AuraBio-Windows/1.1";
                 request.AllowAutoRedirect = false;
                 request.Headers["Authorization"] = "Bearer " + token;
                 if (body != null)
