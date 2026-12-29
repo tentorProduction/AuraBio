@@ -624,3 +624,12 @@ input, textarea {
 /* The moving background joins the still one softly. */
 .late-in { animation: late-in 1.2s 1.8s ease-out both; }
 @keyframes late-in { from { opacity: 0; } }
+
+/* Dashboard: fewer lines. Panels stand apart by their fill, not by an outline.
+   Same weight as a utility, so hover and focus colours still win. Fields, dashed drop areas and coloured edges keep theirs. */
+@layer utilities {
+  :where(.dash-ui) :is(.border, .border-t, .border-b, .border-l, .border-r, .border-y, .border-x):where(:not(input, textarea, select, .border-dashed, [class*="border-[#"], [class*="border-red"], [class*="border-green"], [class*="border-yellow"], [class*="border-amber"], [class*="border-blue"], [class*="border-transparent"])) {
+    border-color: transparent;
+  }
+  :where(.dash-ui) .border-dashed { border-color: rgb(255 255 255 / 0.08); }
+}

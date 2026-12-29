@@ -1,13 +1,16 @@
 "use client";
 
-import React, {  useCallback, useEffect, useState  } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
-import NavLink from "@/components/dashboard/NavLink";
 import { usePathname } from "next/navigation";
+import {
+  ArrowUpRight, Award, ChevronDown, Code, Gallery, Gear, Home, Layout, Logout, MusicNote, Pulse, ShieldCheck,
+  SidebarLeft, Trophy, User, Widget, type IconComponent,
+} from "reicon-react";
+import NavLink from "@/components/dashboard/NavLink";
 import { logout } from "@/actions/logout";
-import { Sidebar as AceSidebar, SidebarBody, useSidebar } from "@/components/ui/sidebar";
+import { MobileSidebar, SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { useUnsavedChanges } from "@/components/dashboard/UnsavedChangesProvider";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface SidebarProps {
   username?: string;
@@ -18,406 +21,186 @@ interface SidebarProps {
   decorationHue?: number;
 }
 
-interface SubItem {
-  label: string;
-  href: string;
+interface SubItem { label: string; href: string }
+interface NavItem { label: string; icon: IconComponent; href?: string; subItems?: SubItem[]; matchPrefix?: string }
+interface NavGroup { section: string; items: NavItem[] }
+
+const MIN_WIDTH = 200;
+const MAX_WIDTH = 260;
+const SHUT_WIDTH = 64;
+
+/** One row: the icon never moves, so opening and closing only changes the width around it. */
+function Row({ icon: Icon, label, active, children }: { icon: IconComponent; label: string; active?: boolean; children?: ReactNode }) {
+  const { open } = useSidebar();
+  return (
+    <>
+      <Icon size={18} weight={active ? "Filled" : "Outline"} className={`shrink-0 transition-colors duration-150 ${active ? "text-[#60a5fa]" : "text-white/45 group-hover:text-white/85"}`} aria-hidden />
+      <span className={`truncate transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}>{label}</span>
+      {children}
+    </>
+  );
 }
 
-interface NavItem {
-  label: string;
-  icon: React.ReactElement;
-  href?: string;
-  subItems?: SubItem[];
-  matchPrefix?: string;
-  external?: boolean;
-}
+const rowClass = (active: boolean) =>
+  `group flex h-10 w-full items-center gap-3 rounded-xl px-[11px] text-[13.5px] transition-colors duration-150 ${
+    active ? "bg-white/[0.07] text-white" : "text-white/50 hover:bg-white/[0.04] hover:text-white/90"
+  }`;
 
-interface NavGroup {
-  section: string;
-  items: NavItem[];
-}
-
-interface SidebarContentProps {
-  username?: string;
-  userId?: number;
-  avatarUrl?: string;
-  decorationUrl?: string;
-  decorationHue?: number;
-  navItems: NavGroup[];
-  pathname: string;
-  expandedItems: Record<string, boolean>;
-  toggleExpanded: (label: string) => void;
-}
-
-const SIDEBAR_MIN_WIDTH = 200;
-const SIDEBAR_MAX_WIDTH = 260;
-
-const SidebarContent = ({ username, userId, avatarUrl, decorationUrl, decorationHue, navItems, pathname, expandedItems, toggleExpanded }: SidebarContentProps) => {
-  const { open, setOpen, animate } = useSidebar();
-  const unsavedChanges = useUnsavedChanges();
-  const [width, setWidth] = useState(SIDEBAR_MAX_WIDTH);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isDragging) return;
-    let frame = 0;
-    let latestX = 0;
-    const handleMouseMove = (e: MouseEvent) => {
-      latestX = e.clientX;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setWidth(Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, latestX)));
-      });
-    };
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
-  }, [isDragging]);
+function SidebarContent({ username, userId, avatarUrl, decorationUrl, decorationHue, navItems, onToggle }: SidebarProps & { navItems: NavGroup[]; onToggle?: () => void }) {
+  const { open, setOpen } = useSidebar();
+  const pathname = usePathname();
+  const unsaved = useUnsavedChanges();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(() => ({
+    Profile: pathname.startsWith("/dashboard/customize/profile") || pathname === "/dashboard/customize/links",
+    "Image Host": pathname.startsWith("/dashboard/image-host"),
+  }));
+  const inSettings = pathname.startsWith("/dashboard/settings");
 
   return (
-    <SidebarBody className="bg-transparent border-r-0 justify-between gap-6 overflow-hidden w-full h-full p-0 relative" openWidth={width}>
-      
-      <div className="flex flex-col flex-1 overflow-x-hidden overflow-y-auto pt-2 no-scrollbar">
-        <div className="py-4 relative flex transition-all shrink-0 items-center overflow-hidden h-[68px]">
-          <NavLink 
-            href="/" 
-            className={`absolute flex items-center gap-1.5 hover:opacity-80 transition-all duration-300 whitespace-nowrap overflow-hidden ${open ? 'left-1/2 -translate-x-1/2 opacity-100' : 'left-1/2 -translate-x-1/2 opacity-0 pointer-events-none'}`}
-          >
-            <Image src="/Favicon.png" alt="AuraBio Logo" width={512} height={512} className="w-6 h-auto object-contain shrink-0 my-auto" priority />
-            <span className="font-normal text-white tracking-tight text-xl whitespace-nowrap overflow-hidden my-auto" style={{ fontFamily: "var(--font-comfortaa)" }}>
-              AuraBio<span className="text-[#3b82f6] lowercase">.app</span>
-            </span>
-          </NavLink>
-
-          <button 
-            onClick={() => setOpen(!open)}
-            className={`absolute transition-all duration-300 p-1.5 rounded-lg hidden md:flex items-center justify-center shrink-0 z-20 ${open ? 'right-4 text-white/30 hover:text-white/80 hover:bg-white/5' : 'left-[15px] bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/20 hover:bg-[#3b82f6]/20'}`}
-            title="Toggle Sidebar"
-          >
-            {open ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="shrink-0">
-                <line x1="19" y1="5" x2="19" y2="19" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="14" y1="5" x2="14" y2="19" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z" fill="currentColor" stroke="none" />
-              </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="shrink-0">
-                <line x1="5" y1="5" x2="5" y2="19" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="10" y1="5" x2="10" y2="19" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M15 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="currentColor" stroke="none" />
-              </svg>
-            )}
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="relative flex h-[68px] shrink-0 items-center px-3">
+        <NavLink href="/" tabIndex={open ? undefined : -1} className={`flex items-center gap-2 px-[11px] transition-opacity duration-200 hover:opacity-80 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <Image src="/favicon-48.png" alt="" width={48} height={48} className="h-5 w-5 shrink-0" priority />
+          <span className="whitespace-nowrap text-lg tracking-tight text-white" style={{ fontFamily: "var(--font-comfortaa)" }}>
+            AuraBio<span className="text-[#3b82f6]">.app</span>
+          </span>
+        </NavLink>
+        {onToggle && (
+          <button type="button" onClick={onToggle} aria-label={open ? "Close sidebar" : "Open sidebar"} aria-expanded={open}
+            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-white/40 transition-colors duration-150 hover:bg-white/[0.05] hover:text-white">
+            <SidebarLeft size={18} aria-hidden />
           </button>
-        </div>
-
-        <nav className="flex-1 px-3 py-2 flex flex-col gap-6">
-          {navItems.map((group: NavGroup) => (
-            <div key={group.section}>
-              <motion.p 
-                animate={{
-                  display: animate ? (open ? "block" : "none") : "block",
-                  opacity: animate ? (open ? 1 : 0) : 1,
-                }}
-                className="text-[10px] uppercase tracking-[0.2em] text-white/20 font-medium px-3 mb-2 whitespace-nowrap"
-              >
-                {group.section}
-              </motion.p>
-              
-              {!open && animate && <div className="h-4" />} 
-
-              <div className="flex flex-col gap-0.5">
-                {group.items.map((item: NavItem) => {
-                  if (item.subItems) {
-                    const isExpanded = !!expandedItems[item.label];
-                    const isGroupActive = item.subItems.some((sub: SubItem) => pathname === sub.href) || (item.matchPrefix ? pathname.startsWith(item.matchPrefix) : false);
-                    return (
-                      <div key={item.label} className="flex flex-col">
-                        <button
-                          onClick={() => {
-                             if (open) toggleExpanded(item.label);
-                          }}
-                          className={`relative flex items-center w-full transition-all duration-300 ${open ? 'px-3' : 'px-[9px]'} py-2.5 rounded-xl text-[13.5px] font-normal group overflow-hidden ${
-                            isGroupActive
-                              ? (open ? "text-white" : "bg-[#3b82f6]/20 text-white shadow-[0_0_15px_rgba(59,130,246,0.1)]")
-                              : "text-white/30 hover:text-white/80 hover:bg-white/[0.06]"
-                          }`}
-                        >
-                          <span className={`relative z-10 flex items-center ${open ? 'gap-3' : ''}`}>
-                            {React.cloneElement(item.icon as React.ReactElement<React.SVGProps<SVGSVGElement>>, { width: 18, height: 18, className: `shrink-0 transition-colors ${isGroupActive ? 'text-[#3b82f6]' : 'text-white/40 group-hover:text-white/80'}` })}
-                            
-                            <motion.span
-                              animate={{
-                                width: animate ? (open ? "auto" : 0) : "auto",
-                                opacity: animate ? (open ? 1 : 0) : 1,
-                                marginLeft: animate ? (open ? "12px" : "0px") : "12px",
-                              }}
-                              className="whitespace-nowrap overflow-hidden"
-                            >
-                              {item.label}
-                            </motion.span>
-                          </span>
-                          <motion.svg
-                            animate={{
-                              width: animate ? (open ? 14 : 0) : 14,
-                              opacity: animate ? (open ? 1 : 0) : 1,
-                            }}
-                            height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                            className={`transition-transform duration-200 text-white/40 shrink-0 overflow-hidden ml-auto ${isExpanded ? "rotate-180" : ""}`}
-                          >
-                            <path d="m6 9 6 6 6-6"/>
-                          </motion.svg>
-                        </button>
-                        
-                        <AnimatePresence>
-                          {isExpanded && open && (
-                            <motion.div 
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="relative flex flex-col gap-1 mt-1 ml-5 pl-3 border-l border-white/8 overflow-hidden"
-                            >
-                              {item.subItems.map((subItem: SubItem) => {
-                                const isSubActive = pathname === subItem.href || (subItem.label === "General" && pathname === "/dashboard/customize/profile");
-                                return (
-                                  <NavLink
-                                    key={subItem.label}
-                                    href={subItem.href}
-                                    className={`px-4 py-2 rounded-[10px] text-[13px] font-normal transition-all whitespace-nowrap ${
-                                      isSubActive
-                                        ? "bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white shadow-[0_0_15px_rgba(59,130,246,0.1)]"
-                                        : "text-white/40 hover:text-white/80 hover:bg-white/[0.06]"
-                                    }`}
-                                  >
-                                    {subItem.label}
-                                  </NavLink>
-                                );
-                              })}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    );
-                  }
-
-                  const isActive = item.href ? pathname === item.href : false;
-                  return (
-                    <NavLink
-                      key={item.label}
-                      href={item.href!}
-                      target={item.external ? "_blank" : undefined}
-                      rel={item.external ? "noopener noreferrer" : undefined}
-                      className={`relative flex items-center w-full transition-all duration-300 overflow-hidden ${open ? 'px-3' : 'px-[9px]'} py-2.5 rounded-xl text-[13.5px] font-normal group ${
-                        isActive
-                          ? "bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white shadow-[0_0_15px_rgba(59,130,246,0.1)]"
-                          : "text-white/30 hover:text-white/80 hover:bg-white/[0.06]"
-                      }`}
-                    >
-                      <span className={`relative z-10 flex items-center ${open ? 'gap-3' : ''}`}>
-                        {React.cloneElement(item.icon as React.ReactElement<React.SVGProps<SVGSVGElement>>, { width: 18, height: 18, className: `shrink-0 transition-colors ${isActive ? 'text-[#3b82f6]' : 'text-white/40 group-hover:text-white/80'}` })}
-                        <motion.span
-                          animate={{
-                            width: animate ? (open ? "auto" : 0) : "auto",
-                            opacity: animate ? (open ? 1 : 0) : 1,
-                            marginLeft: animate ? (open ? "12px" : "0px") : "12px",
-                          }}
-                          className="whitespace-nowrap overflow-hidden"
-                        >
-                          {item.label}
-                        </motion.span>
-                      </span>
-                    </NavLink>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
+        )}
       </div>
 
-      <div className={`pt-2 pb-3 shrink-0 transition-all ${open ? 'px-3' : 'px-2'}`}>
-        <div className="flex flex-col gap-2">
+      <nav className="no-scrollbar flex flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-3 pb-3 pt-1">
+        {navItems.map((group) => (
+          <div key={group.section}>
+            <p aria-hidden={!open} className={`mb-1 h-5 whitespace-nowrap px-[11px] text-[11px] text-white/30 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}>{group.section}</p>
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => {
+                if (!item.subItems) {
+                  const active = pathname === item.href;
+                  return (
+                    <NavLink key={item.label} href={item.href!} aria-current={active ? "page" : undefined} title={open ? undefined : item.label} className={rowClass(active)}>
+                      <Row icon={item.icon} label={item.label} active={active} />
+                    </NavLink>
+                  );
+                }
+                const active = item.subItems.some((s) => pathname === s.href) || (!!item.matchPrefix && pathname.startsWith(item.matchPrefix));
+                const shown = open && !!expanded[item.label];
+                return (
+                  <div key={item.label}>
+                    <button type="button" aria-expanded={shown} title={open ? undefined : item.label}
+                      onClick={() => {
+                        if (!open) { setOpen(true); setExpanded((e) => ({ ...e, [item.label]: true })); return; }
+                        setExpanded((e) => ({ ...e, [item.label]: !e[item.label] }));
+                      }}
+                      className={`${rowClass(active && !shown)} cursor-pointer`}>
+                      <Row icon={item.icon} label={item.label} active={active}>
+                        <ChevronDown size={14} aria-hidden className={`ml-auto shrink-0 text-white/35 transition-[transform,opacity] duration-200 ${shown ? "rotate-180" : ""} ${open ? "opacity-100" : "opacity-0"}`} />
+                      </Row>
+                    </button>
+                    {/* Rows to 1fr animates to the real height of the list without measuring it. */}
+                    <div className={`grid transition-[grid-template-rows] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${shown ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                      <div className="min-h-0 overflow-hidden">
+                        <div className="flex flex-col gap-0.5 pb-1 pl-[40px] pt-0.5">
+                          {item.subItems.map((sub) => {
+                            const on = pathname === sub.href || (sub.label === "General" && pathname === "/dashboard/customize/profile");
+                            return (
+                              <NavLink key={sub.href} href={sub.href} tabIndex={shown ? undefined : -1} aria-current={on ? "page" : undefined}
+                                className={`whitespace-nowrap rounded-lg px-3 py-[7px] text-[13px] transition-colors duration-150 ${on ? "bg-white/[0.07] text-white" : "text-white/45 hover:bg-white/[0.04] hover:text-white/90"}`}>
+                                {sub.label}
+                              </NavLink>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="flex shrink-0 flex-col gap-0.5 px-3 pb-3 pt-2">
         {username && (
-          <NavLink
-            href={`/${username}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`rounded-xl border border-white/[0.07] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/10 flex items-center transition-colors ${open ? 'gap-2.5 px-3 py-2.5' : 'p-[9px]'} overflow-hidden relative w-full group`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-white/35 group-hover:text-[#3b82f6] transition-colors">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-            <motion.span
-              animate={{
-                width: animate ? (open ? "auto" : 0) : "auto",
-                opacity: animate ? (open ? 1 : 0) : 1,
-                marginLeft: animate ? (open ? "10px" : "0px") : "10px",
-              }}
-              className="text-[13px] text-white/60 group-hover:text-white transition-colors font-normal tracking-tight whitespace-nowrap overflow-hidden"
-            >
-              My Page
-            </motion.span>
+          <NavLink href={`/${username}`} target="_blank" rel="noopener noreferrer" title={open ? undefined : "My page"} className={rowClass(false)}>
+            <Row icon={ArrowUpRight} label="My page" />
           </NavLink>
         )}
-
-        <NavLink
-          href="/dashboard/settings"
-          aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined}
-          className={`rounded-xl border flex items-center transition-colors ${open ? 'gap-2.5 px-3 py-2.5' : 'p-[9px]'} overflow-hidden relative w-full group ${
-            pathname.startsWith("/dashboard/settings")
-              ? "border-[#3b82f6]/25 bg-[#3b82f6]/10"
-              : "border-white/[0.07] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/10"
-          }`}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 transition-colors ${pathname.startsWith("/dashboard/settings") ? "text-[#3b82f6]" : "text-white/35 group-hover:text-[#3b82f6]"}`} aria-hidden="true">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          <motion.span
-            animate={{
-              width: animate ? (open ? "auto" : 0) : "auto",
-              opacity: animate ? (open ? 1 : 0) : 1,
-              marginLeft: animate ? (open ? "10px" : "0px") : "10px",
-            }}
-            className={`text-[13px] transition-colors font-normal tracking-tight whitespace-nowrap overflow-hidden ${pathname.startsWith("/dashboard/settings") ? "text-white" : "text-white/60 group-hover:text-white"}`}
-          >
-            Settings
-          </motion.span>
+        <NavLink href="/dashboard/settings" aria-current={inSettings ? "page" : undefined} title={open ? undefined : "Settings"} className={rowClass(inSettings)}>
+          <Row icon={Gear} label="Settings" active={inSettings} />
         </NavLink>
 
-        <div className={`rounded-xl border border-white/[0.07] bg-white/[0.03] flex items-center transition-all duration-300 ${open ? 'gap-3 p-2' : 'p-[6px]'} overflow-hidden relative w-full`}>
-          <div className="relative w-8 h-8 shrink-0">
-            <div className="absolute inset-0 rounded-full bg-[#3b82f6]/10 border border-[#3b82f6]/20 flex items-center justify-center text-[#3b82f6] text-xs font-bold uppercase overflow-hidden shrink-0">
-              {avatarUrl ? (
-                <Image src={avatarUrl} alt="Profile picture" fill sizes="32px" className="object-cover" />
-              ) : (
-                username ? username[0] : "?"
-              )}
+        <div className="mt-2 flex h-12 items-center gap-3 rounded-xl bg-white/[0.03] px-[6px]">
+          <div className="relative h-8 w-8 shrink-0">
+            <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-[#3b82f6]/15 text-xs uppercase text-[#93c5fd]">
+              {avatarUrl ? <Image src={avatarUrl} alt="" fill sizes="32px" className="object-cover" /> : (username?.[0] ?? "?")}
             </div>
             {decorationUrl && (
               <div className="pointer-events-none absolute -inset-[3px] z-10">
-                <Image
-                  src={decorationUrl}
-                  alt="Decoration"
-                  fill
-                  sizes="40px"
-                  className="object-contain"
-                  style={{ filter: `hue-rotate(${decorationHue}deg)` }}
-                />
+                <Image src={decorationUrl} alt="" fill sizes="40px" className="object-contain" style={{ filter: `hue-rotate(${decorationHue ?? 0}deg)` }} />
               </div>
             )}
           </div>
-          
-          <motion.div 
-            animate={{
-              width: animate ? (open ? "auto" : 0) : "auto",
-              opacity: animate ? (open ? 1 : 0) : 1,
-              marginLeft: animate ? (open ? "12px" : "0px") : "12px",
-            }}
-            className="flex-col flex-1 min-w-0 overflow-hidden"
-          >
-            <p className="text-sm text-white/80 font-medium truncate">
-              {username || "User"}
-            </p>
-            <p className="text-[10px] text-white/25 truncate">
-              UID {userId ?? "--"}
-            </p>
-          </motion.div>
-          
-          <motion.button 
-            animate={{
-              display: animate ? (open ? "flex" : "none") : "flex",
-              opacity: animate ? (open ? 1 : 0) : 1,
-            }}
-            onClick={() => {
-              if (unsavedChanges?.isDirty) {
-                unsavedChanges.block();
-                return;
-              }
-              logout();
-            }}
-            className="h-8 w-8 items-center justify-center rounded-lg border border-transparent text-white/20 hover:border-red-400/25 hover:bg-red-400/8 hover:text-red-400/60 transition-all cursor-pointer shrink-0"
-            title="Sign out"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-          </motion.button>
-        </div>
+          <div className={`min-w-0 flex-1 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}>
+            <p className="truncate text-sm text-white/85">{username || "User"}</p>
+            <p className="truncate text-[11px] text-white/35">UID {userId ?? "--"}</p>
+          </div>
+          <button type="button" tabIndex={open ? undefined : -1} title="Sign out" aria-label="Sign out"
+            onClick={() => { if (unsaved?.isDirty) { unsaved.block(); return; } logout(); }}
+            className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/35 transition-[color,background-color,opacity] duration-150 hover:bg-red-400/10 hover:text-red-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+            <Logout size={16} aria-hidden />
+          </button>
         </div>
       </div>
-      {open && (
-        <div
-          onMouseDown={handleMouseDown}
-          title="Drag to resize sidebar"
-          className={`hidden md:block absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize z-50 group transition-colors hover:bg-white/5 ${
-            isDragging ? "bg-white/5" : ""
-          }`}
-        >
-          <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-0.5 h-12 rounded-full transition-all ${
-            isDragging ? "bg-white/40" : "bg-white/10 group-hover:bg-white/20"
-          }`} />
-        </div>
-      )}
-    </SidebarBody>
+    </div>
   );
-};
+}
 
-const Sidebar = ({ username, userId, isAdmin, avatarUrl, decorationUrl, decorationHue = 0 }: SidebarProps) => {
-  const pathname = usePathname();
-  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>(() => ({
-    Profile:
-      pathname.startsWith("/dashboard/customize/profile") ||
-      pathname === "/dashboard/customize/links",
-    "Image Host": pathname.startsWith("/dashboard/image-host"),
-  }));
+export default function Sidebar(props: SidebarProps) {
   const [open, setOpen] = useState(true);
+  const [width, setWidth] = useState(MAX_WIDTH);
+  const [dragging, setDragging] = useState(false);
 
-  const toggleExpanded = (label: string) => {
-    setExpandedItems((prev) => ({ ...prev, [label]: !prev[label] }));
-  };
+  useEffect(() => {
+    if (!dragging) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setWidth(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, e.clientX))));
+    };
+    const up = () => setDragging(false);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+  }, [dragging]);
 
-  const navItems = [
+  const navItems: NavGroup[] = [
     {
-      section: "MAIN",
+      section: "Main",
       items: [
-        { label: "Overview", href: "/dashboard", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg> },
-        { label: "Leaderboard", href: "/dashboard/leaderboard", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/><path d="M2 20h20"/></svg> },
-        { label: "Live activity", href: "/dashboard/activity", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg> },
+        { label: "Overview", href: "/dashboard", icon: Home },
+        { label: "Leaderboard", href: "/dashboard/leaderboard", icon: Trophy },
+        { label: "Live activity", href: "/dashboard/activity", icon: Pulse },
       ],
     },
     {
-      section: "CUSTOMIZE",
+      section: "Customize",
       items: [
         {
-          label: "Profile",
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="7" r="4" />
-              <path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-            </svg>
-          ),
-          matchPrefix: "/dashboard/customize/profile",
+          label: "Profile", icon: User, matchPrefix: "/dashboard/customize/profile",
           subItems: [
             { label: "General", href: "/dashboard/customize/profile/general" },
             { label: "Appearance", href: "/dashboard/customize/profile/appearance" },
@@ -427,54 +210,47 @@ const Sidebar = ({ username, userId, isAdmin, avatarUrl, decorationUrl, decorati
             { label: "Links", href: "/dashboard/customize/links" },
             { label: "Layout", href: "/dashboard/customize/profile/layout" },
             { label: "Section builder", href: "/dashboard/customize/profile/section-builder" },
-          ]
+          ],
         },
-        { label: "Music", href: "/dashboard/customize/music", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> },
-        { label: "Metadata", href: "/dashboard/customize/metadata", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> },
-        { label: "Widgets", href: "/dashboard/customize/profile/widgets", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/></svg> },
-        { label: "Badges", href: "/dashboard/customize/badges", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> },
-        { label: "Templates", href: "/dashboard/customize/templates", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2.5" fill="currentColor"/><path d="M3 9h18" stroke="#0a0a0a" strokeWidth="2"/><path d="M9 21V9" stroke="#0a0a0a" strokeWidth="2"/></svg> },
+        { label: "Music", href: "/dashboard/customize/music", icon: MusicNote },
+        { label: "Metadata", href: "/dashboard/customize/metadata", icon: Code },
+        { label: "Widgets", href: "/dashboard/customize/profile/widgets", icon: Widget },
+        { label: "Badges", href: "/dashboard/customize/badges", icon: Award },
+        { label: "Templates", href: "/dashboard/customize/templates", icon: Layout },
         {
-          label: "Image Host",
-          matchPrefix: "/dashboard/image-host",
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-          ),
+          label: "Image Host", icon: Gallery, matchPrefix: "/dashboard/image-host",
           subItems: [
             { label: "Overview", href: "/dashboard/image-host/overview" },
             { label: "Upload", href: "/dashboard/image-host/upload" },
             { label: "Gallery", href: "/dashboard/image-host/gallery" },
-          ]
+          ],
         },
-      ]
-    },
-    ...(isAdmin ? [{
-      section: "ADMIN",
-      items: [
-        { label: "Admin panel", href: "/dashboard/admin", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> },
       ],
-    }] : []),
+    },
+    ...(props.isAdmin ? [{ section: "Admin", items: [{ label: "Admin panel", href: "/dashboard/admin", icon: ShieldCheck }] }] : []),
   ];
 
   return (
-    <AceSidebar open={open} setOpen={setOpen}>
-      <SidebarContent
-        username={username}
-        userId={userId}
-        avatarUrl={avatarUrl}
-        decorationUrl={decorationUrl}
-        decorationHue={decorationHue}
-        navItems={navItems}
-        pathname={pathname}
-        expandedItems={expandedItems}
-        toggleExpanded={toggleExpanded}
-      />
-    </AceSidebar>
+    <>
+      {/* Only the width moves; while dragging it follows the pointer with no delay. */}
+      <aside
+        className={`relative hidden h-full shrink-0 md:flex ${dragging ? "" : "transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"}`}
+        style={{ width: open ? width : SHUT_WIDTH }}
+      >
+        <SidebarProvider open={open} setOpen={setOpen}>
+          <SidebarContent {...props} navItems={navItems} onToggle={() => setOpen((o) => !o)} />
+        </SidebarProvider>
+        {open && (
+          <div role="separator" aria-orientation="vertical" title="Drag to resize"
+            onPointerDown={(e) => { e.preventDefault(); setDragging(true); }}
+            className="group absolute bottom-0 right-0 top-0 z-50 w-1.5 cursor-col-resize">
+            <div className={`absolute right-0 top-1/2 h-10 w-0.5 -translate-y-1/2 rounded-full transition-colors ${dragging ? "bg-white/40" : "bg-transparent group-hover:bg-white/20"}`} />
+          </div>
+        )}
+      </aside>
+      <MobileSidebar>
+        <SidebarContent {...props} navItems={navItems} />
+      </MobileSidebar>
+    </>
   );
-};
-
-export default Sidebar;
+}

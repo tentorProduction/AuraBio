@@ -107,7 +107,7 @@ export const MobileSidebar = ({ children }: React.ComponentProps<"div">) => {
 
   return (
     <>
-      <div className="md:hidden flex items-center justify-between gap-3 h-14 px-4 bg-[#050505] border-b border-white/[0.06] shrink-0">
+      <div className="md:hidden flex items-center justify-between gap-3 h-14 px-4 bg-[#050505] shrink-0">
         <Link href="/" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
           <Image src="/Favicon.png" alt="AuraBio Logo" width={512} height={512} className="w-6 h-auto object-contain shrink-0" />
           <span className="font-normal text-white tracking-tight text-lg" style={{ fontFamily: "var(--font-comfortaa)" }}>
@@ -162,8 +162,8 @@ export const MobileSidebar = ({ children }: React.ComponentProps<"div">) => {
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.28, ease: "easeInOut" }}
-              className="fixed left-0 top-0 z-[100] h-full w-[82%] max-w-[300px] bg-[#0a0a0a] border-r border-white/[0.08] md:hidden"
+              transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+              className="fixed left-0 top-0 z-[100] h-full w-[82%] max-w-[300px] bg-[#0a0a0a] md:hidden"
             >
               <div
                 className="h-full flex flex-col"

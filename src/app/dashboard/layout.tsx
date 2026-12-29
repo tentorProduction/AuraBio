@@ -25,7 +25,7 @@ export default async function DashboardLayout({
   });
 
   return (
-    <div className={`${profileFontVariables} dashboard-no-caret contents`}>
+    <div className={`${profileFontVariables} dashboard-no-caret dash-ui contents`}>
     <UnsavedChangesProvider>
     <StaleTabGuard />
     <DashboardShell
