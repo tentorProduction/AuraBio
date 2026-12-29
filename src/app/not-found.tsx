@@ -22,11 +22,11 @@ export default function NotFound() {
           </h1>
 
           <p className="mt-3 max-w-[19rem] text-[13.5px] font-light leading-relaxed text-white/45">
-            This link may be broken, or the profile was never claimed.
+            This link may be broken, or nobody has claimed this name yet.
           </p>
 
           <Link
-            href="/dashboard"
+            href="/"
             className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-[#3b82f6]/20 px-5 py-2.5 text-sm font-normal text-white shadow-[0_0_15px_rgba(59,130,246,0.1)] backdrop-blur-sm transition-all hover:bg-[#3b82f6]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/40"
           >
             <svg
@@ -44,7 +44,7 @@ export default function NotFound() {
               <path d="M19 12H5" />
               <path d="m12 19-7-7 7-7" />
             </svg>
-            Back to dashboard
+            Go to the home page
           </Link>
         </div>
       </main>

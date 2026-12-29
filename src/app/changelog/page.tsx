@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -6,13 +6,7 @@ import TopFade from "@/components/ui/top-fade";
 import { isAuthenticated } from "@/lib/auth/session";
 import { CHANGELOG } from "./changelog";
 
-export const metadata: Metadata = {
-  title: "Changelog",
-  description: "What shipped recently on aurabio.app.",
-  alternates: {
-    canonical: "/changelog",
-  },
-};
+export const metadata = pageMeta("/changelog", "Changelog: what is new", "New features, fixes and changes on AuraBio, the free link in bio page, listed by date.");
 
 type Entry =
   | { kind: "bullet"; text: string }

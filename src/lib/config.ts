@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   name: "AuraBio",
   description:
-    "Make a free AuraBio page with your links, live widgets, colors and motion. Claim your aurabio.app name today.",
+    "AuraBio is a free link in bio page with your links, live widgets, music and motion. Claim your aurabio.app name.",
   url: "https://aurabio.app",
   ogImage: "/Favicon.png",
   links: {

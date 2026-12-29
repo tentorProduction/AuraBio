@@ -8,6 +8,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     title: "General",
     links: [
       { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
       { label: "Login", href: "/signin" },
       { label: "Sign Up", href: "/register" },
       { label: "Pricing", href: "/pricing" },
@@ -17,6 +18,11 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: "Resources",
     links: [
+      { label: "Templates", href: "/templates" },
+      { label: "Link in bio guide", href: "/link-in-bio" },
+      { label: "Link in bio for gamers", href: "/link-in-bio-for-gamers" },
+      { label: "Linktree alternative", href: "/linktree-alternative" },
+      { label: "guns.lol alternative", href: "/guns-lol-alternative" },
       { label: "FAQ", href: "/#faq" },
       { label: "Download", href: "/download" },
       { label: "Changelog", href: "/changelog" },

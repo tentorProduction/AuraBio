@@ -6,6 +6,10 @@ export type FaqItem = {
 
 export const HOME_FAQS: FaqItem[] = [
   {
+    q: "What is AuraBio?",
+    a: "AuraBio is a free link in bio page. You get one address, such as aurabio.app/yourname, that holds your links, music, live widgets and your own design.",
+  },
+  {
     q: "Does AuraBio cost anything?",
     a: "No. Your name, page, links and three widgets are free. Premium is an optional one-time upgrade.",
   },
@@ -24,6 +28,10 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "Can I see who visits?",
-    a: "Your dashboard counts views and likes, and the leaderboard lists the most viewed pages.",
+    a: "Your dashboard counts views and likes, and the leaderboard lists the most viewed pages. You see numbers, not names.",
+  },
+  {
+    q: "Where can I use my AuraBio link?",
+    a: "Anywhere that takes a web address: Instagram, TikTok, X, YouTube, Discord, an email signature or a CV.",
   },
 ];

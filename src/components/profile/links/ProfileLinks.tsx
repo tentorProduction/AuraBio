@@ -68,7 +68,7 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
             key={link.id}
             href={link.url}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="ugc nofollow noopener noreferrer"
             aria-label={link.title}
             className={`group relative flex shrink-0 items-center justify-center border cursor-pointer ${social ? "border-white/10 bg-white/[0.04] text-white/80" : "border-transparent bg-transparent text-white/80"}`}
             style={{ borderRadius: radius, width: iconBox, height: iconBox, backgroundColor: buttonColor ?? undefined, color: buttonColor ? textColor ?? undefined : undefined }}
@@ -81,7 +81,7 @@ export default function ProfileLinks({ links, titleStyle, showTooltip = true, al
             key={link.id}
             href={link.url}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="ugc nofollow noopener noreferrer"
             className={`group relative flex basis-full items-center gap-3 rounded-2xl border px-4 py-3 cursor-pointer ${buttonColor ? "min-h-[3.5rem] border-transparent shadow-sm transition-transform hover:scale-[1.015]" : "border-white/10 bg-white/[0.04]"}`}
             style={{ borderRadius: radius, backgroundColor: buttonColor ?? undefined, color: buttonColor ? textColor ?? undefined : undefined }}
           >

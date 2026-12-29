@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import ClerkAuth from "@/components/auth/ClerkAuth";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: "Register",
   description:
     "Create your free aurabio.app account, claim your username and build your own profile page.",

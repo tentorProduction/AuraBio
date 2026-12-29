@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+import { SITE_CONFIG } from "@/lib/config";
+import { breadcrumbs, ORGANIZATION, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
@@ -9,11 +11,7 @@ import LiveScreens from "@/components/LiveScreens";
 import { isAuthenticated } from "@/lib/auth/session";
 import downloads from "@/lib/downloads.json";
 
-export const metadata: Metadata = {
-  title: "Download for Windows and your browser",
-  description: "Show the app, game, song or video you have open on your AuraBio page. A small Windows app and a browser extension.",
-  alternates: { canonical: "/download" },
-};
+export const metadata = pageMeta("/download", "Show the game or app you have open on your bio", "A free Windows app and browser extension that show the game, app, song or video you have open on your AuraBio page.");
 
 const kb = (bytes: number) => `${Math.ceil(bytes / 1024)} KB`;
 const BUTTON = "press inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[0.9375rem] font-medium";
@@ -37,6 +35,17 @@ export default async function DownloadPage() {
   const auth = await isAuthenticated();
   return (
     <div className="home-bright relative min-h-screen overflow-x-clip text-white">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          breadcrumbs(["Download", "/download"]),
+          {
+            "@type": "SoftwareApplication", name: "AuraBio for Windows", operatingSystem: "Windows 10, Windows 11", applicationCategory: "UtilitiesApplication",
+            description: "Shows the game, app or song you have open on your AuraBio page.", url: `${SITE_CONFIG.url}/download`, downloadUrl: `${SITE_CONFIG.url}/downloads/AuraBio.exe`,
+            image: `${SITE_CONFIG.url}/showcase/windows-app.png`, fileSize: kb(downloads.windows.bytes), offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: ORGANIZATION,
+          },
+        ],
+      }} />
       <BrightBackground />
       <Navbar isAuthenticated={auth} />
 

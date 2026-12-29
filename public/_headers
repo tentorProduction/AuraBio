@@ -3,5 +3,7 @@
   Cache-Control: public, max-age=604800
 /pfp/*
   Cache-Control: public, max-age=604800
+/showcase/*
+  Cache-Control: public, max-age=604800
 /thumbs/*
   Cache-Control: public, max-age=604800

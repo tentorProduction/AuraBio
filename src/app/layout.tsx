@@ -14,9 +14,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
 
 // Main site font. The CSS variable keeps its old name because many components read it.
 const comfortaa = Outfit({ subsets: ["latin"], variable: "--font-comfortaa", display: "swap" });
@@ -44,11 +45,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
     default: SITE_CONFIG.name,
-    template: `${SITE_CONFIG.name} - %s`,
+    template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.description,
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon-96.png", sizes: "96x96", type: "image/png" },
     ],
@@ -82,6 +84,8 @@ const organization = {
   "@id": `${SITE_CONFIG.url}/#organization`,
   name: SITE_CONFIG.name,
   url: SITE_CONFIG.url,
+  description: SITE_CONFIG.description,
+  email: "support@aurabio.app",
   logo: {
     "@type": "ImageObject",
     url: `${SITE_CONFIG.url}/Favicon.png`,

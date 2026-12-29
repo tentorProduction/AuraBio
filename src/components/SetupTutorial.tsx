@@ -131,7 +131,7 @@ const TUTORIALS: { name: string; moments: Moment[] }[] = [
       { say: "Now press Run anyway.", look: "warn", aim: "run", scene: <Protected more /> },
       { say: "Press Connect to AuraBio. Your browser opens.", look: "app", aim: "connect", scene: <Welcome title="Show what you're doing" /> },
       { say: "Same code in both places? Press Yes, connect.", look: "code", aim: "yes", ms: 3000, scene: <SameCode /> },
-      { say: "Done. Your page shows the app or game you have open.", look: "live", ms: 3200, scene: <LivePage picture="/showcase/card-nova.jpg" /> },
+      { say: "Done. Your page shows the app or game you have open.", look: "live", ms: 3200, scene: <LivePage picture="/showcase/card-nova.webp" /> },
     ],
   },
   {
@@ -144,7 +144,7 @@ const TUTORIALS: { name: string; moments: Moment[] }[] = [
       { say: "Choose the folder you extracted.", look: "pick", aim: "select", scene: <Folder /> },
       { say: "Open the extension and press Connect to AuraBio.", look: "app", aim: "connect", scene: <Welcome title="Show what you play" /> },
       { say: "Same code in both places? Press Yes, connect.", look: "code", aim: "yes", ms: 3000, scene: <SameCode /> },
-      { say: "Done. Your page shows the video or song that plays.", look: "live", ms: 3200, scene: <LivePage picture="/showcase/card-nova-video.jpg" /> },
+      { say: "Done. Your page shows the video or song that plays.", look: "live", ms: 3200, scene: <LivePage picture="/showcase/card-nova-video.webp" /> },
     ],
   },
 ];

@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { isAuthenticated } from "@/lib/auth/session";
 
-export const metadata: Metadata = {
-  title: "Refund Policy",
-  description: "When AuraBio purchases can be refunded.",
-  alternates: {
-    canonical: "/refund",
-  },
-};
+export const metadata = pageMeta("/refund", "Refund Policy", "When an AuraBio purchase can be refunded, how to ask for it, and what to do before a payment dispute.");
 
 export default async function RefundPage() {
   const auth = await isAuthenticated();

@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { isAuthenticated } from "@/lib/auth/session";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "The terms that apply when you use AuraBio.",
-  alternates: {
-    canonical: "/terms",
-  },
-};
+export const metadata = pageMeta("/terms", "Terms of Service", "The rules for using AuraBio: your account, your content, what is not allowed, plans, payments and how to stop.");
 
 export default async function TermsPage() {
   const auth = await isAuthenticated();

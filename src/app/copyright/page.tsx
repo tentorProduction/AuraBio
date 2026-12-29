@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { isAuthenticated } from "@/lib/auth/session";
 
-export const metadata: Metadata = {
-  title: "Copyright Policy",
-  description: "How to report copyright infringement on AuraBio.",
-  alternates: {
-    canonical: "/copyright",
-  },
-};
+export const metadata = pageMeta("/copyright", "Copyright Policy", "How to report content on AuraBio that uses your work, what we do next, and how members can answer a report.");
 
 export default async function CopyrightPage() {
   const auth = await isAuthenticated();

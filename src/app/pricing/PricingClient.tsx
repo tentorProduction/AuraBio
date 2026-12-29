@@ -24,7 +24,7 @@ const PICTURES: Record<string, ReactNode> = {
   [BADGE_TOKEN_PLAN_TAG]: <Named><Image src="/pfp/dragon.webp" alt="" width={40} height={40} className="rounded-xl" /></Named>,
   [ALIAS_TOKEN_PLAN_TAG]: <span className="text-right text-2xl leading-snug">aurabio.app/sam<br /><span className="text-white/75">/sammy</span></span>,
   [DOMAIN_TOKEN_PLAN_TAG]: <span className="text-2xl">yourname.com</span>,
-  [IMAGE_HOST_PLAN_TAG]: <><Image src="/showcase/lake.jpg" alt="" fill sizes="24rem" className="object-cover object-[50%_25%]" /><span className="absolute bottom-3 left-3 rounded-full bg-[#0b1437]/85 px-3.5 py-1.5 text-sm">lake.jpg</span></>,
+  [IMAGE_HOST_PLAN_TAG]: <><Image src="/showcase/lake.webp" alt="" fill sizes="24rem" className="object-cover object-[50%_25%]" /><span className="absolute bottom-3 left-3 rounded-full bg-[#0b1437]/85 px-3.5 py-1.5 text-sm">lake.jpg</span></>,
 };
 
 export default function PricingClient({ isAuthenticated, owned }: { isAuthenticated: boolean; owned: PlanTag[] }) {
@@ -60,6 +60,7 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
           ))}
         </div>
 
+        <h2 className="sr-only">Free and Premium</h2>
         <PlanCards
           currency={currency}
           free={<Link href={link("/dashboard")} className={FREE_BUTTON}>{isAuthenticated ? "Go to dashboard" : "Claim your link"}</Link>}

@@ -4,6 +4,7 @@ import { buildOgImageUrl, OG_WIDTH, OG_HEIGHT, normalizeEmbedColor, formatTabTit
 import { getProfileRows } from './profile-data'
 import ProfileView from './ProfileView'
 import JsonLd from '@/components/seo/JsonLd'
+import { hasProfileContent } from '@/lib/profile-content'
 
 const absoluteUrl = (url: string) =>
   /^https?:\/\//i.test(url) ? url : `${SITE_CONFIG.url}${url.startsWith('/') ? '' : '/'}${url}`
@@ -45,7 +46,7 @@ export async function generateMetadata(
   const rows = await getProfileRows(username)
 
   if (rows.length === 0) {
-    return { title: { absolute: SITE_CONFIG.name } }
+    return { title: 'Page not found', robots: { index: false } }
   }
 
   const row = rows[0]
@@ -56,7 +57,8 @@ export async function generateMetadata(
     `${row.displayName?.trim() || `@${row.username}`} on ${SITE_CONFIG.name}. Links, music and more in one place.`
   const image = buildOgImageUrl(row.username, row)
   return {
-    title: { absolute: formatTabTitle(row.tabTitle, row.username) },
+    title: { absolute: row.tabTitle?.trim() || !row.displayName?.trim() ? formatTabTitle(row.tabTitle, row.username) : `${row.displayName.trim()} (@${row.username}) | ${SITE_CONFIG.name}` },
+    ...(!hasProfileContent(row) && { robots: { index: false } }),
     description,
     icons: {
       icon: row.faviconUrl || '/favicon-96.png',
@@ -89,6 +91,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const rows = await getProfileRows(username)
   const row = rows[0]
 
+  const elsewhere = (row?.links ?? []).map((link) => link.url).filter((url) => url.startsWith('https://') && !url.startsWith('https://cdn.aurabio.app/'))
   const profileJsonLd = row
     ? {
         '@context': 'https://schema.org',
@@ -101,6 +104,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           alternateName: `@${row.username}`,
           url: `${SITE_CONFIG.url}/${row.username}`,
           ...(row.avatarUrl ? { image: absoluteUrl(row.avatarUrl) } : {}),
+          ...(elsewhere.length ? { sameAs: elsewhere } : {}),
           ...(row.bio?.trim() ? { description: row.bio.trim() } : {}),
         },
       }
@@ -109,7 +113,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   return (
     <>
       {profileJsonLd && <JsonLd data={profileJsonLd} />}
-      <ProfileView username={username} />
+      <main className="contents"><ProfileView username={username} /></main>
     </>
   )
 }

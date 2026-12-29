@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BrightBackground from "@/components/home/BrightBackground";
@@ -13,13 +13,7 @@ import {
   type LeaderboardPeriod,
 } from "@/lib/features/leaderboard";
 
-export const metadata: Metadata = {
-  title: "Leaderboard",
-  description: "The most viewed profiles on aurabio.app",
-  alternates: {
-    canonical: "/leaderboard",
-  },
-};
+export const metadata = pageMeta("/leaderboard", "Leaderboard: the most viewed bio pages", "See the 100 most viewed AuraBio pages, by day, month or all time, and open them for ideas for your own page.");
 
 function pick<T extends string>(value: string | undefined, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;

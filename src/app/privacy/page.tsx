@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import LegalLayout, { LegalSection } from "@/components/legal/LegalLayout";
 import { isAuthenticated } from "@/lib/auth/session";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How AuraBio collects, uses and protects your information.",
-  alternates: {
-    canonical: "/privacy",
-  },
-};
+export const metadata = pageMeta("/privacy", "Privacy Policy", "What AuraBio stores about members and visitors, why, who can see it, and how to have it deleted.");
 
 export default async function PrivacyPage() {
   const auth = await isAuthenticated();

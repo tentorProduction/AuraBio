@@ -16,7 +16,7 @@ export default function PlanCards({ currency = "USD", free, premium, pictures = 
         pages={pictures && <div className="left-[24%] !w-[52%]"><div className="hero-card"><PlainPage /></div></div>} />
       <Card name="Premium" price={`${price.symbol}${price.display}`} per="paid once" action={premium} title="Everything in Free, and" wide features={["10 widgets and 5 backgrounds", ...works(PREMIUM_FEATURES)]} className="border-[#7dbcff] bg-linear-160 from-[#2f6bff] to-[#1534a4] shadow-[0_30px_90px_-20px_rgb(56_140_255/0.65)]"
         pages={pictures && ["kai", "vex", "nova"].map((page, i) => (
-          <div key={page} style={{ left: `${6 + i * 22}%`, top: `${1.6 + i * 0.9}rem` }}><div className="hero-card"><Image src={`/showcase/card-${page}.jpg`} alt="" width={720} height={1170} unoptimized /></div></div>
+          <div key={page} style={{ left: `${6 + i * 22}%`, top: `${1.6 + i * 0.9}rem` }}><div className="hero-card"><Image src={`/showcase/card-${page}.webp`} alt="" width={720} height={1170} unoptimized /></div></div>
         ))} />
     </div>
   );

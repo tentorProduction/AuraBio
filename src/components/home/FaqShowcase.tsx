@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useSiteStatus } from "@/components/SiteStatusProvider";
 import { HOME_FAQS } from "./faq-data";
 
@@ -56,19 +56,12 @@ function FaqRow({
           </svg>
         </motion.span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.32, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <p className="pb-6 pr-6 sm:pr-10 text-[0.9375rem] leading-relaxed text-white/85">{a}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* The answer stays in the page while closed, so search engines can read it. */}
+      <div inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+        <div className="overflow-hidden">
+          <p className="pb-6 pr-6 sm:pr-10 text-[0.9375rem] leading-relaxed text-white/85">{a}</p>
+        </div>
+      </div>
     </motion.div>
   );
 }

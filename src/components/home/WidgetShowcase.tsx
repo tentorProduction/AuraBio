@@ -66,7 +66,7 @@ export default function WidgetShowcase() {
       </div>
 
       <div ref={page} className="relative mx-auto w-full max-w-[27rem] overflow-hidden rounded-[2rem] border-2 border-[#7dbcff] bg-[#0a1424] px-5 pb-3 pt-24 shadow-[0_40px_80px_-30px_rgb(3_7_30/0.9)]">
-        <Image src="/showcase/lake.jpg" alt="" fill sizes="27rem" className="object-cover object-top" />
+        <Image src="/showcase/lake.webp" alt="" fill sizes="27rem" className="object-cover object-top" />
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-transparent to-[#0a1424]/85 to-60%" />
         <div className="relative flex flex-col items-center text-center">
           <Image src="/pfp/fox.webp" alt="" width={92} height={92} className="rounded-full ring-4 ring-black/30" />

@@ -7,7 +7,7 @@ export default function PlanShowcase() {
       <h2 className="text-balance text-4xl font-semibold tracking-[-0.03em] text-white md:text-6xl">Start free. Upgrade once.</h2>
       <p className="mb-6 mt-5 max-w-xl text-lg leading-relaxed text-white/90">Pay one time for Premium. There is no monthly bill.</p>
       <PlanCards
-        free={<Link href="/register" className={FREE_BUTTON}>Claim your link</Link>}
+        free={<Link href="/register" prefetch={false} className={FREE_BUTTON}>Claim your link</Link>}
         premium={<Link href="/pricing" className={PREMIUM_BUTTON}>See Premium and add-ons</Link>}
       />
     </section>

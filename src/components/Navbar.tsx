@@ -15,6 +15,7 @@ const tabForPath = (pathname: string) => {
   if (pathname === '/pricing' || pathname === '/checkout') return 'Pricing';
   if (pathname === '/leaderboard' || pathname === '/dashboard/leaderboard') return 'Leaderboard';
   if (pathname === '/download') return 'Download';
+  if (pathname === '/templates') return 'Templates';
   return null;
 };
 
@@ -105,6 +106,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
   const tabs: { label: string; href: string; external?: boolean }[] = [
     { label: 'Helpcenter', href: '/#faq' },
     { label: 'Leaderboard', href: '/leaderboard' },
+    { label: 'Templates', href: '/templates' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Download', href: '/download' },
     ...(SITE_CONFIG.links.discord ? [{ label: 'Discord', href: SITE_CONFIG.links.discord, external: true }] : []),
@@ -121,7 +123,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
       >
         <div className="bg-[#0c0c0c]/95 lg:bg-[#0c0c0c]/85 lg:backdrop-blur-xl border border-white/10 rounded-full px-3.5 sm:px-6 py-3 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
           <Link href="/" className="flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity">
-            <Image src="/Favicon.png" alt="AuraBio Logo" width={512} height={512} className="w-5 h-auto object-contain shrink-0" priority />
+            <Image src="/favicon-48.png" alt="AuraBio Logo" width={48} height={48} unoptimized className="w-5 h-auto object-contain shrink-0" priority />
             <span className="font-light text-white tracking-tight text-base" style={{ fontFamily: "var(--font-comfortaa)" }}>AuraBio<span className="text-[#3b82f6] lowercase">.app</span></span>
           </Link>
 
@@ -184,6 +186,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
               <>
                 <Link
                   href="/signin"
+                  prefetch={false}
                   className="hidden sm:inline-flex whitespace-nowrap py-2 sm:py-0 text-sm font-medium text-white/60 hover:text-white transition-all cursor-pointer"
                   style={{ fontFamily: "var(--font-comfortaa)" }}
                 >
@@ -191,6 +194,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
                 </Link>
                 <Link
                   href="/register"
+                  prefetch={false}
                   className="whitespace-nowrap bg-[#3b82f6]/20 hover:bg-[#3b82f6]/30 text-white px-3.5 min-[400px]:px-6 py-2 rounded-full text-sm font-normal transition-all shadow-[0_0_15px_rgba(59,130,246,0.1)] cursor-pointer"
                   style={{ fontFamily: "var(--font-comfortaa)" }}
                 >
@@ -240,6 +244,7 @@ const Navbar = ({ isAuthenticated }: NavbarProps) => {
                     {!showDashboard && (
                       <Link
                         href="/signin"
+                  prefetch={false}
                         onClick={() => setMenuOpen(false)}
                         className="block px-3.5 py-2.5 rounded-xl text-sm font-light text-white/90 hover:text-white hover:bg-white/5 transition-all"
                       >

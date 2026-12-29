@@ -1,18 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TopFade from "@/components/ui/top-fade";
 import FaqShowcase from "@/components/home/FaqShowcase";
 import PlanShowcase from "@/components/home/PlanShowcase";
 import ClaimBar from "@/components/home/ClaimBar";
+import LinksShowcase from "@/components/home/LinksShowcase";
+import WidgetShowcase from "@/components/home/WidgetShowcase";
 import Hero from "@/components/home/Hero";
 import BrightBackground from "@/components/home/BrightBackground";
 
-const WidgetShowcase = dynamic(() => import("@/components/home/WidgetShowcase"), { ssr: false });
-const LinksShowcase = dynamic(() => import("@/components/home/LinksShowcase"), { ssr: false });
 
 export default function Home() {
   const [username, setUsername] = useState("");

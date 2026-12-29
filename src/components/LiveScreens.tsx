@@ -38,9 +38,9 @@ export default function LiveScreens() {
       </svg>
       <div className="live-page">
         <div className="hero-card">
-          <Image src="/showcase/card-nova.jpg" alt="" width={720} height={1170} priority unoptimized />
-          <Image src="/showcase/card-nova-video.jpg" alt="" width={720} height={1170} unoptimized />
-          <Image src="/showcase/card-nova-game.jpg" alt="" width={720} height={1170} unoptimized />
+          <Image src="/showcase/card-nova.webp" alt="" width={720} height={1170} priority unoptimized />
+          <Image src="/showcase/card-nova-video.webp" alt="" width={720} height={1170} unoptimized />
+          <Image src="/showcase/card-nova-game.webp" alt="" width={720} height={1170} unoptimized />
         </div>
       </div>
     </div>
