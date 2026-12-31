@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth/session";
 import { sanitizeTemplateConfig, templateRequiresPremium } from "@/lib/template-config";
@@ -111,4 +111,13 @@ export async function getViewerFavorite(templateId: number): Promise<{ favorited
     .where(sql`${schema.templateFavorites.userId} = ${viewerId} AND ${schema.templateFavorites.templateId} = ${templateId}`)
     .limit(1);
   return { favorited: Boolean(row) };
+}
+/** Small cards for linking public templates to each other. Keeps the order of `slugs`. */
+export async function getPublicTemplateCards(slugs: string[]) {
+  if (!slugs.length) return [];
+  const rows = await db
+    .select({ slug: schema.templates.slug, name: schema.templates.name, thumbnailUrl: schema.templates.thumbnailUrl })
+    .from(schema.templates)
+    .where(and(inArray(schema.templates.slug, slugs), eq(schema.templates.isPublic, true)));
+  return slugs.map((s) => rows.find((r) => r.slug === s)).filter((r): r is NonNullable<typeof r> => !!r);
 }
