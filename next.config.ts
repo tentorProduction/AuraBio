@@ -1,6 +1,9 @@
             import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // vinext leaves streamed canonical and description tags in <body>, where Google ignores them.
+  // Default HTML-limited bot list plus Googlebot, so Google gets them in <head>.
+  htmlLimitedBots: /(?:^|[^\w-])[\w-]+-Google|Google-[\w-]+|Googlebot|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|meta-externalagent|meta-externalfetcher|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/,
   devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {
