@@ -4,15 +4,24 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {
+    // Addresses from the old site that Google still knows: one hop to the page that replaced them.
+    const moved = [
+      ["/templates", "/link-in-bio"],
+      ["/sign-up", "/register"],
+      ["/sign-in", "/signin"],
+      ["/features", "/"],
+    ];
     return [
+      ...moved.flatMap(([source, to]) => [
+        { has: [{ type: "host" as const, value: "www.aurabio.app" }], source, destination: `https://aurabio.app${to}`, permanent: true },
+        { source, destination: to, permanent: true },
+      ]),
       {
         has: [{ type: "host", value: "www.aurabio.app" }],
         source: "/:path*",
         destination: "https://aurabio.app/:path*",
         permanent: true,
       },
-      // The public gallery is gone; templates live in the dashboard.
-      { source: "/templates", destination: "/link-in-bio", permanent: true },
     ];
   },
   experimental: {
