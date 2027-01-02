@@ -18,7 +18,7 @@ const FAQS = [
 ];
 
 export default function GunsLolAlternativePage() {
-  const later = siteStatus().payments.length ? "" : " (not on sale yet)";
+  const later = siteStatus().payments.length ? "" : " (not available in your region yet)";
   return (
     <GuidePage path={PATH} name="AuraBio and guns.lol" title={TITLE} description={DESCRIPTION} faqs={FAQS}
       lead={<p>AuraBio and guns.lol both make animated bio pages for gamers, streamers and Discord users, and both sell Premium as one payment. The main difference is what you get before you pay: AuraBio gives every font, color and layout on the free plan. guns.lol has been around longer, has a far larger community and more languages.</p>}>

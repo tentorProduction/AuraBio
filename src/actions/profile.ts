@@ -62,6 +62,7 @@ function isValidMediaUrl(url: string | null | undefined): boolean {
   if (!url) return true;
   return isStoredMediaUrl(url) ||
           isAnimatedBackgroundUrl(url) ||
+          /^\/decorations\/aura-[a-z]+\.svg$/.test(url) ||
           url.startsWith("https://cdn.discordapp.com/") ||
           url.startsWith("https://discord-decoration.art/");
 }

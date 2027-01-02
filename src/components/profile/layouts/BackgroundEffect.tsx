@@ -16,6 +16,7 @@ const MeteorsEffect = dynamic(() => import("./background-effects/Meteors").then(
 const LightRaysEffect = dynamic(() => import("./background-effects/LightRays").then((m) => m.LightRaysEffect), { ssr: false });
 const LightTunnelEffect = dynamic(() => import("./background-effects/LightTunnel").then((m) => m.LightTunnelEffect), { ssr: false });
 const AuroraEffect = dynamic(() => import("./background-effects/Aurora").then((m) => m.AuroraEffect), { ssr: false });
+const DriftEffect = dynamic(() => import("./background-effects/Drift").then((m) => m.DriftEffect), { ssr: false });
 
 export function BackgroundEffect({
   effect,
@@ -46,6 +47,7 @@ export function BackgroundEffect({
       {effect === "lightrays" && <LightRaysEffect intensity={intensity} color={color} />}
       {effect === "lighttunnel" && <LightTunnelEffect intensity={intensity} color={color} />}
       {effect === "aurora" && <AuroraEffect intensity={intensity} color={color} />}
+      {(effect === "petals" || effect === "embers" || effect === "starfield" || effect === "bokeh") && <DriftEffect kind={effect} intensity={intensity} color={color} />}
     </div>
   );
 }

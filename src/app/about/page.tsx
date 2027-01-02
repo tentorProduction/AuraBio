@@ -27,7 +27,7 @@ export default function AboutPage() {
         <li>See how many people opened your page and liked it.</li>
       </ul>
       <h2>What does it cost?</h2>
-      <p>The free plan costs nothing and has no end date. Premium costs ${PREMIUM_PLAN.USD.display}, paid once, and adds more widgets, more backgrounds and every effect.{siteStatus().payments.length ? "" : " It is not on sale yet."} There are no subscriptions. The <Link href="/pricing">pricing page</Link> has every detail.</p>
+      <p>The free plan costs nothing and has no end date. Premium costs ${PREMIUM_PLAN.USD.display}, paid once, and adds more widgets, more backgrounds and every effect.{siteStatus().payments.length ? "" : " It is not available in your region yet."} There are no subscriptions. The <Link href="/pricing">pricing page</Link> has every detail.</p>
       <h2>How does AuraBio make money?</h2>
       <p>From Premium and small add-ons such as badges. Free pages carry a small AuraBio link.</p>
       <h2>What about my data?</h2>

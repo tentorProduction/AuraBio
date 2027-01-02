@@ -26,6 +26,10 @@ const BACKGROUND_EFFECTS = [
   { id: "nighttime", name: "Night Time" },
   { id: "oldtv", name: "Old TV" },
   { id: "dither", name: "Dither" },
+  { id: "petals", name: "Petals" },
+  { id: "embers", name: "Embers" },
+  { id: "starfield", name: "Starfield" },
+  { id: "bokeh", name: "Bokeh" },
   { id: "fireflies", name: "Fireflies" },
   { id: "lightning", name: "Lightning" },
   { id: "meteors", name: "Meteors" },
@@ -34,7 +38,7 @@ const BACKGROUND_EFFECTS = [
   { id: "aurora", name: "Aurora" },
 ];
 
-const EFFECTS_WITH_COLOR = ["snow", "rain", "particles", "shootingstars", "hearts", "fireflies", "lightning", "meteors", "lightrays", "lighttunnel", "aurora"];
+const EFFECTS_WITH_COLOR = ["petals", "embers", "starfield", "bokeh", "snow", "rain", "particles", "shootingstars", "hearts", "fireflies", "lightning", "meteors", "lightrays", "lighttunnel", "aurora"];
 
 export default function BackgroundEffectSection({
   isPremium,
@@ -131,7 +135,11 @@ export default function BackgroundEffectSection({
                     onClick={() => {
                       if (locked) return;
                       setBackgroundEffect(effect.id);
-                      if (effect.id === "snow") setBackgroundEffectColor("#ffffff");
+                      if (effect.id === "petals") setBackgroundEffectColor("#ffc4dd");
+                      else if (effect.id === "embers") setBackgroundEffectColor("#ff9a3c");
+                      else if (effect.id === "starfield") setBackgroundEffectColor("#ffffff");
+                      else if (effect.id === "bokeh") setBackgroundEffectColor("#9ec5ff");
+                      else if (effect.id === "snow") setBackgroundEffectColor("#ffffff");
                       else if (effect.id === "rain") setBackgroundEffectColor("#7dd3fc");
                       else if (effect.id === "particles") setBackgroundEffectColor("#ffffff");
                       else if (effect.id === "shootingstars") setBackgroundEffectColor("#ffffff");

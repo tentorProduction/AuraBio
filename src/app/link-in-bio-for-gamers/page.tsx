@@ -38,7 +38,7 @@ export default function GamersPage() {
       <div className="mt-6 grid grid-cols-3 gap-4">
         {PICKS.map((t) => (
           <Link key={t.slug} href={`/template/${t.slug}`} className="block">
-            <Image src={`/thumbs/v3/${t.slug}.jpg`} alt={t.alt} width={660} height={1200} unoptimized className="h-auto w-full rounded-2xl ring-1 ring-white/15" />
+            <Image src={`/thumbs/v4/${t.slug}.jpg`} alt={t.alt} width={660} height={1200} unoptimized className="h-auto w-full rounded-2xl ring-1 ring-white/15" />
             <span className="mt-2 block text-sm">{t.name}</span>
           </Link>
         ))}

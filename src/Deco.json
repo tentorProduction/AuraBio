@@ -1,5 +1,45 @@
 [
   {
+    "id": "aura-halo",
+    "name": "Aura Halo",
+    "url": "/decorations/aura-halo.svg"
+  },
+  {
+    "id": "aura-orbit",
+    "name": "Star Orbit",
+    "url": "/decorations/aura-orbit.svg"
+  },
+  {
+    "id": "aura-petals",
+    "name": "Petal Drift",
+    "url": "/decorations/aura-petals.svg"
+  },
+  {
+    "id": "aura-laurel",
+    "name": "Gold Laurel Light",
+    "url": "/decorations/aura-laurel.svg"
+  },
+  {
+    "id": "aura-flame",
+    "name": "Ember Ring",
+    "url": "/decorations/aura-flame.svg"
+  },
+  {
+    "id": "aura-frost",
+    "name": "Frost Crown",
+    "url": "/decorations/aura-frost.svg"
+  },
+  {
+    "id": "aura-neon",
+    "name": "Neon Spin",
+    "url": "/decorations/aura-neon.svg"
+  },
+  {
+    "id": "aura-moon",
+    "name": "Crescent Night",
+    "url": "/decorations/aura-moon.svg"
+  },
+  {
     "id": "hellflame",
     "name": "Hellflame",
     "url": "https://cdn.discordapp.com/avatar-decoration-presets/a_731019cb334aa13ca110cf9e6d75b44a.png?size=256&passthrough=true"

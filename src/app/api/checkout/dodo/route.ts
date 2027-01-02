@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   const plan = typeof body?.plan === "string" ? getPlan(body.plan) : null;
   if (!plan) return fail("Invalid request.", 400);
   if (ownsPlan(user, plan)) return fail(`You already have ${plan.name}.`, 409);
-  if (!dodoPlans(user.role === "admin").includes(plan.tag)) return fail(`${plan.name} is not on sale yet.`, 503);
+  if (!dodoPlans(user.role === "admin").includes(plan.tag)) return fail(`${plan.name} is not available in your region yet.`, 503);
 
   try {
     const url = await createDodoCheckout({

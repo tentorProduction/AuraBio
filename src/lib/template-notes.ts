@@ -21,4 +21,10 @@ export const TEMPLATE_NOTES: Record<string, string> = {
   "photo-rain-window": "Rain runs down a window at night. Glitching name, floating picture and white buttons.",
   "photo-slow-smoke": "Slow smoke on black with a very large name and square light buttons. Minimal.",
   "photo-side-street": "A Tokyo side street at night, a warm glass card and yellow buttons.",
+  "photo-night-signal": "A slow violet veil moves behind a glass card, with stars, a ringed picture and lilac round buttons.",
+  "photo-pixel-arcade": "A rippling pixel field with no card, square picture, techno letters and violet buttons. Made for gamers.",
+  "photo-northern-glow": "Green and violet light flows behind a floating picture with a frost crown and bright green buttons.",
+  "photo-chrome-wave": "Liquid chrome moves behind a large shimmering name, a shining border and square silver buttons.",
+  "photo-color-bend": "Bands of purple colour bend behind a soft glass card, a neon ring on the picture and a glowing cursor.",
+  "photo-crt-night": "An old TV screen that warps and glows, a glitching name, an electric border and purple buttons.",
 };

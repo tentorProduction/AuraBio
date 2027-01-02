@@ -51,7 +51,7 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
       <div className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-32 sm:pt-36">
         <h1 className="text-balance text-center text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-none tracking-[-0.035em] text-white">Pay once. Keep it.</h1>
         <p className="mx-auto mt-5 max-w-md text-balance text-center text-lg leading-relaxed text-white/90">
-          {status.payments.length ? "Start free. Upgrade only if you want more room." : "The free plan is open now. Paid extras are not on sale yet."}
+          {status.payments.length ? "Start free. Upgrade only if you want more room." : "The free plan is open now. Paid plans are not available in your region yet."}
         </p>
 
         <div role="group" aria-label="Currency" className="mx-auto mb-6 mt-7 flex w-fit gap-1 rounded-full bg-[#0b1437]/70 p-1">
@@ -67,7 +67,7 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
           premium={
             owned.includes(PREMIUM_PLAN_TAG) ? <button type="button" disabled className={PREMIUM_BUTTON}>You have Premium</button>
             : onSale(status, PREMIUM_PLAN_TAG) ? <Link href={link("/checkout")} className={PREMIUM_BUTTON}>Get Premium</Link>
-            : <button type="button" disabled className={PREMIUM_BUTTON}>Not on sale yet</button>
+            : <button type="button" disabled className={PREMIUM_BUTTON}>Not available in your region</button>
           }
         />
 
@@ -114,7 +114,7 @@ export default function PricingClient({ isAuthenticated, owned }: { isAuthentica
                   <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/90">{features.join(". ")}.</p>
                   {owned.includes(plan.tag) ? <Link href={plan.badgeId === "image-host" ? "/dashboard/image-host/overview" : "/dashboard/customize/badges"} className={ADD_ON_BUTTON}>Open</Link>
                   : onSale(status, plan.tag) ? <Link href={link(href)} className={ADD_ON_BUTTON}>Buy</Link>
-                  : status.payments.length > 0 && <p className="mt-4 text-sm text-white/90">Not on sale yet</p>}
+                  : <p className="mt-4 text-sm text-white/90">Not available in your region</p>}
                 </div>
               </li>
             );

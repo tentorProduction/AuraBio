@@ -599,7 +599,7 @@ export default function CheckoutClient({
                 disabled
                 className="mt-5 w-full cursor-not-allowed rounded-xl bg-[#3b82f6] py-3 text-sm font-normal text-white opacity-50"
               >
-                {open ? "Gifting coming soon" : "Not on sale yet"}
+                {open ? "Gifting coming soon" : "Not available in your region"}
               </button>
             ) : (
               <div className="mt-5">

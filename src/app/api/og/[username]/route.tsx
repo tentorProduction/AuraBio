@@ -22,6 +22,15 @@ export async function GET(
     return new Response(null, { status: 400 });
   }
 
+  // Drawing the picture loads large font and image engines. Keep each version in Cloudflare's cache so bots that ask again (each version has its own ?v= address) do not draw it again.
+  const edge = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  const hit = await edge?.match(new Request(req.url)).catch(() => undefined);
+  if (hit) {
+    const again = new Response(hit.body, hit);
+    again.headers.set("x-og-cache", "hit");
+    return again;
+  }
+
   const rows = await db
     .select({
       username: users.username,
@@ -86,7 +95,7 @@ export async function GET(
     Promise.resolve(ownAvatar && picture(ownAvatar)).then((own) => own ?? picture("/Og.png")),
   ]);
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <div
         style={{
@@ -182,4 +191,13 @@ export async function GET(
       },
     }
   );
+  if (!edge) {
+    image.headers.set("x-og-cache", "none");
+    return image;
+  }
+  const bytes = await image.arrayBuffer();
+  const out = new Response(bytes, { headers: image.headers });
+  const saved = await edge.put(new Request(req.url), out.clone()).then(() => "miss", (e: unknown) => `put-failed:${String(e).slice(0, 80)}`);
+  out.headers.set("x-og-cache", saved);
+  return out;
 }

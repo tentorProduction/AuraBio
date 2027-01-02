@@ -19,7 +19,7 @@ const FAQS = [
 ];
 
 export default function LinktreeAlternativePage() {
-  const price = `$${PREMIUM_PLAN.USD.display} once${siteStatus().payments.length ? "" : " (not on sale yet)"}`;
+  const price = `$${PREMIUM_PLAN.USD.display} once${siteStatus().payments.length ? "" : " (not available in your region yet)"}`;
   return (
     <GuidePage path={PATH} name="AuraBio and Linktree" title={TITLE} description={DESCRIPTION} faqs={FAQS}
       lead={<p>AuraBio is a link in bio page for people who care how their page looks. The free plan covers design, links and three live widgets, and Premium is a single payment. Linktree is the bigger service and is the better choice if you want to sell products, collect emails or work as a team.</p>}>
